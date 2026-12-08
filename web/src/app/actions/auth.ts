@@ -1,0 +1,98 @@
+"use server";
+import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
+import { prisma } from "@/lib/db";
+import { audit } from "@/lib/audit";
+import { getSession, homeFor } from "@/lib/session";
+
+const opts = { httpOnly: true, sameSite: "lax" as const, path: "/" };
+
+export async function webLogin(userId: string) {
+  const user = await prisma.user.findUnique({ where: { id: userId }, include: { org: true } });
+  if (!user) return;
+  const c = await cookies();
+  c.set("rgs_user", user.id, opts);
+  c.set("rgs_tier", "COMMERCIAL", opts);
+  c.set("rgs_device", user.org.type === "RGS" ? "LAP-OFF-14" : "WEB-BROWSER", opts);
+  await audit(await getSession(), "SIGN_IN_WEB", "User", user.id);
+  redirect(homeFor(user.role));
+}
+
+export type KioskResult = { ok: false; error: string } | { ok: true };
+
+export async function kioskLogin(_: KioskResult | null, form: FormData): Promise<KioskResult> {
+  const badge = String(form.get("badge") ?? "").trim().toUpperCase();
+  const pin = String(form.get("pin") ?? "");
+  const deviceId = String(form.get("device") ?? "");
+  const device = await prisma.device.findUnique({ where: { id: deviceId } });
+  if (!device || !device.registered || !device.mdm) {
+    await prisma.auditLog.create({ data: { userName: "System", badgeId: badge || null, deviceId, tier: "RESTRICTED", action: "DEVICE_BLOCKED", entity: "Device", entityId: deviceId, detail: { reason: "Not in device registry" } } });
+    return { ok: false, error: "This device is not registered. Access refused at network and application layers." };
+  }
+  const user = await prisma.user.findUnique({ where: { badgeId: badge } });
+  if (!user || user.pin !== pin) {
+    await prisma.auditLog.create({ data: { userName: "Unknown", badgeId: badge, deviceId, tier: "RESTRICTED", action: "SIGN_IN_FAILED", entity: "Device", entityId: deviceId } });
+    return { ok: false, error: "Badge or PIN not recognised." };
+  }
+  if (user.role === "CLIENT_REP" || user.role === "CLIENT_ADMIN") {
+    return { ok: false, error: "Client representatives use the web portal. Site terminals are for RGS staff and registered client inspectors." };
+  }
+  if (user.role === "CLIENT_INSPECTOR" && (!device.siteId || !user.siteIds.includes(device.siteId))) {
+    return { ok: false, error: "Badge is not registered for this site." };
+  }
+  const c = await cookies();
+  c.set("rgs_user", user.id, opts);
+  c.set("rgs_tier", "RESTRICTED", opts);
+  c.set("rgs_device", device.id, opts);
+  await prisma.device.update({ where: { id: device.id }, data: { lastSeen: new Date() } });
+  await audit(await getSession(), "SIGN_IN_BADGE", "Device", device.id);
+  redirect(device.kind === "TERMINAL" ? "/kiosk/home" : homeFor(user.role));
+}
+
+/** Presenter shortcut: switch user while keeping the tier rules. */
+export async function switchUser(userId: string, tier: "COMMERCIAL" | "RESTRICTED") {
+  const user = await prisma.user.findUnique({ where: { id: userId } });
+  if (!user) return;
+  const c = await cookies();
+  const restrictedAllowed = !["CLIENT_REP", "CLIENT_ADMIN"].includes(user.role);
+  const t = tier === "RESTRICTED" && restrictedAllowed ? "RESTRICTED" : "COMMERCIAL";
+  c.set("rgs_user", user.id, opts);
+  c.set("rgs_tier", t, opts);
+  const dev = t === "RESTRICTED" ? (user.role === "CLIENT_INSPECTOR" ? "TERM-ABQ-01" : user.role === "INSPECTOR" ? "TAB-ABQ-01" : "TERM-ABQ-01") : user.orgId === "rgs" ? "LAP-OFF-14" : "WEB-BROWSER";
+  c.set("rgs_device", dev, opts);
+  await audit(await getSession(), "ROLE_SWITCH_DEMO", "User", user.id, { tier: t });
+  redirect(homeFor(user.role));
+}
+
+export async function logout() {
+  const s = await getSession();
+  if (s) await audit(s, "SIGN_OUT", "User", s.user.id);
+  const c = await cookies();
+  c.delete("rgs_user");
+  c.delete("rgs_tier");
+  c.delete("rgs_device");
+  redirect("/login");
+}
+
+export async function setLang(lang: "en" | "ar") {
+  (await cookies()).set("rgs_lang", lang, { ...opts, httpOnly: false });
+}
+
+export async function setDemoGuide(step: number) {
+  (await cookies()).set("rgs_guide", String(step), { ...opts, httpOnly: false });
+}
+
+export async function goToStep(i: number) {
+  const { GUIDE } = await import("@/lib/guide");
+  const c = await cookies();
+  if (i < 0 || i >= GUIDE.length) {
+    c.set("rgs_guide", "-1", { ...opts, httpOnly: false });
+    return;
+  }
+  const st = GUIDE[i];
+  c.set("rgs_guide", String(i), { ...opts, httpOnly: false });
+  c.set("rgs_user", st.user, opts);
+  c.set("rgs_tier", st.tier, opts);
+  c.set("rgs_device", st.device, opts);
+  redirect(st.href);
+}

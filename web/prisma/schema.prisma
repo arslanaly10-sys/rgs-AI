@@ -1,0 +1,450 @@
+// RGS Client Portal — demo data model.
+// Covers all phase-1 modules from the proposal: scaffolds, workforce, progress, materials,
+// plus AI actions, audit, compliance, devices, notifications and offline sync.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum OrgType {
+  RGS
+  CLIENT
+}
+
+enum Role {
+  ADMIN
+  RGS_MANAGER
+  INSPECTOR
+  SUPERVISOR
+  HR
+  STOREKEEPER
+  CLIENT_ADMIN
+  CLIENT_REP
+  CLIENT_INSPECTOR
+}
+
+enum Tier {
+  COMMERCIAL
+  RESTRICTED
+}
+
+model Organization {
+  id        String     @id
+  name      String
+  nameAr    String
+  type      OrgType
+  ssoDomain String?
+  users     User[]
+  contracts Contract[]
+  requests  ClientRequest[]
+}
+
+model Contract {
+  id         String       @id
+  code       String       @unique
+  title      String
+  titleAr    String
+  clientId   String
+  client     Organization @relation(fields: [clientId], references: [id])
+  sites      Site[]
+  variations Variation[]
+}
+
+model Site {
+  id            String          @id
+  code          String          @unique
+  name          String
+  nameAr        String
+  area          String
+  offshore      Boolean         @default(false)
+  online        Boolean         @default(true)
+  contractId    String
+  contract      Contract        @relation(fields: [contractId], references: [id])
+  requiredCerts String[]
+  scaffolds     Scaffold[]
+  reports       SiteReport[]
+  crew          CrewAssignment[]
+  timeEntries   TimeEntry[]
+  devices       Device[]
+  alerts        Alert[]
+  requests      ClientRequest[]
+  variations    Variation[]
+  location      Location?
+  offlineQueue  OfflineItem[]
+}
+
+model User {
+  id         String       @id
+  name       String
+  nameAr     String
+  email      String       @unique
+  role       Role
+  clientRole String? // viewer | approver | requester | site_inspector (client users)
+  orgId      String
+  org        Organization @relation(fields: [orgId], references: [id])
+  badgeId    String       @unique
+  pin        String
+  siteIds    String[] // sites a client inspector's badge is registered for
+  active     Boolean      @default(true)
+  title      String       @default("")
+}
+
+model Worker {
+  id              String           @id
+  empNo           String           @unique
+  name            String
+  nameAr          String
+  nationality     String
+  saudi           Boolean
+  trade           String
+  iqamaNo         String
+  iqamaExpiry     DateTime
+  passportNo      String
+  medicalStatus   String // FIT | UNFIT | PENDING
+  medicalExpiry   DateTime
+  medicalNotes    String           @default("")
+  biometricOptIn  Boolean          @default(false)
+  certifications  Certification[]
+  crew            CrewAssignment[]
+  timeEntries     TimeEntry[]
+  consents        Consent[]
+}
+
+model Certification {
+  id        String   @id @default(cuid())
+  workerId  String
+  worker    Worker   @relation(fields: [workerId], references: [id], onDelete: Cascade)
+  type      String // e.g. SCAFFOLDER_L1, SCAFFOLD_INSPECTOR, H2S, CSE, WORK_AT_HEIGHT, PERMIT_RECEIVER, OFFSHORE_BOSIET
+  number    String
+  issuedAt  DateTime
+  expiresAt DateTime
+  source    String   @default("manual") // manual | ai_extracted
+}
+
+model CrewAssignment {
+  id           String   @id @default(cuid())
+  siteId       String
+  site         Site     @relation(fields: [siteId], references: [id])
+  workerId     String
+  worker       Worker   @relation(fields: [workerId], references: [id])
+  date         DateTime
+  supervisorId String
+  shift        String   @default("DAY")
+}
+
+enum ScaffoldStatus {
+  REQUESTED
+  DESIGN_PENDING
+  DESIGN_APPROVED
+  ERECTING
+  INSPECTION_PENDING
+  ACTIVE
+  MODIFICATION
+  DISMANTLE_REQUESTED
+  DISMANTLED
+}
+
+enum TagColor {
+  NONE
+  GREEN
+  YELLOW
+  RED
+}
+
+model Scaffold {
+  id               String         @id
+  tagNo            String         @unique
+  siteId           String
+  site             Site           @relation(fields: [siteId], references: [id])
+  type             String // BASE_SUPPORTED | MOBILE | UNDERHUNG
+  system           String // RESABLOK | R70 | TUBE_COUPLER
+  location         String
+  locationAr       String
+  heightM          Float
+  volumeM3         Float
+  loadClass        String
+  status           ScaffoldStatus
+  tagColor         TagColor       @default(NONE)
+  tagIssuedAt      DateTime?
+  tagExpiresAt     DateTime?
+  designApproved   Boolean        @default(false)
+  drawingRef       String?
+  inUse            Boolean        @default(false)
+  inspectionDue    Boolean        @default(false)
+  inspectionReason String?
+  requestedBy      String?
+  createdAt        DateTime       @default(now())
+  inspections      Inspection[]
+}
+
+model Inspection {
+  id           String    @id @default(cuid())
+  scaffoldId   String
+  scaffold     Scaffold  @relation(fields: [scaffoldId], references: [id])
+  inspectorId  String
+  form         String // 9614 | 9615 | 9616 (demo replicas)
+  checklist    Json
+  result       TagColor
+  notes        String    @default("")
+  signedAt     DateTime
+  coSignedById String?
+  coSignedAt   DateTime?
+  deviceId     String?
+  offline      Boolean   @default(false)
+}
+
+model SiteReport {
+  id           String   @id @default(cuid())
+  siteId       String
+  site         Site     @relation(fields: [siteId], references: [id])
+  date         DateTime
+  supervisorId String
+  erectedM3    Float
+  dismantledM3 Float
+  insulationM2 Float
+  manHours     Float
+  delayHours   Float    @default(0)
+  delayReason  String   @default("")
+  notes        String   @default("")
+  photos       String[]
+}
+
+model TimeEntry {
+  id         String   @id @default(cuid())
+  workerId   String
+  worker     Worker   @relation(fields: [workerId], references: [id])
+  siteId     String
+  site       Site     @relation(fields: [siteId], references: [id])
+  date       DateTime
+  badgeIn    DateTime
+  badgeOut   DateTime?
+  hours      Float
+  status     String // PENDING | APPROVED | FLAGGED
+  flagReason String?
+}
+
+enum VariationStatus {
+  AI_DRAFT
+  RGS_APPROVED
+  CLIENT_APPROVED
+  CLIENT_REJECTED
+}
+
+model Variation {
+  id            String          @id
+  number        String          @unique
+  contractId    String
+  contract      Contract        @relation(fields: [contractId], references: [id])
+  siteId        String
+  site          Site            @relation(fields: [siteId], references: [id])
+  title         String
+  description   String
+  amountSar     Float
+  hours         Float           @default(0)
+  status        VariationStatus
+  evidence      Json
+  aiGenerated   Boolean         @default(false)
+  clientComment String?
+  createdAt     DateTime        @default(now())
+}
+
+model MaterialItem {
+  id          String  @id
+  code        String  @unique
+  name        String
+  nameAr      String
+  system      String
+  unit        String
+  unitCostSar Float
+  stock       Stock[]
+}
+
+model Location {
+  id     String  @id
+  name   String
+  nameAr String
+  kind   String // YARD | SITE
+  siteId String? @unique
+  site   Site?   @relation(fields: [siteId], references: [id])
+  stock  Stock[]
+}
+
+model Stock {
+  id          String       @id @default(cuid())
+  itemId      String
+  item        MaterialItem @relation(fields: [itemId], references: [id])
+  locationId  String
+  location    Location     @relation(fields: [locationId], references: [id])
+  expectedQty Int
+  countedQty  Int?
+  countedAt   DateTime?
+
+  @@unique([itemId, locationId])
+}
+
+model Transfer {
+  id          String    @id @default(cuid())
+  number      String    @unique
+  itemId      String
+  fromId      String
+  toId        String
+  qty         Int
+  receivedQty Int?
+  status      String // DISPATCHED | IN_TRANSIT | RECEIVED
+  dispatchAt  DateTime
+  receivedAt  DateTime?
+}
+
+model ErpSync {
+  id        String   @id @default(cuid())
+  at        DateTime @default(now())
+  direction String // OUTBOUND | INBOUND
+  entity    String
+  records   Int
+  status    String // OK | CONFLICT | ERROR
+  message   String   @default("")
+}
+
+model ClientRequest {
+  id          String       @id @default(cuid())
+  number      String       @unique
+  kind        String // NEW_SCAFFOLD | MODIFICATION | DISMANTLE | SAFETY_OBSERVATION
+  orgId       String
+  org         Organization @relation(fields: [orgId], references: [id])
+  siteId      String
+  site        Site         @relation(fields: [siteId], references: [id])
+  scaffoldId  String?
+  description String
+  status      String // OPEN | ACCEPTED | CLOSED
+  createdById String
+  createdAt   DateTime     @default(now())
+}
+
+model Alert {
+  id         String   @id @default(cuid())
+  severity   String // CRITICAL | WARNING | INFO
+  kind       String
+  title      String
+  titleAr    String
+  body       String
+  siteId     String?
+  site       Site?    @relation(fields: [siteId], references: [id])
+  scaffoldId String?
+  workerId   String?
+  audience   String[] // roles that see it
+  createdAt  DateTime @default(now())
+  resolved   Boolean  @default(false)
+}
+
+model OutboxMessage {
+  id        String   @id @default(cuid())
+  channel   String // EMAIL | SMS | WHATSAPP | KIOSK
+  to        String
+  subject   String
+  body      String
+  createdAt DateTime @default(now())
+}
+
+model AuditLog {
+  id       String   @id @default(cuid())
+  at       DateTime @default(now())
+  userId   String?
+  userName String
+  badgeId  String?
+  deviceId String?
+  tier     Tier
+  action   String
+  entity   String
+  entityId String
+  detail   Json?
+  ai       Boolean  @default(false)
+}
+
+model Device {
+  id         String   @id
+  name       String
+  kind       String // TERMINAL | ZONE1_TABLET | LAPTOP | SITE_NODE
+  siteId     String?
+  site       Site?    @relation(fields: [siteId], references: [id])
+  registered Boolean
+  mdm        Boolean
+  exRating   String?
+  lastSeen   DateTime
+}
+
+model Document {
+  id         String  @id
+  title      String
+  titleAr    String
+  kind       String // PROCEDURE | METHOD_STATEMENT | CONTRACT | SPEC
+  body       String
+  sharedWith String[] // org ids that can see it ("*" = all)
+}
+
+model AiAction {
+  id          String   @id @default(cuid())
+  kind        String // EXTRACT | ASSISTANT | FOLLOW_UP | VARIATION_DRAFT | TIMESHEET_RECON | OPTIMIZE
+  route       String // CLOUD_KSA | LOCAL_MODEL
+  input       Json
+  output      Json
+  confidence  Float?
+  sources     Json?
+  status      String // PENDING | APPROVED | REJECTED | INFO
+  createdById String
+  decidedById String?
+  createdAt   DateTime @default(now())
+}
+
+model Consent {
+  id          String    @id @default(cuid())
+  workerId    String
+  worker      Worker    @relation(fields: [workerId], references: [id])
+  purpose     String // BIOMETRIC_ATTENDANCE | MEDICAL_PROCESSING
+  givenAt     DateTime
+  withdrawnAt DateTime?
+}
+
+model DataRequest {
+  id        String    @id @default(cuid())
+  number    String    @unique
+  subject   String
+  kind      String // ACCESS | CORRECTION | DELETION
+  status    String
+  receivedAt DateTime
+  dueAt     DateTime
+}
+
+model ComplianceControl {
+  id        String @id
+  framework String // SACS-210 | NCA-ECC | PDPL
+  code      String
+  title     String
+  status    String // MET | PARTIAL | GAP
+  owner     String
+  evidence  String @default("")
+}
+
+model CryptoAsset {
+  id        String @id
+  link      String
+  algorithm String
+  keyBits   String
+  pqcStatus String // CLASSICAL | HYBRID_READY | HYBRID_ENABLED | PLANNED
+  note      String @default("")
+}
+
+model OfflineItem {
+  id        String    @id @default(cuid())
+  siteId    String
+  site      Site      @relation(fields: [siteId], references: [id])
+  kind      String
+  payload   Json
+  createdAt DateTime  @default(now())
+  syncedAt  DateTime?
+  conflict  Boolean   @default(false)
+}

@@ -1,0 +1,44 @@
+@import "tailwindcss";
+
+/* RGS brand placeholders — swap these when RGS supplies official colours. */
+:root {
+  --brand: #0b3a5b;        /* deep navy */
+  --brand-ink: #ffffff;
+  --brand-accent: #e8772e; /* safety orange */
+  --surface: #f5f6f8;
+  --line: #e3e6eb;
+  --ink: #17202a;
+  --muted: #5d6b7a;
+  --tag-green: #1f9d55;
+  --tag-yellow: #e0a800;
+  --tag-red: #d63b3b;
+  --restricted: #7a3fb0;
+}
+
+@theme inline {
+  --color-brand: var(--brand);
+  --color-brand-ink: var(--brand-ink);
+  --color-accent: var(--brand-accent);
+  --color-surface: var(--surface);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-tgreen: var(--tag-green);
+  --color-tyellow: var(--tag-yellow);
+  --color-tred: var(--tag-red);
+  --color-restricted: var(--restricted);
+  --font-sans: "Segoe UI", "Noto Sans Arabic", Tahoma, system-ui, -apple-system, sans-serif;
+}
+
+body {
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--font-sans);
+}
+
+.tabular { font-variant-numeric: tabular-nums; }
+
+@media print {
+  .no-print { display: none !important; }
+  body { background: white; }
+}

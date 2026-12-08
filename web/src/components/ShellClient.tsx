@@ -1,0 +1,39 @@
+"use client";
+import { useRouter } from "next/navigation";
+import { useTransition } from "react";
+import { Languages, UserRound } from "lucide-react";
+import { setLang, switchUser } from "@/app/actions/auth";
+
+export function LangToggle({ lang, labelText }: { lang: "en" | "ar"; labelText: string }) {
+  const router = useRouter();
+  const [pending, start] = useTransition();
+  return (
+    <button
+      disabled={pending}
+      onClick={() => start(async () => { await setLang(lang === "en" ? "ar" : "en"); router.refresh(); })}
+      className="inline-flex items-center gap-1 rounded-md border border-line px-2 py-1 text-xs hover:bg-surface"
+    >
+      <Languages className="h-3.5 w-3.5" />{labelText}
+    </button>
+  );
+}
+
+export function RoleSwitcher({ users, current, tier, label }: { users: { id: string; name: string; role: string; org: string }[]; current: string; tier: "COMMERCIAL" | "RESTRICTED"; label: string }) {
+  const [pending, start] = useTransition();
+  return (
+    <label className="inline-flex items-center gap-1 rounded-md border border-line px-2 py-1 text-xs">
+      <UserRound className="h-3.5 w-3.5" />
+      <span className="sr-only">{label}</span>
+      <select
+        disabled={pending}
+        value={current}
+        onChange={(e) => start(() => switchUser(e.target.value, tier))}
+        className="max-w-48 bg-transparent outline-none"
+      >
+        {users.map((u) => (
+          <option key={u.id} value={u.id}>{u.name} — {u.role} ({u.org})</option>
+        ))}
+      </select>
+    </label>
+  );
+}
