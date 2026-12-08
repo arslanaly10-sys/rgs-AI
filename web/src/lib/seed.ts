@@ -298,6 +298,12 @@ export async function seed(prisma: PrismaClient) {
       V("vo4", "VO-SPM-007-001", "c-spm", "dmp", "Fireproofing scope increase — pipe rack PR-2", "Additional 140 m² cementitious fireproofing at the client's request.", 61_250, 0, "RGS_APPROVED", false, { reports: 3, photos: 6 }),
     ],
   });
+  // link seeded claims to the delay reports they cover (so they are not offered for AI drafting again)
+  for (const [vid, site] of [["vo2", "saf"], ["vo3", "jub"]] as const) {
+    const reps = await prisma.siteReport.findMany({ where: { siteId: site, delayHours: { gt: 0 } }, select: { id: true } });
+    const v = await prisma.variation.findUniqueOrThrow({ where: { id: vid } });
+    await prisma.variation.update({ where: { id: vid }, data: { evidence: { ...(v.evidence as object), reportIds: reps.map((r) => r.id) } } });
+  }
 
   // ---------- materials ----------
   const items = [

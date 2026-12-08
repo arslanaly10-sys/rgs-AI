@@ -12,6 +12,7 @@
     "setup": "prisma db push && prisma db seed"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.18.0",
     "@prisma/client": "^6.19.3",
     "clsx": "^2.1.1",
     "lucide-react": "^1.89.0",

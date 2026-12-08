@@ -52,7 +52,7 @@ export function TagPill({ color, text }: { color: string; text: string }) {
 export function Pill({ children, tone = "neutral" }: { children: ReactNode; tone?: "neutral" | "good" | "warn" | "bad" | "info" | "ai" | "restricted" }) {
   return (
     <span
-      className={clsx("inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium", {
+      className={clsx("inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-medium", {
         "bg-gray-100 text-muted": tone === "neutral",
         "bg-green-50 text-green-800": tone === "good",
         "bg-amber-50 text-amber-800": tone === "warn",

@@ -1,0 +1,30 @@
+import type { Certification, Site, Worker } from "@prisma/client";
+
+const DAY = 86_400_000;
+export type Eligibility = { status: "GREEN" | "AMBER" | "RED"; reasons: { en: string; ar: string }[] };
+
+const CERT_AR: Record<string, string> = {
+  WORK_AT_HEIGHT: "العمل على ارتفاعات", H2S: "التوعية بغاز H2S", OFFSHORE_BOSIET: "شهادة BOSIET البحرية", CSE: "دخول الأماكن المحصورة",
+  SCAFFOLDER_L1: "مركّب سقالات م1", SCAFFOLDER_L2: "مركّب سقالات م2", SCAFFOLDER_L3: "مركّب سقالات م3", PERMIT_RECEIVER: "مستلم التصاريح",
+};
+export const certAr = (t: string) => CERT_AR[t] ?? t;
+export const certEn = (t: string) => t.replaceAll("_", " ").replace("OFFSHORE BOSIET", "BOSIET (offshore)");
+
+/** Deterministic site-eligibility rules. Never decided by AI. */
+export function evaluate(w: Worker & { certifications: Certification[] }, site: Pick<Site, "requiredCerts" | "code">, on: Date = new Date()): Eligibility {
+  const reasons: Eligibility["reasons"] = [];
+  let status: Eligibility["status"] = "GREEN";
+  const t = on.getTime();
+  for (const req of site.requiredCerts) {
+    const valid = w.certifications.filter((c) => c.type === req).sort((a, b) => b.expiresAt.getTime() - a.expiresAt.getTime())[0];
+    if (!valid) { status = "RED"; reasons.push({ en: `${certEn(req)} certificate missing (required at ${site.code})`, ar: `شهادة ${certAr(req)} غير موجودة (مطلوبة في ${site.code})` }); continue; }
+    const d = Math.round((valid.expiresAt.getTime() - t) / DAY);
+    if (d < 0) { status = "RED"; reasons.push({ en: `${certEn(req)} expired ${-d} day(s) ago`, ar: `شهادة ${certAr(req)} منتهية منذ ${-d} يوم` }); }
+    else if (d <= 7) { if (status === "GREEN") status = "AMBER"; reasons.push({ en: `${certEn(req)} expires in ${d} day(s)`, ar: `شهادة ${certAr(req)} تنتهي خلال ${d} يوم` }); }
+  }
+  if (w.medicalStatus !== "FIT") { status = "RED"; reasons.push({ en: "Medical status: not fit for work at height", ar: "الحالة الطبية: غير لائق للعمل على ارتفاع" }); }
+  else if (w.medicalExpiry.getTime() < t) { status = "RED"; reasons.push({ en: "Fit-for-work medical expired", ar: "انتهت شهادة اللياقة الطبية" }); }
+  else if (w.medicalExpiry.getTime() - t < 7 * DAY) { if (status === "GREEN") status = "AMBER"; reasons.push({ en: "Medical expires within 7 days", ar: "الفحص الطبي ينتهي خلال 7 أيام" }); }
+  if (w.iqamaExpiry.getTime() < t) { status = "RED"; reasons.push({ en: "Iqama expired", ar: "الإقامة منتهية" }); }
+  return { status, reasons };
+}
