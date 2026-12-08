@@ -40,7 +40,7 @@ export default async function Requests() {
                 <Td className="font-mono text-xs">{r.number}</Td>
                 <Td><Pill tone={KIND[r.kind]?.tone}>{ar ? KIND[r.kind]?.ar : KIND[r.kind]?.en}</Pill></Td>
                 <Td>{r.site.code}{r.scaffoldId && <div><Link className="text-xs text-brand underline" href={`/scaffolds/${r.scaffoldId}`}>{r.scaffoldId.toUpperCase()}</Link></div>}</Td>
-                <Td className="max-w-md text-sm">{r.description}</Td>
+                <Td className="max-w-md text-sm"><span dir="auto">{r.description}</span></Td>
                 <Td className="text-xs"><div>{users.get(r.createdById) ?? "—"}</div><div className="text-muted">{r.org.name} · {fmtDateTime(r.createdAt, s.lang)}</div></Td>
                 <Td><Pill tone={r.status === "OPEN" ? "warn" : r.status === "CLOSED" ? "good" : "info"}>{r.status}</Pill></Td>
                 <Td>{!client && r.status !== "CLOSED" && (
