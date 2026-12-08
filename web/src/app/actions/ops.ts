@@ -36,6 +36,7 @@ export async function addToCrew(_: CrewResult, form: FormData): Promise<CrewResu
 
 export async function removeFromCrew(id: string) {
   const s = await requireSession();
+  if (!["SUPERVISOR", "RGS_MANAGER", "ADMIN"].includes(s.user.role)) throw new Error("Not allowed for this role");
   const c = await prisma.crewAssignment.delete({ where: { id } });
   await audit(s, "CREW_REMOVED", "Worker", c.workerId, { siteId: c.siteId });
   revalidatePath("/workforce/crew");
@@ -82,12 +83,14 @@ export async function approveTimesheets(ids: string[]) {
 }
 export async function approveOne(id: string) {
   const s = await requireSession();
+  if (!["SUPERVISOR", "RGS_MANAGER", "ADMIN"].includes(s.user.role)) throw new Error("Not allowed for this role");
   await prisma.timeEntry.update({ where: { id }, data: { status: "APPROVED", flagReason: null } });
   await audit(s, "TIMESHEET_APPROVED", "TimeEntry", id);
   revalidatePath("/progress/timesheets");
 }
 export async function rejectOne(id: string) {
   const s = await requireSession();
+  if (!["SUPERVISOR", "RGS_MANAGER", "ADMIN"].includes(s.user.role)) throw new Error("Not allowed for this role");
   await prisma.timeEntry.update({ where: { id }, data: { status: "REJECTED" } });
   await audit(s, "TIMESHEET_REJECTED", "TimeEntry", id);
   revalidatePath("/progress/timesheets");

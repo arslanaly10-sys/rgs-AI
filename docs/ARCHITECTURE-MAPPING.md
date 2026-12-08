@@ -7,6 +7,7 @@ production mechanism is replaced by a stand-in, and the stand-in is named.
 | Proposal section | Demo feature | Where | Real / simulated |
 |---|---|---|---|
 | Objectives | KPI tiles on the RGS dashboard (valid tags %, inspections in 7 days, ineligible on crews, VO approval %, material loss) | `/` · `src/lib/kpis.ts` | Real (computed from data) |
+| Objectives › reporting | Management and client dashboards (donut, line, column and bar charts, VO and request kanban boards, site scorecard, "view as client", print to PDF) | `/insights` · `src/lib/insights.ts` · `src/components/charts.tsx` | Real (computed live from data). Saudization target of 30% is illustrative |
 | Scope › Modules — scaffolds | Full lifecycle (request → design → erect → inspect → active → modify → dismantle), checklists modelled on 9614/9615/9616, QR tags, scan | `/scaffolds`, `/scaffolds/[id]`, `/tag/[id]`, `/t/[tagNo]` | Real. Checklists are demo replicas, not the official forms |
 | Scope › Modules — workforce | Worker profiles, certificates, medical, Saudization, per-site eligibility rules, crew builder that blocks ineligible workers | `/workforce`, `/workforce/crew` · `src/lib/eligibility.ts` | Real |
 | Scope › Modules — progress | Daily reports, badge timesheets with rule checks, supervisor approval, variations AI draft → RGS → client | `/progress/*` | Real |

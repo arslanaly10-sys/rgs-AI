@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Bell, Building2, ClipboardCheck, FileClock, HardHat, LayoutDashboard, Layers, LogOut, Package, ShieldCheck, Sparkles, TrendingUp, Users, WifiOff, Lock, Cloud, Inbox, Settings, Atom } from "lucide-react";
+import { Bell, Building2, ClipboardCheck, FileClock, HardHat, LayoutDashboard, Layers, LogOut, Package, ShieldCheck, Sparkles, TrendingUp, Users, WifiOff, Lock, Cloud, Inbox, Settings, Atom, PieChart } from "lucide-react";
 import type { Session } from "@/lib/session";
 import { isClient } from "@/lib/session";
 import { prisma } from "@/lib/db";
@@ -13,6 +13,7 @@ type NavItem = { href: string; key: Parameters<ReturnType<typeof tr>>[0]; icon: 
 
 const NAV: NavItem[] = [
   { href: "/", key: "dashboard", icon: LayoutDashboard },
+  { href: "/insights", key: "insights", icon: PieChart, roles: ["ADMIN", "RGS_MANAGER", "SUPERVISOR", "CLIENT_ADMIN", "CLIENT_REP"] },
   { href: "/scaffolds", key: "scaffolds", icon: Layers },
   { href: "/workforce", key: "workforce", icon: HardHat, roles: ["ADMIN", "RGS_MANAGER", "SUPERVISOR", "HR", "INSPECTOR", "CLIENT_ADMIN", "CLIENT_REP", "CLIENT_INSPECTOR"] },
   { href: "/progress", key: "progress", icon: TrendingUp, roles: ["ADMIN", "RGS_MANAGER", "SUPERVISOR", "CLIENT_ADMIN", "CLIENT_REP"] },

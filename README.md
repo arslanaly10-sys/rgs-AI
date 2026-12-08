@@ -51,6 +51,9 @@ npm run dev
 | Client admin manages their own users and roles | sign in as Khalid (Aramco admin) → `/admin` |
 | Compliance register, PDPL requests, post-quantum crypto inventory | `/compliance` |
 | Crew optimiser pilot | `/optimizer` |
+| Management and client dashboards: donuts, trend graphs, VO and request boards, site scorecard; management can "view as" any client | `/insights` (or **Open dashboards** on the home page) |
+
+A critical review of gaps and next stages is in [`docs/CRITICAL-REVIEW.md`](docs/CRITICAL-REVIEW.md).
 
 ## How it is built
 
