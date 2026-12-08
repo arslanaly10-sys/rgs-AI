@@ -9,7 +9,7 @@ const opts = { httpOnly: true, sameSite: "lax" as const, path: "/" };
 
 export async function webLogin(userId: string) {
   const user = await prisma.user.findUnique({ where: { id: userId }, include: { org: true } });
-  if (!user) return;
+  if (!user || !user.active) return;
   const c = await cookies();
   c.set("rgs_user", user.id, opts);
   c.set("rgs_tier", "COMMERCIAL", opts);
@@ -30,7 +30,7 @@ export async function kioskLogin(_: KioskResult | null, form: FormData): Promise
     return { ok: false, error: "This device is not registered. Access refused at network and application layers." };
   }
   const user = await prisma.user.findUnique({ where: { badgeId: badge } });
-  if (!user || user.pin !== pin) {
+  if (!user || user.pin !== pin || !user.active) {
     await prisma.auditLog.create({ data: { userName: "Unknown", badgeId: badge, deviceId, tier: "RESTRICTED", action: "SIGN_IN_FAILED", entity: "Device", entityId: deviceId } });
     return { ok: false, error: "Badge or PIN not recognised." };
   }

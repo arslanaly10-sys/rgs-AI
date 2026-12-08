@@ -441,5 +441,20 @@ export async function seed(prisma: PrismaClient) {
     ],
   });
 
+  // ---------- offshore offline queue (SAF-OP7 node) ----------
+  const safSc = await prisma.scaffold.findMany({ where: { siteId: "saf", status: "ACTIVE", id: { not: "saf-op7-sc-0003" } }, orderBy: { id: "asc" }, take: 2 });
+  if (safSc.length === 2) {
+    const mk = (sc: (typeof safSc)[number], hoursAgo: number, result: "GREEN" | "YELLOW", notes: string) => ({
+      siteId: "saf", kind: "INSPECTION", createdAt: new Date(Date.now() - hoursAgo * 3600000),
+      payload: { scaffoldId: sc.id, tagNo: sc.tagNo, form: sc.type === "UNDERHUNG" ? "9616" : "9614", checklist: {}, result, notes, signedAt: new Date(Date.now() - hoursAgo * 3600000).toISOString(), inspectorId: "u-insp", deviceId: "NODE-SAF-01" },
+    });
+    await prisma.offlineItem.createMany({ data: [
+      mk(safSc[0], 3, "GREEN", "Weekly inspection signed on the offshore node while the link was down."),
+      mk(safSc[1], 5, "YELLOW", "Signed offline: harness required at the cantilever bay."),
+    ] });
+    // conflict: the second scaffold was ALSO inspected online after the offline signature
+    await prisma.inspection.create({ data: { scaffoldId: safSc[1].id, inspectorId: "u-insp", form: "9614", checklist: {}, result: "GREEN", notes: "Re-inspected after crew change (online).", signedAt: new Date(Date.now() - 1 * 3600000), deviceId: "TAB-SAF-01" } });
+  }
+
   await recomputeAlerts(prisma);
 }
