@@ -65,7 +65,7 @@ export async function optimiseCrews(surge: { siteId: string; extra: number }) {
 
   // simulated annealing from the greedy start
   const r = rng(2011);
-  let state = { ...greedy }; let e = energy(state).energy;
+  const state = { ...greedy }; let e = energy(state).energy;
   let best = { ...state }; let bestE = e;
   const ids = workers.map((w) => w.id); const options = [null, ...sites.map((s) => s.id)];
   const steps = 60_000;

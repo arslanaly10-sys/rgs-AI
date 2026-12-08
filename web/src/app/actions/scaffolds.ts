@@ -9,7 +9,6 @@ import { recomputeAlerts } from "@/lib/alerts";
 import { CHECKLISTS } from "@/lib/checklists";
 import { applyInspection } from "@/lib/inspections";
 
-const DAY = 86_400_000;
 
 async function load(id: string) {
   const s = await requireSession();
