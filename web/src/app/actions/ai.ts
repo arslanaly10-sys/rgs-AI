@@ -1,5 +1,7 @@
 "use server";
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { recomputeAlerts } from "@/lib/alerts";
 import { prisma } from "@/lib/db";
 import { requireSession, visibleSiteIds, isClient } from "@/lib/session";
 import { audit } from "@/lib/audit";
@@ -139,7 +141,11 @@ export async function extractDocument(_: ExtractResult, form: FormData): Promise
   const workerId = String(form.get("workerId") ?? "");
   const file = form.get("file") as File | null;
   let content;
-  if (file && file.size) {
+  if (form.get("useSample")) {
+    const { readFile } = await import("node:fs/promises");
+    const data = (await readFile(`${process.cwd()}/public/demo/sample-bosiet-certificate.png`)).toString("base64");
+    content = [{ type: "image" as const, source: { type: "base64" as const, media_type: "image/png" as const, data } }, { type: "text" as const, text: "Extract the fields from this document." }];
+  } else if (file && file.size) {
     if (file.size > 5_000_000) return { ok: false, message: "Image too large (max 5 MB)." };
     const mt = file.type as "image/png" | "image/jpeg" | "image/webp" | "image/gif" | "application/pdf";
     const data = Buffer.from(await file.arrayBuffer()).toString("base64");
@@ -159,7 +165,7 @@ export async function extractDocument(_: ExtractResult, form: FormData): Promise
       content,
       schema: obj({ docType: str, holderName: str, idNumber: str, certType: str, certNumber: str, issuedAt: str, expiresAt: str, confidence: num, notes: str }),
     });
-    const a = await prisma.aiAction.create({ data: { kind: "EXTRACT", route, input: { workerId, file: file?.name ?? "sample" }, output: data, confidence: data.confidence, sources: [{ type: "uploaded document", name: file?.name ?? "sample scan" }], status: "PENDING", createdById: s.user.id } });
+    const a = await prisma.aiAction.create({ data: { kind: "EXTRACT", route, input: { workerId, file: form.get("useSample") ? "sample-bosiet-certificate.png" : file?.name ?? "ocr text" }, output: data, confidence: data.confidence, sources: [{ type: "uploaded document", name: form.get("useSample") ? "sample-bosiet-certificate.png" : file?.name ?? "ocr text" }], status: "PENDING", createdById: s.user.id } });
     await audit(s, "AI_EXTRACTION", "Worker", workerId, { aiAction: a.id, route, confidence: data.confidence }, { ai: true });
     return { ok: true, message: "", data, route, actionId: a.id };
   } catch (e) {
@@ -177,7 +183,8 @@ export async function approveExtraction(actionId: string, form: FormData) {
   }
   await prisma.aiAction.update({ where: { id: actionId }, data: { status: "APPROVED", decidedById: s.user.id } });
   await audit(s, "AI_EXTRACTION_APPROVED", "Worker", workerId, { certType, aiAction: actionId });
-  revalidatePath(`/workforce/${workerId}`);
+  await recomputeAlerts(prisma);
+  redirect(`/workforce/${workerId}`);
 }
 
 // ============ agentic follow-ups ============
