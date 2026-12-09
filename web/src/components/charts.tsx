@@ -161,10 +161,10 @@ export function Lines({ labels, series, unit = "", height = 180, tableLabel = "V
 }
 
 // ---------------------------------------------------------------- horizontal bars (ranking) with optional stack
-export function Bars({ rows, unit = "", prefix = "", stackNames, colors, tableLabel = "View as table" }: { rows: { label: string; values: number[]; note?: string }[]; unit?: string; prefix?: string; stackNames?: string[]; colors: string[]; tableLabel?: string }) {
+export function Bars({ rows, unit = "", prefix = "", stackNames, colors, tableLabel = "View as table", max: fixedMax }: { rows: { label: string; values: number[]; note?: string }[]; unit?: string; prefix?: string; stackNames?: string[]; colors: string[]; tableLabel?: string; max?: number }) {
   const [hover, setHover] = useState<number | null>(null);
   const f = (n: number) => `${prefix}${fmt(n)}${unit}`;
-  const max = Math.max(1, ...rows.map((r) => r.values.reduce((a, b) => a + b, 0)));
+  const max = fixedMax ?? Math.max(1, ...rows.map((r) => r.values.reduce((a, b) => a + b, 0)));
   return (
     <div>
       <ul className="space-y-2" onMouseLeave={() => setHover(null)}>
