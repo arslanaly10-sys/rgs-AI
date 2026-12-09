@@ -259,7 +259,7 @@ export async function seedExtra(prisma: PrismaClient, r: () => number) {
     { id: "z-jub-u12", site: "jub", code: "JUB-U12-RZ1", name: "Unit 12 battery limit (turnaround)", nameAr: "حدود الوحدة 12 (الإيقاف الدوري)", level: "RESTRICTED", certs: ["CSE"], permit: true, max: 40, reader: "BARCODE", photo: "/img/zone-gate.jpg" },
   ];
   for (const z of ZONES) {
-    await prisma.zone.create({ data: { id: z.id, siteId: z.site, code: z.code, name: z.name, nameAr: z.nameAr, level: z.level, requiredCerts: z.certs, requiresPermit: z.permit, maxOccupancy: z.max, readerId: `RDR-${z.code}`, readerKind: z.reader, photo: z.photo } });
+    await prisma.zone.create({ data: { id: z.id, siteId: z.site, code: z.code, name: z.name, nameAr: z.nameAr, level: z.level, requiredCerts: z.certs, requiresPermit: z.permit, maxOccupancy: z.max, readerId: `RDR-${z.code}`, readerKind: z.reader, photo: z.photo, deviceRule: z.level === "GENERAL" ? "ANY" : z.id === "z-abq-e301" || z.id === "z-jub-u12" ? "NO_ELECTRONICS" : "CAMERA_FREE" } });
   }
 
   // ---------- worker credentials: RFID, gate passes, inductions ----------

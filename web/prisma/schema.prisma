@@ -702,6 +702,7 @@ model Zone {
   maxOccupancy   Int
   readerId       String
   readerKind     String        @default("RFID") // RFID | BARCODE | QR | MIXED
+  deviceRule     String        @default("CAMERA_FREE") // ANY | CAMERA_FREE | NO_ELECTRONICS
   photo          String?
   events         AccessEvent[]
 }
@@ -782,6 +783,33 @@ model TagScan {
   result   String // FOUND | UNKNOWN | BLOCKED
   note     String    @default("")
   at       DateTime  @default(now())
+  zoneId   String?
+  batchId  String?
+  batch    ReadBatch? @relation(fields: [batchId], references: [id])
+  syncedAt DateTime? // when an offline read (Ex reader / paper log) reached the ledger
+  prevHash String?
+  hash     String?
+}
+
+// A batch of tag reads that did NOT come from a live device inside the zone:
+// fixed gate portals outside the fence, intrinsically-safe readers synced at the dock,
+// paper tag logs OCR'd at the gate, or visual colour-tag checks recorded on exit.
+model ReadBatch {
+  id        String    @id
+  siteId    String
+  zoneId    String?
+  source    String // GATE_PORTAL | EX_READER | PAPER_LOG | VISUAL
+  deviceId  String?
+  ref       String // portal id, reader serial or paper sheet number
+  by        String
+  startedAt DateTime
+  syncedAt  DateTime  @default(now())
+  count     Int
+  uncertain Int       @default(0)
+  status    String    @default("SYNCED") // SYNCED | NEEDS_REVIEW | REVIEWED
+  note      String    @default("")
+  agent     Boolean   @default(false) // processed by an agent (e.g. OCR of a paper log)
+  scans     TagScan[]
 }
 
 // ---------- project lifecycle (before / during / after) ----------

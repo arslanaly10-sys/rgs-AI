@@ -1,9 +1,10 @@
 // Demo data for asset tags and the project lifecycle (mobilisation → execution → close-out).
 // All records are fictional.
+import { rechainScans } from "./ledger";
 import type { Prisma, PrismaClient, ServiceLine } from "@prisma/client";
 import { TAG_PREFIX, demoEpc } from "./tags";
 
-export const LIFECYCLE_TABLES = ["tagScan", "assetTag", "mobilisationItem", "ncr", "punchItem", "clientFeedback"] as const;
+export const LIFECYCLE_TABLES = ["tagScan", "readBatch", "assetTag", "mobilisationItem", "ncr", "punchItem", "clientFeedback"] as const;
 
 const DAY = 86_400_000;
 const days = (n: number) => new Date(Date.now() + n * DAY);
@@ -76,8 +77,26 @@ export async function seedLifecycle(prisma: PrismaClient) {
     k++;
   }
   scans.push({ tagId: null, raw: "E28011700000020A9F3C11B0", method: "RFID", userId: "u-insp", userName: "Ramesh Kumar", deviceId: "TAB-ABQ-01", tier: "RESTRICTED", purpose: "LOOKUP", result: "UNKNOWN", note: "Unregistered EPC — tag from another contractor?", at: days(-0.3) });
+  scans.push({ tagId: null, raw: "rgs-portal://t/ABQ-P3-SC-0003", method: "QR", userId: "u-sup", userName: "Ahmed Al-Harbi", deviceId: "TERM-ABQ-01", tier: "RESTRICTED", purpose: "LOOKUP", result: "BLOCKED", note: "Camera read attempted on restricted terminal", at: days(-1.2) });
   if (lost) scans.push({ tagId: lost.id, raw: lost.epc, method: "RFID", userId: "u-sup", userName: "Ahmed Al-Harbi", deviceId: "TAB-ABQ-01", tier: "RESTRICTED", purpose: "LOOKUP", result: "BLOCKED", note: "Tag reported lost — replacement tag required", at: days(-0.15) });
+  // ---------- reads from no-electronics zones: portal, docked Ex reader, paper log, visual ----------
+  const offline = [
+    { id: "rb-abq-portal-1", site: "abq", zone: "z-abq-e301", source: "GATE_PORTAL", device: "PORTAL-ABQ-HZ1", ref: "PORTAL-ABQ-HZ1 · exit lane 2", by: "Fixed reader (no operator)", h: 3, note: "Crew exit — 6 tagged items passed the portal antenna" },
+    { id: "rb-abq-ex-1", site: "abq", zone: "z-abq-e301", source: "EX_READER", device: "EXR-ABQ-02", ref: "EXR-ABQ-02 (ATEX Zone 1, no camera, no radio)", by: "Ramesh Kumar", h: 7, note: "Reader used under hot-work permit PTW-ABQ-0412, docked at the gate cabin and synced" },
+    { id: "rb-abq-paper-1", site: "abq", zone: "z-abq-e301", source: "PAPER_LOG", device: null, ref: "Paper tag log sheet PL-ABQ-0412", by: "Tag-reader agent (OCR) · checked by Ahmed Al-Harbi", h: 26, note: "Sheet photographed at the gate cabin; agent read 7 numbers, 1 smudged digit auto-corrected and confirmed", uncertain: 1 },
+    { id: "rb-jub-paper-1", site: "jub", zone: "z-jub-u12", source: "PAPER_LOG", device: null, ref: "Paper tag log sheet PL-JUB-0087", by: "Tag-reader agent (OCR)", h: 5, note: "1 number unreadable — waiting for supervisor to confirm", uncertain: 1, review: true },
+    { id: "rb-jub-visual-1", site: "jub", zone: "z-jub-u12", source: "VISUAL", device: null, ref: "Permit holder exit declaration", by: "Saleh Al-Ghamdi", h: 9, note: "All scaffold tags in Unit 12 seen GREEN on walk-down; recorded at gate on exit" },
+    { id: "rb-jub-portal-1", site: "jub", zone: "z-jub-u12", source: "GATE_PORTAL", device: "PORTAL-JUB-U12", ref: "PORTAL-JUB-U12 · material gate", by: "Fixed reader (no operator)", h: 1.5, note: "Insulation & scaffold material in/out" },
+  ];
+  for (const b of offline) {
+    const pool = tags.filter((t) => t.siteId === b.site && t.status !== "REMOVED");
+    const n = Math.min(pool.length, b.source === "PAPER_LOG" ? 7 : b.source === "VISUAL" ? 5 : 6);
+    const at = days(-b.h / 24);
+    await prisma.readBatch.create({ data: { id: b.id, siteId: b.site, zoneId: b.zone, source: b.source, deviceId: b.device, ref: b.ref, by: b.by, startedAt: new Date(at.getTime() - 3 * 3600000), syncedAt: at, count: n, uncertain: b.uncertain ?? 0, status: b.review ? "NEEDS_REVIEW" : "SYNCED", note: b.note, agent: b.source === "PAPER_LOG" } });
+    pool.slice(0, n).forEach((t, i) => scans.push({ tagId: t.id, raw: b.source === "PAPER_LOG" ? t.tagNo : b.source === "VISUAL" ? `${t.tagNo} seen` : t.epc, method: b.source, userName: b.by, deviceId: b.device, tier: "RESTRICTED", purpose: b.source === "VISUAL" ? "INSPECTION" : "AUDIT", result: "FOUND", zoneId: b.zone, batchId: b.id, syncedAt: at, note: b.review && i === n - 1 ? "Uncertain read: digit 3 or 8 — confirm" : "", at: new Date(at.getTime() - (n - i) * 600000) }));
+  }
   await prisma.tagScan.createMany({ data: scans });
+  await rechainScans(prisma);
   const last = new Map<string, Date>();
   for (const s of scans) if (s.tagId && s.at && (!last.get(s.tagId) || last.get(s.tagId)! < (s.at as Date))) last.set(s.tagId, s.at as Date);
   for (const [id, at] of last) await prisma.assetTag.update({ where: { id }, data: { lastScanAt: at } });
