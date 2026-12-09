@@ -16,7 +16,12 @@ export const CLIENT_NAV: NavGroup[] = [
     { href: "/map", en: "Project map", ar: "خريطة المشاريع", icon: "map" },
     { href: "/activity", en: "What changed", ar: "ما الذي تغيّر", icon: "history", badge: "activity" },
     { href: "/insights", en: "Dashboards", ar: "لوحات المؤشرات", icon: "pie" },
-    { href: "/assistant", en: "My AI assistant", ar: "مساعدي الذكي", icon: "sparkles" },
+  ] },
+  { id: "agents", en: "AI agents", ar: "الوكلاء الأذكياء", items: [
+    { href: "/agents", en: "Agents on my projects", ar: "الوكلاء على مشاريعي", icon: "bot" },
+    { href: "/agents/photo", en: "Photo inspector", ar: "فاحص الصور", icon: "camera" },
+    { href: "/channels", en: "WhatsApp · Teams · Email", ar: "واتساب · تيمز · البريد", icon: "message" },
+    { href: "/assistant", en: "Ask the assistant", ar: "اسأل المساعد", icon: "sparkles" },
   ] },
   { id: "projects", en: "Projects", ar: "المشاريع", items: [
     { href: "/projects", en: "Projects (360°)", ar: "المشاريع (360°)", icon: "folder" },
@@ -84,6 +89,11 @@ export const RGS_NAV: NavGroup[] = [
     { href: "/activity", en: "What changed", ar: "ما الذي تغيّر", icon: "history" },
     { href: "/insights", en: "Dashboards", ar: "لوحات المؤشرات", icon: "pie", roles: [...RGS_MGMT, "SUPERVISOR"] },
     { href: "/value", en: "Board value case", ar: "دراسة القيمة لمجلس الإدارة", icon: "trophy", roles: RGS_MGMT },
+  ] },
+  { id: "agents", en: "AI agents", ar: "الوكلاء الأذكياء", items: [
+    { href: "/agents", en: "Agent oversight", ar: "الإشراف على الوكلاء", icon: "bot" },
+    { href: "/agents/photo", en: "Photo inspector", ar: "فاحص الصور", icon: "camera" },
+    { href: "/channels", en: "WhatsApp · Teams · Email", ar: "واتساب · تيمز · البريد", icon: "message" },
     { href: "/assistant", en: "AI assistant", ar: "المساعد الذكي", icon: "sparkles" },
   ] },
   { id: "projects", en: "Projects & clients", ar: "المشاريع والعملاء", items: [

@@ -6,6 +6,9 @@ import { requireSession, isClient, scopedSiteIds, commercialSiteIds } from "@/li
 import { siteHealth } from "@/lib/health";
 import { pendingSignOffs } from "@/lib/signoffs";
 import { activityFeed } from "@/lib/activity";
+import { buildBriefing } from "@/lib/briefing";
+import { SiteMap } from "@/components/SiteMap";
+import { AgentFeed } from "@/components/AgentFeed";
 import { Card, Kpi, PageHeader, Pill, fmtDate, fmtDateTime, sar } from "@/components/ui";
 import { RagPill, ContactCard } from "@/components/blocks";
 import { Photo } from "@/components/Photo";
@@ -30,6 +33,9 @@ export default async function ClientHome() {
     activityFeed(prisma, siteIds, 7, commercial).then((x) => x.slice(0, 7)),
   ]);
   const scans = await prisma.tagScan.count({ where: { tag: { siteId: { in: siteIds } }, at: { gte: new Date(Date.now() - 86_400_000) } } });
+  const brief = await buildBriefing(prisma, siteIds, health, signoffs);
+  const agentActs = await prisma.agentAction.findMany({ where: { siteId: { in: siteIds }, clientVisible: true }, include: { agent: true }, orderBy: { at: "desc" }, take: 8 });
+  const toneCls = { bad: "bg-tred", warn: "bg-amber-500", good: "bg-tgreen", info: "bg-brand" } as const;
   const tot = (k: keyof (typeof health)[number]["counts"]) => health.reduce((a, h) => a + h.counts[k], 0);
 
   return (
@@ -38,6 +44,30 @@ export default async function ClientHome() {
         title={`${L("Welcome", "مرحباً")}, ${(ar ? s.user.nameAr : s.user.name).split(" ")[0]}`}
         sub={L(`${s.user.org.name} · your projects with Resa Gulf Scaffolding — what is happening, what needs you, and who to call.`, `${s.user.org.nameAr} · مشاريعكم مع ريسا الخليج — ما يحدث، وما يحتاجكم، ومن تتصلون به.`)}
       />
+
+      <div className="grid gap-4 lg:grid-cols-[1fr_340px]">
+        <div className="rounded-xl border border-line bg-white p-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2 font-semibold"><span className="rounded bg-indigo-50 px-1.5 py-0.5 text-xs text-indigo-800">{L("Agent briefing", "إحاطة الوكيل")}</span>{L("Good morning — here is your day", "صباح الخير — هذا يومكم")}</div>
+            <span className="text-xs text-muted">{L(`Agents did ${brief.agents.actions} things on your projects in the last 24 h (≈ ${brief.agents.hours} h of work), ${brief.agents.escalated} handed to people.`, `نفذ الوكلاء ${brief.agents.actions} إجراء خلال 24 ساعة (≈ ${brief.agents.hours} ساعة عمل)، وأحالوا ${brief.agents.escalated} لأشخاص.`)} <Link href="/agents" className="text-brand">{L("See all", "عرض الكل")}</Link></span>
+          </div>
+          <p className="mt-2 text-sm">{ar ? brief.headlineAr : brief.headlineEn}</p>
+          <div className="mt-3 grid gap-3 md:grid-cols-3">
+            {([["before", L("Before the work", "قبل العمل"), brief.before], ["during", L("During the work", "أثناء العمل"), brief.during], ["after", L("After — handover", "بعد — التسليم"), brief.after]] as const).map(([k, label, items]) => (
+              <div key={k} className="rounded-lg bg-surface p-3">
+                <div className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-muted">{label}</div>
+                <ul className="space-y-1.5 text-sm">
+                  {items.length ? items.map((it, i) => <li key={i} className="flex gap-2"><span className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${toneCls[it.tone]}`} /><Link href={it.href} className="hover:text-brand">{ar ? it.ar : it.en}</Link></li>) : <li className="text-muted">—</li>}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </div>
+        <div className="rounded-xl border border-line bg-white p-2">
+          <SiteMap rows={health} lang={s.lang} className="h-[260px] w-full" />
+          <Link href="/map" className="block text-center text-xs text-brand">{L("Open project map", "فتح خريطة المشاريع")}</Link>
+        </div>
+      </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-6">
         <Kpi label={L("Waiting for your signature", "بانتظار توقيعك")} value={String(signoffs.length)} tone={signoffs.some((x) => x.urgent) ? "bad" : signoffs.length ? "warn" : "good"} href="/signoffs" />
@@ -115,6 +145,10 @@ export default async function ClientHome() {
               {rgsContacts.map((c) => <ContactCard key={c.id} lang={s.lang} c={{ ...c, org: "RGS" }} />)}
             </div>
             <Link href="/support" className="mt-3 inline-flex items-center gap-1 text-sm text-brand">{L("Open a support ticket", "فتح تذكرة دعم")} <ArrowRight className="h-3.5 w-3.5 rtl:rotate-180" /></Link>
+          </Card>
+
+          <Card title={L("What the agents did for you", "ما فعله الوكلاء لكم")} actions={<Link href="/agents" className="text-sm text-brand">{L("All", "الكل")}</Link>}>
+            <AgentFeed actions={agentActs} lang={s.lang} canUndo={["admin", "approver"].includes(s.user.clientRole ?? "")} compact />
           </Card>
 
           <Card title={L("Recently", "مؤخراً")} actions={<Link href="/activity" className="text-sm text-brand">{L("What changed", "ما الذي تغيّر")}</Link>}>

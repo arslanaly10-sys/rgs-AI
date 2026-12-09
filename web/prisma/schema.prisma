@@ -974,3 +974,70 @@ model TaMilestone {
   owner     String
   sort      Int       @default(0)
 }
+
+// ---------- agentic layer ----------
+// Agents act automatically. Control comes from: a named accountable human per agent, a per-agent and a global
+// kill switch, every action sealed into the audit chain, and a 24-hour undo window on every action.
+model Agent {
+  id          String        @id // slug, e.g. photo-inspector
+  name        String
+  nameAr      String
+  group       String // FIELD | QUALITY | COMMERCIAL | CLIENT
+  purpose     String
+  purposeAr   String
+  ownerId     String // accountable human
+  ownerName   String
+  enabled     Boolean       @default(true)
+  triggers    String[] // what wakes it: photo upload, gate read, schedule 06:00, WhatsApp message …
+  can         String[] // what it is allowed to do
+  cannot      String[] // hard limits
+  channels    String[] // PORTAL | WHATSAPP | TEAMS | EMAIL
+  systems     String[] // Oracle, Ariba, M365 …
+  minutesPer  Int           @default(10) // manual minutes one action replaces (for the value case)
+  clientVisible Boolean     @default(true)
+  actions     AgentAction[]
+}
+
+model AgentAction {
+  id          String    @id @default(cuid())
+  agentId     String
+  agent       Agent     @relation(fields: [agentId], references: [id])
+  at          DateTime  @default(now())
+  siteId      String?
+  trigger     String // PHOTO | WHATSAPP | TEAMS | EMAIL | SCHEDULE | GATE | SENSOR | PORTAL | ERP
+  title       String
+  titleAr     String    @default("")
+  detail      String    @default("")
+  entity      String    @default("") // what it created / changed
+  entityRef   String    @default("")
+  href        String    @default("")
+  status      String    @default("DONE") // DONE | ESCALATED | UNDONE | FAILED
+  confidence  Float?
+  live        Boolean   @default(false) // true = live AI model, false = rule/scripted
+  minutesSaved Int      @default(0)
+  undo        Json? // [{ model, id, op: "delete" | "update", data? }]
+  undoUntil   DateTime?
+  undoneAt    DateTime?
+  undoneBy    String?
+  clientVisible Boolean @default(true)
+}
+
+model ChannelMessage {
+  id        String   @id @default(cuid())
+  channel   String // WHATSAPP | TEAMS | EMAIL | PORTAL
+  thread    String // conversation key, e.g. wa:+9665… or teams:Sadara-QA
+  threadName String
+  fromName  String
+  fromRole  String   @default("") // client / RGS / agent
+  direction String // IN | OUT
+  text      String
+  attachment String? // image path or file name
+  actionId  String?
+  siteId    String?
+  at        DateTime @default(now())
+}
+
+model Setting {
+  key   String @id
+  value String
+}

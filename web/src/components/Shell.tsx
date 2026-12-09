@@ -10,6 +10,7 @@ import { tr, label } from "@/lib/i18n";
 import { logout, setSite } from "@/app/actions/auth";
 import { LangToggle, RoleSwitcher } from "./ShellClient";
 import { GuidedDemo } from "./GuidedDemo";
+import { AgentDock } from "./AgentDock";
 import { cookies } from "next/headers";
 
 export async function Shell({ s, children }: { s: Session; children: React.ReactNode }) {
@@ -98,9 +99,10 @@ export async function Shell({ s, children }: { s: Session; children: React.React
           ))}
         </nav>
         <main className="mx-auto w-full max-w-7xl flex-1 p-4 md:p-6">{children}</main>
+        <AgentDock lang={s.lang} />
         <footer className="no-print border-t border-line px-6 py-3 text-[11px] text-muted">
           <ClipboardCheck className="me-1 inline h-3 w-3" />
-          Demo build · data is fictional · AI outputs require human approval · {s.tier === "RESTRICTED" ? "restricted tier: no internet egress (simulated)" : "commercial tier: in-Kingdom hosting (simulated)"}
+          Demo build · data is fictional · agents act automatically: every action signed, owned and undoable for 24 h · {s.tier === "RESTRICTED" ? "restricted tier: no internet egress (simulated)" : "commercial tier: in-Kingdom hosting (simulated)"}
           <Users className="ms-2 me-1 inline h-3 w-3" />{s.user.email}
         </footer>
       </div>

@@ -6,12 +6,11 @@ import {
   House, Radar, Monitor, Map, History, ChartPie, Sparkles, Folder, Route, TrendingUp, Building2, Handshake, Flag, Link2, Inbox, Megaphone, PenLine,
   PackageCheck, Layers, Wrench, Tag, ScanBarcode, ClipboardCheck, Truck, Siren, Droplets, ScanLine, Lock, FileCheck2, HardHat, ShieldPlus, TriangleAlert,
   CircleCheck, ListChecks, Files, Camera, Eye, Receipt, Banknote, ScrollText, LifeBuoy, Phone, Users, CircleHelp, FileClock, Bell, Trophy, Package,
-  GraduationCap, Atom, Plug, ShieldCheck, Settings, ChevronDown, Search,
-} from "lucide-react";
+  GraduationCap, Atom, Plug, ShieldCheck, Settings, ChevronDown, Search, Bot, MessageCircle } from "lucide-react";
 import type { NavGroup } from "@/lib/nav";
 
 const ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
-  home: House, radar: Radar, monitor: Monitor, map: Map, history: History, pie: ChartPie, sparkles: Sparkles, folder: Folder, route: Route, trend: TrendingUp,
+  home: House, radar: Radar, monitor: Monitor, map: Map, history: History, pie: ChartPie, sparkles: Sparkles, bot: Bot, message: MessageCircle, folder: Folder, route: Route, trend: TrendingUp,
   building: Building2, handshake: Handshake, flag: Flag, link: Link2, inbox: Inbox, megaphone: Megaphone, pen: PenLine, "package-check": PackageCheck, layers: Layers,
   wrench: Wrench, tag: Tag, scan: ScanBarcode, clipboard: ClipboardCheck, truck: Truck, siren: Siren, droplets: Droplets, scanline: ScanLine, lock: Lock,
   filecheck: FileCheck2, hardhat: HardHat, shieldplus: ShieldPlus, alert: TriangleAlert, "check-circle": CircleCheck, list: ListChecks, files: Files, camera: Camera,
