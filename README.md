@@ -80,21 +80,19 @@ A critical review of gaps and next stages is in [`docs/CRITICAL-REVIEW.md`](docs
 
 ## Deploy to Vercel with Neon Postgres
 
-1. **Database.** Create a Neon project in an available region. Copy two connection strings: the
-   *pooled* one (host contains `-pooler`) and the *direct* one.
-2. **Project.** Import the repository in Vercel and set **Root Directory** to `web`. Vercel uses the
-   `vercel-build` script automatically: it generates the Prisma client, creates or updates the tables,
-   loads the demo data **only if the database is empty**, then builds Next.js.
-3. **Environment variables** (Project → Settings → Environment Variables):
-   - `DATABASE_URL` — the pooled Neon string, ending `?sslmode=require&pgbouncer=true&connection_limit=1`.
-     For the very first deploy you can use the direct string instead if `db push` complains about the pooler.
-   - `SESSION_SECRET` — 32+ random characters (`openssl rand -base64 48`). The app refuses to start in
-     production without it.
-   - `ANTHROPIC_API_KEY` — optional; without it every agent uses its scripted fallback and says so.
-   - `HOOK_SECRET` — optional, only if you connect a WhatsApp / Teams / email relay.
-4. **Reset the demo.** *Admin › Reset demo data*, or redeploy once with `RGS_RESEED=1` (then remove it).
+The Vercel project **rgs-portal-demo** is linked to this repository (root directory `web`, production
+branch `claude/rgs-demo`); every push deploys. `SESSION_SECRET` is already set there.
 
-Keys are entered only in the hosting dashboard — never in the code, the chat or a commit.
+1. **Database (one time).** Vercel → project *rgs-portal-demo* → **Storage** → **Create Database** →
+   **Neon** (free plan) → connect it to the project for Production and Preview. This adds
+   `DATABASE_URL` (pooled) and `DATABASE_URL_UNPOOLED` (direct) automatically.
+2. **Redeploy.** Deployments → latest → *Redeploy*. The `vercel-build` script generates the Prisma client,
+   creates the tables over the direct URL, loads the demo data **only if the database is empty**, then
+   builds Next.js. At runtime the pooled URL gets `pgbouncer=true&connection_limit=1` automatically.
+3. **Optional variables:** `ANTHROPIC_API_KEY` for live AI (otherwise agents use their scripted fallback),
+   `HOOK_SECRET` for a WhatsApp / Teams / email relay, `RGS_RESEED=1` for one deploy to reload the demo.
+
+Keys are entered only in the Vercel dashboard — never in the code, the chat or a commit.
 `TZ` is reserved on Vercel; the app sets Riyadh time itself.
 
 > Data residency: Vercel and Neon regions are outside the Kingdom. That is fine for a fictional-data demo;

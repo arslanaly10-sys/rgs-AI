@@ -12,7 +12,7 @@
     "db:seed": "prisma db seed",
     "setup": "prisma db push && prisma db seed",
     "postinstall": "prisma generate",
-    "vercel-build": "prisma generate && prisma db push --skip-generate && tsx prisma/seed-if-empty.ts && next build"
+    "vercel-build": "bash scripts/vercel-build.sh"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.18.0",
