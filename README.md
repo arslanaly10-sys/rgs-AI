@@ -120,6 +120,10 @@ Keys are entered only in the Vercel dashboard — never in the code, the chat or
 - Navigation (`web/src/components/SideNav.tsx`): sidebar collapses to an icon rail (remembered in a cookie, so no
   flicker), Ctrl/⌘+K page finder with arrow keys and Enter, account card, and a full-screen drawer on phones.
   Sidebar patterns studied on navbar.gallery.
+- Closing call-to-action bands (`web/src/components/CtaBand.tsx`): the board value case ends by asking for the
+  decision (a 90-day pilot, with payback and net figures that follow the inputs, labelled as modelled, and a
+  print-friendly copy), and the sign-in page ends with one-click entry as the Aramco client, an inspector or the
+  admin. Patterns studied on cta.gallery; the design is our own.
 - Claude API via the official `@anthropic-ai/sdk`, structured JSON outputs, server-side model fallback.
 - **The "local model" is a label.** The proposal routes restricted/PII data to an on-premises model. In this
   demo Claude serves both routes; the route is recorded on every AI action so the governance story is visible.

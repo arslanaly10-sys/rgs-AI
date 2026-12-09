@@ -1,5 +1,7 @@
 "use client";
 import { useMemo, useState } from "react";
+import Link from "next/link";
+import { CtaBand, ctaPrimary, ctaSecondary } from "@/components/CtaBand";
 import { DEFAULT_VALUE, valueCase, type ValueInputs } from "@/lib/value";
 
 type Field = { k: keyof ValueInputs; en: string; ar: string; step?: number; unit?: string };
@@ -28,7 +30,10 @@ export function ValueEditor({ initial, lang, canSave, measured, save }: { initia
   const [v, setV] = useState<ValueInputs>(initial);
   const r = useMemo(() => valueCase(v), [v]);
   const max = Math.max(...r.lines.map((l) => l.sar), 1);
+  const pays = r.net > 0 && Number.isFinite(r.paybackMonths);
+  const changed = (Object.keys(DEFAULT_VALUE) as (keyof ValueInputs)[]).filter((k) => v[k] !== DEFAULT_VALUE[k]).length;
   return (
+    <div className="space-y-6">
     <div className="grid gap-6 lg:grid-cols-5">
       <div className="space-y-4 lg:col-span-2">
         {GROUPS.map((g) => (
@@ -73,6 +78,26 @@ export function ValueEditor({ initial, lang, canSave, measured, save }: { initia
         </div>
         <p className="text-xs text-slate-500">ROI {r.roiPct}% {L("in year one", "في السنة الأولى")} · {L("Year-one net after implementation", "صافي السنة الأولى بعد التنفيذ")}: SAR {M(r.year1)}</p>
       </div>
+    </div>
+    <CtaBand id="decision"
+      eyebrow={L("The decision", "القرار المطلوب")}
+      title={pays
+        ? L(`Approve a 90-day pilot at one site. On these inputs it pays back in ${r.paybackMonths} months.`, `اعتماد تجربة لمدة 90 يوماً في موقع واحد. بهذه المدخلات تسترد التكلفة خلال ${r.paybackMonths} شهراً.`)
+        : L("On these inputs the case does not pay back. Change the assumptions before asking for a decision.", "بهذه المدخلات لا تسترد التكلفة. عدّل الافتراضات قبل طلب القرار.")}
+      sub={pays
+        ? L("The pilot proves the numbers before any wider rollout: one site, one client contract, measured against the baseline above.", "التجربة تثبت الأرقام قبل أي توسع: موقع واحد وعقد عميل واحد، تُقاس مقابل خط الأساس أعلاه.")
+        : L("Platform and implementation cost outweigh the benefit with the figures entered.", "تكلفة المنصة والتنفيذ تفوق الفائدة بالأرقام المدخلة.")}
+      stats={[
+        { value: `SAR ${M(r.net)}`, label: L("Net a year", "الصافي سنوياً"), tone: r.net < 0 ? "bad" : undefined },
+        { value: pays ? `${r.paybackMonths} ${L("mo", "شهر")}` : "—", label: L("Payback", "الاسترداد") },
+        { value: `SAR ${M(r.threeYear)}`, label: L("3-year net", "الصافي 3 سنوات"), tone: r.threeYear < 0 ? "bad" : undefined },
+        { value: `${r.roiPct}%`, label: L("Year-one ROI", "عائد السنة الأولى"), tone: r.roiPct < 0 ? "bad" : undefined },
+      ]}
+      steps={pays ? [L("Agree the inputs", "الاتفاق على المدخلات"), L("Run the 90-day pilot", "تنفيذ تجربة 90 يوماً"), L("Compare measured vs. modelled", "مقارنة المقاس بالمتوقع")] : undefined}
+      note={L(`Modelled from the assumptions above (${changed} changed from the defaults), not audited results. Printing gives the board a one-page copy.`, `محسوب من الافتراضات أعلاه (${changed} معدلة عن الافتراضي)، وليس نتائج مدققة. الطباعة تعطي المجلس نسخة من صفحة واحدة.`)}>
+      <button type="button" onClick={() => window.print()} className={ctaPrimary}>{L("Print for the board", "طباعة للمجلس")}</button>
+      <Link href="/insights" className={ctaSecondary}>{L("See the live dashboards", "عرض اللوحات الحية")}</Link>
+    </CtaBand>
     </div>
   );
 }

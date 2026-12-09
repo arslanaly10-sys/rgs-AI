@@ -7,6 +7,7 @@ import { tr, label } from "@/lib/i18n";
 import { webLogin } from "@/app/actions/auth";
 import { Hero } from "@/components/Hero";
 import SpotlightCard from "@/components/bits/SpotlightCard";
+import { CtaBand, ctaPrimary, ctaSecondary } from "@/components/CtaBand";
 
 export default async function Login() {
   const lang = await getLang();
@@ -14,6 +15,15 @@ export default async function Login() {
   const users = await prisma.user.findMany({ include: { org: true }, orderBy: [{ orgId: "desc" }, { role: "asc" }] });
   const rgs = users.filter((u) => u.org.type === "RGS");
   const clients = users.filter((u) => u.org.type === "CLIENT");
+  const [sites, scaffolds, inspections] = await Promise.all([prisma.site.count(), prisma.scaffold.count(), prisma.inspection.count()]);
+  const ar = lang === "ar";
+  const pick = (id: string) => users.find((u) => u.id === id);
+  // The three people a board member most wants to be: the client, the field, and the office.
+  const quick = [
+    { u: pick("u-arc-admin"), en: "the Aramco client", ar: "عميل أرامكو" },
+    { u: pick("u-insp"), en: "an inspector", ar: "مفتش" },
+    { u: pick("u-admin"), en: "the RGS admin", ar: "مدير نظام RGS" },
+  ].filter((q) => q.u);
   const UserBtn = ({ u }: { u: (typeof users)[number] }) => (
     <form data-anim="item" action={webLogin.bind(null, u.id)}>
       <button className="w-full rounded-lg border border-line bg-white px-3 py-2.5 text-start hover:border-brand hover:bg-surface">
@@ -58,6 +68,24 @@ export default async function Login() {
               </ul>
             </div>
           </SpotlightCard>
+        </div>
+        <div data-anim="card" className="mt-12">
+          <CtaBand id="tour" eyebrow={ar ? "ابدأ بنقرة واحدة" : "One click in"}
+            title={ar ? "شاهد البوابة كما يراها من سيستخدمها." : "See the portal as the people who would use it."}
+            sub={ar ? "ادخل مباشرة كعميل أو مفتش ميداني أو مدير المكتب. يمكنك الخروج والتبديل في أي وقت." : "Go straight in as the client, a field inspector or the office admin. Sign out and switch at any time."}
+            stats={[
+              { value: String(sites), label: ar ? "مواقع" : "Sites" },
+              { value: scaffolds.toLocaleString("en-US"), label: ar ? "سقالات موسومة" : "Tagged scaffolds" },
+              { value: inspections.toLocaleString("en-US"), label: ar ? "فحوصات مسجلة" : "Inspections logged" },
+              { value: String(users.length), label: ar ? "أشخاص تجريبيون" : "Demo people" },
+            ]}
+            note={ar ? "بيانات تجريبية وهمية بالكامل؛ الأرقام أعلاه تُحسب من قاعدة بيانات العرض." : "Entirely fictional demo data; the figures above are counted live from the demo database."}>
+            {quick.map((q, i) => (
+              <form key={q.u!.id} action={webLogin.bind(null, q.u!.id)}>
+                <button className={i === 0 ? ctaPrimary : ctaSecondary}>{ar ? `ادخل ك${q.ar}` : `Enter as ${q.en}`}</button>
+              </form>
+            ))}
+          </CtaBand>
         </div>
       </Motion>
     </div>
