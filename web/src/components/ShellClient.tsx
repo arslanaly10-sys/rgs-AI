@@ -4,14 +4,14 @@ import { useTransition } from "react";
 import { Languages, UserRound } from "lucide-react";
 import { setLang, switchUser } from "@/app/actions/auth";
 
-export function LangToggle({ lang, labelText }: { lang: "en" | "ar"; labelText: string }) {
+export function LangToggle({ lang, labelText, className }: { lang: "en" | "ar"; labelText: string; className?: string }) {
   const router = useRouter();
   const [pending, start] = useTransition();
   return (
     <button
       disabled={pending}
       onClick={() => start(async () => { await setLang(lang === "en" ? "ar" : "en"); router.refresh(); })}
-      className="inline-flex items-center gap-1 rounded-md border border-line px-2 py-1 text-xs hover:bg-surface"
+      className={className ?? "inline-flex items-center gap-1 rounded-md border border-line px-2 py-1 text-xs hover:bg-surface"}
     >
       <Languages className="h-3.5 w-3.5" />{labelText}
     </button>

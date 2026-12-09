@@ -5,7 +5,7 @@ import { prisma } from "@/lib/db";
 import { getLang } from "@/lib/session";
 import { tr, label } from "@/lib/i18n";
 import { webLogin } from "@/app/actions/auth";
-import { LangToggle } from "@/components/ShellClient";
+import { Hero } from "@/components/Hero";
 
 export default async function Login() {
   const lang = await getLang();
@@ -24,16 +24,11 @@ export default async function Login() {
   return (
     <div className="min-h-screen bg-surface">
       <div className="bg-amber-100 px-4 py-1 text-center text-[11px] text-amber-900">{t("internalDemo")}</div>
-      <Motion className="mx-auto max-w-5xl px-4 py-10">
-        <div data-anim="head" className="mb-8 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="grid h-11 w-11 place-items-center rounded-lg bg-brand text-sm font-bold text-white">RGS</div>
-            <div>
-              <h1 className="text-xl font-semibold">{t("appName")}</h1>
-              <p className="text-sm text-muted">{t("appSub")}</p>
-            </div>
-          </div>
-          <LangToggle lang={lang} labelText={t("language")} />
+      <Hero lang={lang} appName={t("appName")} appSub={t("appSub")} langLabel={t("language")} />
+      <Motion className="mx-auto max-w-5xl px-4 py-12">
+        <div id="signin" data-anim="head" className="mb-6 scroll-mt-6">
+          <h2 className="text-xl font-semibold text-ink">{lang === "ar" ? "اختر طريقة الدخول" : "Choose how to sign in"}</h2>
+          <p className="mt-1 text-sm text-muted">{lang === "ar" ? "كل الأسماء والبيانات وهمية. اختر أي شخص لترى البوابة من منظوره." : "Every name and number is fictional. Pick anyone to see the portal through their eyes."}</p>
         </div>
         <div className="grid gap-6 md:grid-cols-2">
           <section data-anim="card" className="rounded-xl border border-line bg-white p-5">

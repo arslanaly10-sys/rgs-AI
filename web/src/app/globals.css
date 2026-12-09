@@ -47,3 +47,5 @@ body {
 @media print {
   [data-anim], [data-bar], [data-line], [data-arc], [data-fill] { opacity: 1 !important; transform: none !important; stroke-dasharray: none !important; }
 }
+
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }

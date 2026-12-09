@@ -19,7 +19,8 @@ import { formatCount, parseCount } from "@/lib/count";
 
 gsap.registerPlugin(useGSAP, ScrollTrigger, DrawSVGPlugin);
 
-function countUp(el: HTMLElement, delay: number) {
+/** Count an element's single text node up to its final text; returns a function that restores it. */
+export function countUp(el: HTMLElement, delay: number) {
   const node = el.firstChild;
   if (!node || node.nodeType !== Node.TEXT_NODE || el.childNodes.length !== 1) return;
   const final = node.nodeValue ?? "";
