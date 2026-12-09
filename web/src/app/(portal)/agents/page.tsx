@@ -110,7 +110,7 @@ export default async function Agents() {
                 [L("Sealed audit", "تدقيق مختوم"), L("Each action is hash-chained in the audit log — nothing is silent.", "كل إجراء مختوم بسلسلة تجزئة.")],
                 [L("24-hour undo", "تراجع 24 ساعة"), L("Any record an agent creates or changes can be reversed.", "يمكن عكس أي سجل ينشئه الوكيل.")],
                 [L("Hard limits in code", "حدود صارمة في الكود"), L("Agents can never turn a scaffold tag green, close an NCR, sign for a client or change a rate.", "لا يمكن للوكلاء جعل البطاقة خضراء أو إغلاق تقرير أو التوقيع عن العميل أو تغيير سعر.")],
-                [L("In-Kingdom processing", "معالجة داخل المملكة"), L("Restricted-tier data never leaves the site model; commercial data stays in KSA cloud (PDPL).", "بيانات المستوى المقيد لا تغادر نموذج الموقع.")],
+                [L("In-Kingdom processing", "معالجة داخل المملكة"), L("Production design: restricted-tier data stays on the site model and commercial data in KSA cloud (PDPL). In this demo the route is recorded on every action but simulated.", "التصميم الفعلي: بيانات المستوى المقيد تبقى في نموذج الموقع والتجارية في سحابة داخل المملكة. في هذا العرض التوجيه مسجل لكنه محاكاة.")],
               ].map(([t, d]) => <li key={t} className="rounded-lg bg-surface p-3"><b>{t}</b><div className="text-muted">{d}</div></li>)}
             </ul>
           </Card>

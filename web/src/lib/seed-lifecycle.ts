@@ -232,7 +232,6 @@ export async function seedClients(prisma: PrismaClient, hashPin: (p: string) => 
   const pin = hashPin("1234");
   const U = (id: string, name: string, nameAr: string, role: string, orgId: string, badgeId: string, title: string, escalation: number, extra: object = {}) => ({ id, name, nameAr, role, orgId, badgeId, pin, title, email: `${id}@demo.local`, escalation, ...extra });
   await prisma.user.createMany({
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     data: [
       U("u-gm", "Fahad Al-Rashid", "فهد الراشد", "RGS_MANAGER", "rgs", "RGS-0100", "General Manager", 3),
       U("u-pm", "Sameer Khan", "سمير خان", "RGS_MANAGER", "rgs", "RGS-1002", "Project Manager — Aramco & Sadara", 1),
@@ -245,7 +244,7 @@ export async function seedClients(prisma: PrismaClient, hashPin: (p: string) => 
       U("u-dev-hse", "Dana Khalil", "دانة خليل", "CLIENT_REP", "dev", "KWD-9402", "Client HSE / QA", 2, { clientRole: "approver" }),
       U("u-arc-fin", "Abeer Al-Qahtani", "عبير القحطاني", "CLIENT_REP", "aramco", "ARC-9004", "Contracts & finance (invoices)", 2, { clientRole: "finance" }),
       U("u-arc-exec", "Waleed Al-Shammari", "وليد الشمري", "CLIENT_REP", "aramco", "ARC-9005", "Executive sponsor (view only)", 3, { clientRole: "viewer" }),
-    ] as any,
+    ] as unknown as Prisma.UserCreateManyInput[],
   });
   const all = await prisma.user.findMany({ orderBy: { id: "asc" } });
   const esc: Record<string, number> = { "u-admin": 2, "u-mgr": 2, "u-insp": 1, "u-sup": 1, "u-hr": 2, "u-store": 1, "u-arc-admin": 2, "u-arc-rep": 1, "u-arc-insp": 1, "u-sdr-rep": 1, "u-spm-rep": 1 };

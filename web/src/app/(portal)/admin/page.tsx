@@ -6,7 +6,7 @@ import { inviteUser, setUserActive, setClientRole, resetDemo } from "@/app/actio
 import { Btn, Card, PageHeader, Pill, Table, Td } from "@/components/ui";
 import { AdminTabs } from "./AdminTabs";
 
-const CLIENT_ROLES = [["viewer", "Viewer", "مشاهد"], ["approver", "Approver", "معتمِد"], ["requester", "Requester", "مقدم طلبات"], ["site_inspector", "Site inspector (terminal co-sign)", "مفتش موقع (توقيع مشترك)"]] as const;
+const CLIENT_ROLES = [["viewer", "Viewer", "مشاهد"], ["approver", "Approver", "معتمِد"], ["requester", "Requester", "مقدم طلبات"], ["finance", "Finance (invoices)", "المالية (الفواتير)"], ["site_inspector", "Site inspector (terminal co-sign)", "مفتش موقع (توقيع مشترك)"]] as const;
 const RGS_ROLES = ["SUPERVISOR", "INSPECTOR", "HR", "STOREKEEPER", "RGS_MANAGER"];
 
 export default async function Admin() {

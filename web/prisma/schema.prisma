@@ -1045,3 +1045,45 @@ model Setting {
   key   String @id
   value String
 }
+
+// ---------- Stage 15: support desk & business development ----------
+model SupportTicket {
+  id              String    @id @default(cuid())
+  number          String    @unique
+  orgId           String
+  siteId          String?
+  channel         String    @default("PORTAL") // PORTAL | WHATSAPP | TEAMS | EMAIL | PHONE
+  category        String // SITE | PORTAL | COMMERCIAL | HSE | ACCESS | DOCUMENTS | OTHER
+  priority        String // P1 | P2 | P3 | P4
+  subject         String
+  status          String    @default("NEW") // NEW | TRIAGED | IN_PROGRESS | WAITING_CLIENT | RESOLVED | CLOSED
+  raisedById      String
+  raisedByName    String
+  assignee        String    @default("")
+  slaHours        Int
+  createdAt       DateTime  @default(now())
+  firstResponseAt DateTime?
+  resolvedAt      DateTime?
+  rating          Int?
+  messages        Json      @default("[]") // [{at, from, side: CLIENT|RGS|AGENT, text}]
+}
+
+model Opportunity {
+  id          String   @id @default(cuid())
+  number      String   @unique
+  client      String
+  orgId       String?
+  title       String
+  service     String
+  valueSar    Float
+  probability Int
+  stage       String // LEAD | QUALIFY | BID | SUBMITTED | NEGOTIATE | WON | LOST
+  bidDue      DateTime?
+  owner       String
+  source      String // Ariba event | Repeat client | Referral | Tender board | Portal request
+  notes       String   @default("")
+  lostReason  String?
+  checklist   Json     @default("[]") // [{item, done}]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}

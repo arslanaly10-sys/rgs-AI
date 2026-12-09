@@ -104,5 +104,10 @@ export const STATUS_LABEL: Record<string, { en: string; ar: string }> = {
   BREAKDOWN: { en: "Breakdown", ar: "معطلة" },
   OFF_HIRE: { en: "Off hire", ar: "منتهية الإيجار" },
   IN_YARD: { en: "In yard", ar: "في الساحة" },
+  NEW: { en: "New", ar: "جديدة" },
+  TRIAGED: { en: "Triaged by agent", ar: "فرزها الوكيل" },
+  WAITING_CLIENT: { en: "Waiting for you", ar: "بانتظاركم" },
+  RESOLVED: { en: "Resolved", ar: "محلولة" },
+  CLOSED: { en: "Closed", ar: "مغلقة" },
 };
 export const label = (key: string, lang: Lang) => STATUS_LABEL[key]?.[lang] ?? key.replaceAll("_", " ").toLowerCase();

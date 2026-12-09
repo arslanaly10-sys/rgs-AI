@@ -48,12 +48,57 @@ npm run dev
 | Ask the assistant in Arabic or English; ask something off-topic and see it refuse without a source | `/assistant` |
 | Material loss at JUB-U12 in SAR, ERP conflict to resolve | `/materials` |
 | Offshore link drops, inspections queue on the site node, sync finds a conflict | `/admin/sync` |
-| Client admin manages their own users and roles | sign in as Khalid (Aramco admin) → `/admin` |
+| Client admin manages their own users and roles | sign in as Khalid (Aramco admin) → `/people` |
 | Compliance register, PDPL requests, post-quantum crypto inventory | `/compliance` |
 | Crew optimiser pilot | `/optimizer` |
 | Management and client dashboards: donuts, trend graphs, VO and request boards, site scorecard; management can "view as" any client | `/insights` (or **Open dashboards** on the home page) |
 
+### Added in stages 12–15
+
+| Story | Where |
+|---|---|
+| Project 360: one page per project with health, commitments, agents and documents | `/projects` |
+| Site instruction → agent acknowledges → variation drafted with an estimate | `/instructions` |
+| Handover blocked while a category-A punch item is open | `/handover` |
+| NCR raised → RGS root cause and fix → the client verifies and closes it | `/findings` |
+| Issue a new document revision (with upload); the client returns code B or C | `/documents`, `/docreview` |
+| Aramco finance queries an invoice, RGS answers, finance approves it for payment (ZATCA QR tax invoice) | sign in as Abeer → `/billing` |
+| Statement of account with aging buckets and a running ledger | `/statement` |
+| Live rental meter; client asks for an off-hire in one click | `/equipment` |
+| Turnaround war room: Gantt, critical path, start-up countdown (Arabic works too) | sign in as Yousef → `/warroom` |
+| Raise "worker fell…" as P3 → the concierge agent makes it P1 and routes it to HSE → resolve → client rates it | `/support` |
+| Client admin invites a colleague, limits their sites, runs the quarterly access review | sign in as Khalid → `/people` |
+| Escalation ladder with call / email / WhatsApp | `/contacts` |
+| Standards map: Aramco GI / SAES / SACS-002, NCA, PDPL, ZATCA, ISO — each linked to its evidence | `/standards` |
+| Every client ask from every channel in one queue, pre-triaged by agents | sign in as RGS admin → `/intake` |
+| Tender pipeline with compliance checklists; mark a bid won | `/crm` |
+| Board value case — change any assumption and the payback moves; save a baseline | `/value` |
+| Systems, agents, data classes and the go-live steps | `/integrations` |
+| Searchable bilingual help centre and glossary | `/help` |
+
 A critical review of gaps and next stages is in [`docs/CRITICAL-REVIEW.md`](docs/CRITICAL-REVIEW.md).
+
+## Deploy to Vercel with Neon Postgres
+
+1. **Database.** Create a Neon project in an available region. Copy two connection strings: the
+   *pooled* one (host contains `-pooler`) and the *direct* one.
+2. **Project.** Import the repository in Vercel and set **Root Directory** to `web`. Vercel uses the
+   `vercel-build` script automatically: it generates the Prisma client, creates or updates the tables,
+   loads the demo data **only if the database is empty**, then builds Next.js.
+3. **Environment variables** (Project → Settings → Environment Variables):
+   - `DATABASE_URL` — the pooled Neon string, ending `?sslmode=require&pgbouncer=true&connection_limit=1`.
+     For the very first deploy you can use the direct string instead if `db push` complains about the pooler.
+   - `SESSION_SECRET` — 32+ random characters (`openssl rand -base64 48`). The app refuses to start in
+     production without it.
+   - `ANTHROPIC_API_KEY` — optional; without it every agent uses its scripted fallback and says so.
+   - `HOOK_SECRET` — optional, only if you connect a WhatsApp / Teams / email relay.
+4. **Reset the demo.** *Admin › Reset demo data*, or redeploy once with `RGS_RESEED=1` (then remove it).
+
+Keys are entered only in the hosting dashboard — never in the code, the chat or a commit.
+`TZ` is reserved on Vercel; the app sets Riyadh time itself.
+
+> Data residency: Vercel and Neon regions are outside the Kingdom. That is fine for a fictional-data demo;
+> production for Aramco-tier data must run on in-Kingdom hosting (see `/standards` and `/integrations`).
 
 ## How it is built
 
@@ -74,4 +119,9 @@ Colours and logo are placeholders. Change the `--brand`, `--brand-accent` variab
 - [x] Stage 2 — workforce & certifications, crew eligibility, progress, timesheets, variations, client requests
 - [x] Stage 3 — materials & Oracle sync (simulated), live AI features
 - [x] Stage 4 — compliance, PDPL tools, PQC inventory, device registry, offline sync, optimiser, user management
-- [ ] Deploy to a public URL
+- [x] Stages 5–11 — service lines, HSE & permits, restricted-site access, security hardening, asset tags & CUI, agentic AI platform
+- [x] Stage 12 — client delivery: Project 360, lifecycle, commitments, instructions, sign-offs, handover
+- [x] Stage 13 — quality & document control: NCRs, CAPA, ITPs, inspections, document register and client review
+- [x] Stage 14 — ZATCA invoices, statement of account, rental meter, turnaround war room
+- [x] Stage 15 — support desk, contacts, people & access, help, standards map, integrations, board value case, RGS intake and tenders, Vercel/Neon deploy scripts
+- [ ] Deploy to a public URL (needs your Vercel and Neon accounts — see above)

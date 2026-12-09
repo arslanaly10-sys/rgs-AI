@@ -9,6 +9,7 @@ import { DOCUMENTS } from "./sample-docs";
 import { EXTRA_TABLES, seedExtra } from "./seed-extra";
 import { AGENT_TABLES, seedAgents } from "./seed-agents";
 import { seedQuality } from "./seed-quality";
+import { STAGE15_TABLES, seedStage15 } from "./seed-stage15";
 import { LIFECYCLE_TABLES, CLIENT_TABLES, seedLifecycle, seedClients } from "./seed-lifecycle";
 
 const DAY = 86_400_000;
@@ -47,7 +48,7 @@ export async function seed(prisma: PrismaClient) {
     "clientRequest", "erpSync", "transfer", "stock", "location", "materialItem", "variation", "timeEntry", "siteReport", "inspection", "scaffold",
     "crewAssignment", "certification", "worker", "user", "site", "contract", "organization",
   ] as const;
-  for (const t of [...AGENT_TABLES, ...LIFECYCLE_TABLES, ...CLIENT_TABLES, ...EXTRA_TABLES, ...tables]) {
+  for (const t of [...STAGE15_TABLES, ...AGENT_TABLES, ...LIFECYCLE_TABLES, ...CLIENT_TABLES, ...EXTRA_TABLES, ...tables]) {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     await (prisma as any)[t].deleteMany();
   }
@@ -467,6 +468,7 @@ export async function seed(prisma: PrismaClient) {
   await seedExtra(prisma, r);
   await seedLifecycle(prisma);
   await seedQuality(prisma);
+  await seedStage15(prisma);
   await seedAgents(prisma);
 
   await recomputeAlerts(prisma);
