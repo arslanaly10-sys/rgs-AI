@@ -23,7 +23,6 @@ export default async function Command() {
   const client = isClient(s);
   const siteIds = await scopedSiteIds(s);
   const commercial = (await commercialSiteIds(s)).length > 0;
-  const since = new Date(Date.now() - 14 * DAY);
   const [rows, alerts, feed, signoffs, gate] = await Promise.all([
     siteHealth(prisma, siteIds, { commercial }),
     prisma.alert.findMany({ where: { resolved: false, OR: [{ siteId: { in: siteIds } }, ...(client ? [] : [{ siteId: null }])] }, orderBy: [{ severity: "asc" }, { createdAt: "desc" }], take: 10, include: { site: true } }),

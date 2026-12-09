@@ -32,8 +32,8 @@ export async function buildBriefing(prisma: PrismaClient, siteIds: string[], hea
 
   // before the work: what must be in place
   const before: BriefItem[] = [];
-  for (const d of late.slice(0, 2)) before.push({ en: `${rgs ? "Late from the client" : "Late on your side"}: ${d.title} (due ${d.dueAt.toLocaleDateString("en-GB", { day: "2-digit", month: "short" })})`, ar: `متأخر من جانبكم: ${d.title}`, href: "/dependencies", tone: "bad" });
-  if (deps.length - late.length > 0) before.push({ en: rgs ? `${n(deps.length - late.length, "more client dependency", "more client dependencies")} due this period` : `${n(deps.length - late.length, "more item")} RGS needs from you this period`, ar: `${deps.length - late.length} بنود أخرى تحتاجها RGS منكم`, href: "/dependencies", tone: "warn" });
+  for (const d of late.slice(0, 2)) before.push({ en: `${rgs ? "Late from the client" : "Late on your side"}: ${d.title} (due ${d.dueAt.toLocaleDateString("en-GB", { day: "2-digit", month: "short" })})`, ar: `${rgs ? "متأخر من العميل" : "متأخر من جانبكم"}: ${d.title}`, href: "/dependencies", tone: "bad" });
+  if (deps.length - late.length > 0) before.push({ en: rgs ? `${n(deps.length - late.length, "more client dependency", "more client dependencies")} due this period` : `${n(deps.length - late.length, "more item")} RGS needs from you this period`, ar: rgs ? `${deps.length - late.length} اعتماديات أخرى على العملاء مستحقة هذه الفترة` : `${deps.length - late.length} بنود أخرى تحتاجها RGS منكم`, href: "/dependencies", tone: "warn" });
   if (mob.length) before.push({ en: `${n(mob.length, "mobilisation step")} still open before full start`, ar: `${mob.length} خطوات تجهيز مفتوحة`, href: "/lifecycle", tone: "info" });
   for (const m of upcomingMs) before.push({ en: `RGS commitment due ${m.dueAt.toLocaleDateString("en-GB", { day: "2-digit", month: "short" })}: ${m.title}`, ar: `التزام RGS: ${m.title}`, href: "/milestones", tone: "info" });
 
@@ -49,9 +49,9 @@ export async function buildBriefing(prisma: PrismaClient, siteIds: string[], hea
   // after: handover and close-out
   const after: BriefItem[] = [];
   const ho = signoffs.filter((x) => x.kind === "HANDOVER");
-  if (ho.length) after.push({ en: rgs ? `${n(ho.length, "package")} waiting for the client to accept handover` : `${n(ho.length, "package")} ready for your handover acceptance`, ar: `${ho.length} حزم جاهزة لقبول التسليم`, href: "/handover", tone: "warn" });
+  if (ho.length) after.push({ en: rgs ? `${n(ho.length, "package")} waiting for the client to accept handover` : `${n(ho.length, "package")} ready for your handover acceptance`, ar: rgs ? `${ho.length} حزم بانتظار قبول العميل للتسليم` : `${ho.length} حزم جاهزة لقبول التسليم`, href: "/handover", tone: "warn" });
   if (punchA) after.push({ en: `${n(punchA, "category-A punch item")} to close before handover`, ar: `${punchA} ملاحظات فئة A قبل التسليم`, href: "/handover", tone: "warn" });
-  if (docsIfr) after.push({ en: rgs ? `${n(docsIfr, "document")} waiting for a client review code` : `${n(docsIfr, "document")} waiting for your review code`, ar: `${docsIfr} وثائق بانتظار مراجعتكم`, href: "/docreview", tone: "info" });
+  if (docsIfr) after.push({ en: rgs ? `${n(docsIfr, "document")} waiting for a client review code` : `${n(docsIfr, "document")} waiting for your review code`, ar: rgs ? `${docsIfr} وثائق بانتظار رمز مراجعة العميل` : `${docsIfr} وثائق بانتظار مراجعتكم`, href: "/docreview", tone: "info" });
   if (!after.length) after.push({ en: "Nothing pending for close-out", ar: "لا شيء معلق للإغلاق", href: "/handover", tone: "good" });
 
   const red = health.filter((h) => h.overall === "RED").length;

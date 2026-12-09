@@ -27,11 +27,24 @@
   --status-good: #0aac23; --status-warning: #fbb315; --status-serious: #f18a59;
   --status-critical: #dc3c3d; --status-neutral: #9aa5b1;
   --chart-grid: #e7e7e7; --chart-axis: #c9ced6; --chart-crosshair: #9aa5b1;
+  --tip: #ffffff;           /* chart tooltip fill */
   /* Badge fills that carry white text (4.5:1 or better), in the series hues. */
   --label-blue: #1d6fc9; --label-teal: #00806a;
   /* Schematic map (components/SiteMap.tsx). */
   --map-land: #f3efe6; --map-sea: #d7e8f3; --map-border: #c9c2b2; --map-coast: #9fb8c8; --map-town: #8a8172;
 }
+
+/* Control-room wall screen (app/screen): the same tokens stepped for a dark surface, so the chart kit and the
+   briefing read on it unchanged. Series use the dark steps of the validated palette (checked against #132031);
+   status colours stay fixed. Wall screens are not interacted with, so the charts' table views are hidden. */
+[data-theme="screen"] {
+  --surface: #1c2b3d; --line: #2a3a4e; --ink: #e9eef4; --muted: #a3b2c3; --focus: #ffffff; --tip: #1c2b3d;
+  --series-1: #338ced; --series-2: #e76624; --series-3: #00a888; --series-4: #d28e05;
+  --series-5: #e24d8b; --series-6: #0aac23; --series-7: #9887ef; --series-8: #eb6263;
+  --chart-grid: #2a3a4e; --chart-axis: #3d5068; --chart-crosshair: #6f8398;
+  color-scheme: dark;
+}
+[data-theme="screen"] details { display: none; }
 
 /* Navy bands (sidebar, drawer, login hero, CtaBand) flip the ring to white so it stays at 3:1 or better. */
 [data-band="dark"] { --focus: #ffffff; }

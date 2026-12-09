@@ -12,7 +12,7 @@ const fmt = (n: number) => (Math.abs(n) >= 1000 ? n.toLocaleString("en-US", { ma
 
 function Tip({ x, y, children }: { x: number | string; y: number | string; children: ReactNode }) {
   return (
-    <div className="pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-full whitespace-nowrap rounded-md border border-line bg-white px-2 py-1 text-xs shadow-md" style={{ left: x, top: y, marginTop: -8 }}>
+    <div className="pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-full whitespace-nowrap rounded-md border border-line bg-[var(--tip)] px-2 py-1 text-xs text-ink shadow-md" style={{ left: x, top: y, marginTop: -8 }}>
       {children}
     </div>
   );
@@ -145,7 +145,7 @@ export function Lines({ labels, series, unit = "", height = 180, tableLabel = "V
           {labels.map((l, i) => i % every === 0 && <text key={i} x={x(i)} y={H - 6} textAnchor="middle" className="fill-muted text-[11px]">{l}</text>)}
           {hover != null && <line x1={x(hover)} x2={x(hover)} y1={T} y2={H - B} stroke="var(--chart-crosshair)" strokeDasharray="3 3" />}
           {series.map((s) => <path data-line key={s.name} d={s.values.map((v, i) => `${i ? "L" : "M"} ${x(i)} ${y(v)}`).join(" ")} fill="none" stroke={s.color} strokeWidth={2} strokeLinejoin="round" />)}
-          {hover != null && series.map((s) => <circle key={s.name} cx={x(hover)} cy={y(s.values[hover])} r={4} fill={s.color} stroke="#fff" strokeWidth={2} />)}
+          {hover != null && series.map((s) => <circle key={s.name} cx={x(hover)} cy={y(s.values[hover])} r={4} fill={s.color} stroke="var(--tip)" strokeWidth={2} />)}
         </svg>
         {hover != null && (
           <Tip x={`${(x(hover) / W) * 100}%`} y={`${(y(Math.max(...series.map((s) => s.values[hover]))) / H) * 100}%`}>
@@ -177,7 +177,7 @@ export function Bars({ rows, unit = "", prefix = "", stackNames, colors, tableLa
                 {r.values.map((v, k) => v > 0 && <div data-fill key={k} style={{ width: `${(v / max) * 100}%`, background: colors[k] }} className={`h-full ${k === r.values.length - 1 || r.values.slice(k + 1).every((x) => !x) ? "rounded-e-full" : ""} ${hover == null || hover === i ? "" : "opacity-50"}`} />)}
               </div>
               {hover === i && stackNames && (
-                <div className="absolute end-0 top-full z-10 mt-1 rounded-md border border-line bg-white px-2 py-1 text-xs shadow-md">
+                <div className="absolute end-0 top-full z-10 mt-1 rounded-md border border-line bg-[var(--tip)] px-2 py-1 text-xs text-ink shadow-md">
                   {stackNames.map((n, k) => <div key={n} className="flex items-center gap-1.5"><Swatch c={colors[k]} />{n}: <b className="tabular">{f(r.values[k])}</b></div>)}
                 </div>
               )}
