@@ -1,0 +1,58 @@
+{
+  "source": {
+    "file": "home-rgs.png (1440×900 screenshot, not committed)",
+    "width": 1440,
+    "height": 900
+  },
+  "measurement": {
+    "k": 8,
+    "sampling": {
+      "method": "deterministic_stratified",
+      "max_pixels": 160000,
+      "sampled_pixels": 160000
+    }
+  },
+  "palette": [
+    {
+      "hex": "#fdfdfe",
+      "coverage": 0.7193,
+      "role": "background"
+    },
+    {
+      "hex": "#0c3a5a",
+      "coverage": 0.1613,
+      "role": "text"
+    },
+    {
+      "hex": "#edeada",
+      "coverage": 0.0536,
+      "role": "unassigned"
+    },
+    {
+      "hex": "#296468",
+      "coverage": 0.0272,
+      "role": "accent"
+    },
+    {
+      "hex": "#b2bcc5",
+      "coverage": 0.0165,
+      "role": "unassigned"
+    },
+    {
+      "hex": "#6d8396",
+      "coverage": 0.0152,
+      "role": "unassigned"
+    },
+    {
+      "hex": "#e48339",
+      "coverage": 0.0042,
+      "role": "unassigned"
+    },
+    {
+      "hex": "#cb433b",
+      "coverage": 0.0028,
+      "role": "unassigned"
+    }
+  ],
+  "measured": true
+}

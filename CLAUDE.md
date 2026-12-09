@@ -26,3 +26,12 @@ loads them for anyone working in this repo, with nothing to install.
   skill `<name>` in `.claude/skills/<name>/`.
 - The plugin's SessionStart hook is not installed; this section replaces it.
 - In this project, tests run from `web/` with `npm test`; the app is in `web/`.
+
+## Design DNA (in this repo)
+
+`.claude/skills/design-dna/` is the [design-dna](https://github.com/zanwei/design-dna) skill (MIT). The
+portal's own profile is `web/design/rgs-design-dna.json`. Before building or restyling a screen, read it and
+follow its tokens and style; if you change a colour token, update the profile in the same change
+(`web/tests/design-dna.test.ts` enforces it). Here, "Generate" means React components in `web/`, using the
+npm packages already installed (GSAP, the React Bits components); ignore the guide's default of a standalone
+HTML file with CDN scripts.

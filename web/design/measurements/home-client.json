@@ -1,0 +1,58 @@
+{
+  "source": {
+    "file": "home-client.png (1440×900 screenshot, not committed)",
+    "width": 1440,
+    "height": 900
+  },
+  "measurement": {
+    "k": 8,
+    "sampling": {
+      "method": "deterministic_stratified",
+      "max_pixels": 160000,
+      "sampled_pixels": 160000
+    }
+  },
+  "palette": [
+    {
+      "hex": "#f8f8fa",
+      "coverage": 0.7907,
+      "role": "background"
+    },
+    {
+      "hex": "#0c3a5a",
+      "coverage": 0.1583,
+      "role": "text"
+    },
+    {
+      "hex": "#30546e",
+      "coverage": 0.0235,
+      "role": "accent"
+    },
+    {
+      "hex": "#7b8b97",
+      "coverage": 0.0124,
+      "role": "unassigned"
+    },
+    {
+      "hex": "#bec4ca",
+      "coverage": 0.0113,
+      "role": "unassigned"
+    },
+    {
+      "hex": "#e67936",
+      "coverage": 0.0031,
+      "role": "unassigned"
+    },
+    {
+      "hex": "#1c9ac3",
+      "coverage": 0.0005,
+      "role": "unassigned"
+    },
+    {
+      "hex": "#9b4917",
+      "coverage": 0.0002,
+      "role": "unassigned"
+    }
+  ],
+  "measured": true
+}

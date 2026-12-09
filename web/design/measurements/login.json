@@ -1,0 +1,58 @@
+{
+  "source": {
+    "file": "login.png (1440×900 screenshot, not committed)",
+    "width": 1440,
+    "height": 900
+  },
+  "measurement": {
+    "k": 8,
+    "sampling": {
+      "method": "deterministic_stratified",
+      "max_pixels": 160000,
+      "sampled_pixels": 160000
+    }
+  },
+  "palette": [
+    {
+      "hex": "#0c3b5b",
+      "coverage": 0.5407,
+      "role": "background"
+    },
+    {
+      "hex": "#f8f7f3",
+      "coverage": 0.2096,
+      "role": "text"
+    },
+    {
+      "hex": "#3e4c56",
+      "coverage": 0.1046,
+      "role": "unassigned"
+    },
+    {
+      "hex": "#6691ca",
+      "coverage": 0.0484,
+      "role": "unassigned"
+    },
+    {
+      "hex": "#1c2a34",
+      "coverage": 0.0379,
+      "role": "unassigned"
+    },
+    {
+      "hex": "#6f7d87",
+      "coverage": 0.0319,
+      "role": "unassigned"
+    },
+    {
+      "hex": "#b5bdc1",
+      "coverage": 0.0186,
+      "role": "unassigned"
+    },
+    {
+      "hex": "#e27630",
+      "coverage": 0.0083,
+      "role": "accent"
+    }
+  ],
+  "measured": true
+}

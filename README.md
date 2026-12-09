@@ -133,6 +133,27 @@ Keys are entered only in the Vercel dashboard — never in the code, the chat or
 
 Colours and logo are placeholders. Change the `--brand`, `--brand-accent` variables in
 `web/src/app/globals.css` and replace the "RGS" mark in `web/src/components/Shell.tsx`.
+When you change a colour, update `web/design/rgs-design-dna.json` too: `npm test` fails until they match.
+
+## Design DNA
+
+`web/design/rgs-design-dna.json` describes the portal's look as one machine-readable file, written with the
+[design-dna](https://github.com/zanwei/design-dna) skill (MIT, vendored in `.claude/skills/design-dna/`). It
+covers three parts: tokens (colour, type, spacing, radius, motion, components), style (mood, composition,
+voice) and effects (the WebGL backdrops, scroll animations, cursor effects), with every schema field filled.
+Hand it to a designer or an agent building a new screen so it matches.
+
+- Colours are the CSS tokens, not guesses. The `measured_palette` is a pixel measurement of the sign-in page;
+  `web/design/measurements/` holds the same measurement for the home dashboards and the value case.
+- `web/tests/design-dna.test.ts` checks that every schema field is filled, that the colours equal the tokens
+  in `globals.css`, and that the measured navy and orange stay within a small ΔE of the tokens.
+- To re-measure after a visual change (screenshot at 1440×900, then):
+
+  ```bash
+  npm install --prefix .claude/skills/design-dna/scripts
+  node .claude/skills/design-dna/scripts/measure-colors.mjs login.png > web/design/measurements/login.json
+  node .claude/skills/design-dna/scripts/verify.mjs login.png web/design/rgs-design-dna.json
+  ```
 
 ## Build status
 

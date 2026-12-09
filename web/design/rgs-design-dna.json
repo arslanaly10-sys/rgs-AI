@@ -1,0 +1,458 @@
+{
+  "meta": {
+    "name": "RGS Client Portal",
+    "description": "The portal’s own design identity, written with the design-dna skill (.claude/skills/design-dna). Colour hexes are the CSS tokens in src/app/globals.css; measured_palette is a deterministic measurement of the sign-in page (design/measurements/login.json; other pages are measured alongside it). A test (tests/design-dna.test.ts) fails if this file and the CSS drift apart.",
+    "source_references": [
+      "src/app/globals.css",
+      "src/lib/palette.ts",
+      "src/components/*",
+      "screenshots of /login, / (RGS admin and Aramco client) and /value at 1440×900, measured into design/measurements/"
+    ],
+    "created_at": "2026-12-09"
+  },
+  "design_system": {
+    "color": {
+      "palette_type": "complementary",
+      "primary": {
+        "hex": "#0b3a5b",
+        "role": "Brand navy: sidebar, primary buttons, headings on bands, chart default"
+      },
+      "secondary": {
+        "hex": "#5d6b7a",
+        "role": "Muted slate: secondary text, metadata, axis labels"
+      },
+      "accent": {
+        "hex": "#e8772e",
+        "role": "Safety orange: the one call to action per view, eyebrows, highlights"
+      },
+      "neutral": {
+        "scale": [
+          "#ffffff",
+          "#f5f6f8",
+          "#e3e6eb",
+          "#5d6b7a",
+          "#17202a"
+        ],
+        "usage": "White cards on a #f5f6f8 page; #e3e6eb for every border and divider; #5d6b7a for secondary text; #17202a for body text (dark on light)."
+      },
+      "semantic": {
+        "success": "#1f9d55",
+        "warning": "#e0a800",
+        "error": "#d63b3b",
+        "info": "#257de0"
+      },
+      "surface": {
+        "background": "#f5f6f8",
+        "card": "#ffffff",
+        "elevated": "#0b3a5b"
+      },
+      "contrast_strategy": "dark-on-light dominant; navy bands (hero, CTA band) invert to white text; scaffold tag colours always come with a word, never colour alone",
+      "measurement": {
+        "k": 8,
+        "sampling": {
+          "method": "deterministic_stratified",
+          "max_pixels": 160000,
+          "sampled_pixels": 160000
+        }
+      },
+      "measured_palette": [
+        {
+          "hex": "#0c3b5b",
+          "coverage": 0.5407,
+          "role": "background"
+        },
+        {
+          "hex": "#f8f7f3",
+          "coverage": 0.2096,
+          "role": "text"
+        },
+        {
+          "hex": "#3e4c56",
+          "coverage": 0.1046,
+          "role": "unassigned"
+        },
+        {
+          "hex": "#6691ca",
+          "coverage": 0.0484,
+          "role": "unassigned"
+        },
+        {
+          "hex": "#1c2a34",
+          "coverage": 0.0379,
+          "role": "unassigned"
+        },
+        {
+          "hex": "#6f7d87",
+          "coverage": 0.0319,
+          "role": "unassigned"
+        },
+        {
+          "hex": "#b5bdc1",
+          "coverage": 0.0186,
+          "role": "unassigned"
+        },
+        {
+          "hex": "#e27630",
+          "coverage": 0.0083,
+          "role": "accent"
+        }
+      ]
+    },
+    "typography": {
+      "type_scale": {
+        "display": {
+          "size": "36px",
+          "weight": 600,
+          "line_height": 1.1,
+          "tracking": "-0.01em"
+        },
+        "heading_1": {
+          "size": "30px",
+          "weight": 600,
+          "line_height": 1.2,
+          "tracking": "-0.01em"
+        },
+        "heading_2": {
+          "size": "20px",
+          "weight": 600,
+          "line_height": 1.3,
+          "tracking": "0"
+        },
+        "heading_3": {
+          "size": "14px",
+          "weight": 600,
+          "line_height": 1.4,
+          "tracking": "0"
+        },
+        "body": {
+          "size": "14px",
+          "weight": 400,
+          "line_height": 1.5,
+          "tracking": "0"
+        },
+        "body_small": {
+          "size": "12px",
+          "weight": 400,
+          "line_height": 1.5,
+          "tracking": "0"
+        },
+        "caption": {
+          "size": "11px",
+          "weight": 400,
+          "line_height": 1.4,
+          "tracking": "0"
+        },
+        "overline": {
+          "size": "12px",
+          "weight": 600,
+          "line_height": 1.3,
+          "tracking": "0.05em uppercase (English only)"
+        }
+      },
+      "font_families": {
+        "heading": "Segoe UI, Noto Sans Arabic, Tahoma, system-ui, sans-serif",
+        "body": "Segoe UI, Noto Sans Arabic, Tahoma, system-ui, sans-serif",
+        "mono": "ui-monospace, SFMono-Regular, Menlo, monospace (badge IDs, tag numbers)"
+      },
+      "font_style_notes": "Humanist system sans with an Arabic companion; no web fonts. Dense data UI: 12–14px does most of the work, tabular numerals for every figure, and large sizes only for page titles and band headlines."
+    },
+    "spacing": {
+      "base_unit": "4px",
+      "scale": [
+        "4px",
+        "8px",
+        "12px",
+        "16px",
+        "20px",
+        "24px",
+        "32px",
+        "40px",
+        "48px"
+      ],
+      "content_density": "compact",
+      "section_rhythm": "24px between dashboard sections, 12–16px inside cards, 48px around the login hero and closing band"
+    },
+    "layout": {
+      "grid_system": "CSS grid with minmax(0,1fr) tracks; KPI rows of 3–4, two-column dashboards from lg",
+      "max_content_width": "1280px (max-w-7xl) beside a 256px sidebar that collapses to an icon rail",
+      "columns": "1 on phones, 2 at md, 3–4 at lg",
+      "gutter": "12–24px",
+      "breakpoints": {
+        "sm": "640px",
+        "md": "768px",
+        "lg": "1024px",
+        "xl": "1280px"
+      },
+      "alignment_tendency": "strict grid; mirrors fully in Arabic (logical properties)"
+    },
+    "shape": {
+      "border_radius": {
+        "small": "4px",
+        "medium": "8px",
+        "large": "12px–16px",
+        "pill": "9999px"
+      },
+      "border_usage": "subtle 1px #e3e6eb on every card, input and table",
+      "divider_style": "1px #e3e6eb lines; white/15 on navy"
+    },
+    "elevation": {
+      "shadow_style": "none on cards; borders carry structure",
+      "levels": {
+        "low": "none (1px border)",
+        "medium": "0 1px 3px rgba(0,0,0,0.1) (menus)",
+        "high": "0 10px 15px rgba(0,0,0,0.1) (drawer, command palette)"
+      },
+      "depth_cues": "borders and surface colour (page grey, card white, navy bands); shadows only for overlays"
+    },
+    "iconography": {
+      "style": "outline",
+      "stroke_weight": "2px",
+      "size_scale": [
+        "14px",
+        "16px",
+        "20px"
+      ],
+      "preferred_set": "lucide-react"
+    },
+    "motion": {
+      "easing": "power2.out / power3.out (GSAP); ease-out for CSS",
+      "duration_scale": {
+        "micro": "150ms",
+        "normal": "500–550ms",
+        "macro": "1100ms (count-ups, line draws)"
+      },
+      "entrance_pattern": "fade and rise 10–14px, staggered 60ms, as cards scroll into view; chart bars grow from the baseline, lines draw in",
+      "exit_pattern": "none (instant)",
+      "philosophy": "minimal functional; every animation is skipped under prefers-reduced-motion and forced visible on print"
+    },
+    "components": {
+      "button_style": "Solid navy primary, white with 1px border secondary, 6–8px radius, 14px semibold; orange only for the single main action on navy",
+      "input_style": "1px #e3e6eb border, 4px radius, compact padding; amber fill marks a value changed from its default",
+      "card_style": "White, 1px border, 8–12px radius, no shadow, 12–16px padding",
+      "navigation_pattern": "Left sidebar in groups with badges, collapsible to an icon rail; Ctrl/⌘K page finder; full-screen drawer on phones",
+      "modal_style": "Centered panel with shadow-lg over a dimmed page (command palette)",
+      "list_style": "Dense rows with 1px dividers; status as a coloured dot plus a word",
+      "component_notes": "Scaffold tag colours (green/yellow/red) are reserved for tag status. KPI tiles carry a small label over a large tabular number. Pages end with a navy CtaBand where a decision is asked for."
+    }
+  },
+  "design_style": {
+    "aesthetic": {
+      "mood": [
+        "trustworthy",
+        "operational",
+        "calm",
+        "precise"
+      ],
+      "visual_metaphor": "a site control room: the board on the wall shows what is safe, what is due and what needs you",
+      "era_influence": "2020s enterprise dashboard",
+      "genre": "industrial B2B operations portal",
+      "personality_traits": [
+        "dependable",
+        "plain-spoken",
+        "safety-first",
+        "bilingual"
+      ],
+      "adjectives": [
+        "dense",
+        "legible",
+        "orderly",
+        "restrained"
+      ]
+    },
+    "visual_language": {
+      "complexity": "moderate",
+      "ornamentation": "subtle accents",
+      "whitespace_usage": "tight inside cards, generous between sections",
+      "visual_weight_distribution": "heavy navy sidebar on the start side, light content area",
+      "focal_strategy": "distributed interest, led by a ranked \"Needs you today\" list",
+      "contrast_level": "high for text, low for chrome",
+      "texture_usage": "faint dot and line grids on navy bands; animated WebGL backdrops in page headers at low opacity"
+    },
+    "composition": {
+      "hierarchy_method": "typographic hierarchy plus colour weight for status",
+      "balance_type": "asymmetric",
+      "flow_direction": "top-to-bottom, start-to-end (mirrors in Arabic)",
+      "grouping_strategy": "cards and titled sections",
+      "negative_space_role": "separates groups; never decorative emptiness"
+    },
+    "imagery": {
+      "photo_treatment": "one real site photo (login hero) under a navy overlay, credited",
+      "illustration_style": "none",
+      "graphic_elements": "status dots, tag-colour bars, sparklines, gauges",
+      "pattern_usage": "dot grid and 48px line grid at 7–40% opacity on navy",
+      "image_shape": "rounded rectangle 12px"
+    },
+    "interaction_feel": {
+      "feedback_style": "border and background change on hover; after a server action the page re-renders with the new state; edited inputs turn amber",
+      "hover_behavior": "border turns brand navy; tooltips on chart marks",
+      "transition_personality": "fade-subtle",
+      "loading_style": "server-rendered pages, no spinners for first paint",
+      "microinteraction_density": "low"
+    },
+    "brand_voice_in_ui": {
+      "tone": "plain, direct, factual",
+      "formality": "professional but not stiff",
+      "cta_style": "direct imperative",
+      "empty_state_approach": "says what is missing and what to do next",
+      "error_tone": "calm and specific; says what was blocked and why"
+    }
+  },
+  "visual_effects": {
+    "overview": {
+      "effect_intensity": "subtle-accent",
+      "performance_tier": "medium",
+      "fallback_strategy": "WebGL backdrops load only in the browser and only with WebGL2; reduced motion stops them; text never depends on them",
+      "primary_technology": "GSAP"
+    },
+    "background_effects": {
+      "type": "generative-art",
+      "description": "Quiet animated backdrops behind dashboard page headers (topography lines, radar sweep, waves, dot grid), faded out under the title",
+      "technology": "WebGL (React Bits components)",
+      "params": {
+        "color_palette": [
+          "#0b3a5b",
+          "#e8772e"
+        ],
+        "speed": "slow",
+        "density": "low",
+        "opacity": "0.35–0.75 behind a white fade mask",
+        "blend_mode": "normal"
+      }
+    },
+    "particle_systems": {
+      "enabled": false,
+      "type": "none",
+      "description": "Not used",
+      "technology": "none",
+      "params": {
+        "count": 0,
+        "shape": "none",
+        "size_range": "none",
+        "movement_pattern": "none",
+        "color_behavior": "none",
+        "interaction": "none",
+        "spawn_area": "none"
+      }
+    },
+    "3d_elements": {
+      "enabled": false,
+      "type": "none",
+      "description": "Not used",
+      "technology": "none",
+      "params": {
+        "renderer": "none",
+        "lighting": "none",
+        "camera": "none",
+        "materials": "none",
+        "geometry": "none",
+        "post_processing": [],
+        "interaction_model": "none"
+      }
+    },
+    "shader_effects": {
+      "enabled": true,
+      "type": "custom-GLSL",
+      "description": "Fragment shaders behind the header backdrops",
+      "technology": "WebGL2",
+      "params": {
+        "uniforms": [
+          "uTime",
+          "uResolution",
+          "colour and opacity uniforms per component"
+        ],
+        "vertex_manipulation": "none (full-screen quad)",
+        "fragment_output": "thin brand-colour lines and dots on transparent",
+        "noise_type": "perlin",
+        "distortion": "none"
+      }
+    },
+    "scroll_effects": {
+      "parallax": {
+        "enabled": false,
+        "layers": "0",
+        "depth_range": "none",
+        "speed_curve": "none"
+      },
+      "scroll_triggered_animations": {
+        "enabled": true,
+        "trigger_points": "card top at viewport bottom; charts at 92–95%",
+        "animation_type": "fade-up",
+        "scrub_behavior": "none (play once)"
+      },
+      "scroll_morphing": {
+        "enabled": false,
+        "description": "Not used"
+      }
+    },
+    "text_effects": {
+      "type": "gradient-fill",
+      "description": "A slow shine across the login hero eyebrow; KPI numbers count up",
+      "technology": "CSS background-clip + GSAP",
+      "params": {
+        "split_strategy": "none",
+        "animation_per_unit": "none",
+        "stagger": "none",
+        "effect_style": "shine sweep every few seconds"
+      }
+    },
+    "cursor_effects": {
+      "enabled": true,
+      "type": "magnetic-buttons",
+      "description": "Login hero buttons lean up to 6px toward the pointer; sign-in cards show a spotlight under the cursor",
+      "params": {
+        "shape": "none (native cursor)",
+        "size": "320px spotlight",
+        "blend_mode": "normal",
+        "trail": "none",
+        "interaction_zone": "40px around the hero buttons"
+      }
+    },
+    "image_effects": {
+      "type": "none",
+      "description": "The hero photo is static under an overlay",
+      "technology": "CSS",
+      "params": {
+        "filter_pipeline": "none",
+        "hover_transform": "none",
+        "reveal_animation": "fade",
+        "distortion_type": "none"
+      }
+    },
+    "glassmorphism_neumorphism": {
+      "enabled": false,
+      "style": "none",
+      "params": {
+        "blur_radius": "0",
+        "transparency": "0",
+        "border_treatment": "none",
+        "shadow_type": "none",
+        "light_source_angle": "none"
+      }
+    },
+    "canvas_drawings": {
+      "enabled": false,
+      "type": "none",
+      "description": "Charts are SVG, not canvas",
+      "technology": "none",
+      "params": {
+        "draw_method": "none",
+        "animation_loop": "none",
+        "color_scheme": "none",
+        "responsiveness": "none",
+        "interaction": "none"
+      }
+    },
+    "svg_animations": {
+      "enabled": true,
+      "type": "path-draw",
+      "description": "Chart lines draw in, bars grow from the baseline, gauge arcs turn in once on scroll",
+      "params": {
+        "animation_method": "GSAP DrawSVGPlugin",
+        "path_morphing": "none",
+        "stroke_animation": "draw from 0% to 100%",
+        "filter_effects": "none"
+      }
+    },
+    "composite_notes": "Effects stay behind content and in brand colours only. Every effect has a static fallback: no WebGL2 means a plain band, reduced motion means no movement, and print forces everything visible. On the home dashboard the header backdrop measures as a faint teal (#296468, design/measurements/home-rgs.json); that is navy lines blended over white, not a separate colour."
+  }
+}
