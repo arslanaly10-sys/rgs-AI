@@ -116,8 +116,8 @@ export default async function Dashboard() {
             { href: "/insights", label: ar ? "لوحات المؤشرات" : "Dashboards", icon: <LayoutDashboard className="h-4 w-4" /> },
           ]} />}
         />
-        <div className="grid gap-4 lg:grid-cols-3">
-          <div className="lg:col-span-2">{healthPanel}</div>
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+          <div className="min-w-0 lg:col-span-2">{healthPanel}</div>
           <Triage title={triageTitle} clear={allClear} items={[
             { label: ar ? "بطاقات منتهية قيد الاستخدام" : "Expired tags still in use", sub: ar ? "أوقف العمل عليها حتى إعادة الفحص" : "Keep people off them until re-inspected", count: expired, tone: "critical", href: "/scaffolds" },
             { label: ar ? "تنبيهات حرجة" : "Critical alerts", count: criticalAlerts, tone: "critical", href: "/alerts" },
@@ -126,13 +126,13 @@ export default async function Dashboard() {
           ] satisfies TriageItem[]} />
         </div>
         <div className="mt-4">{kpiRow}</div>
-        <div className="mt-4 grid gap-4 lg:grid-cols-3">
-          <div className="space-y-4 lg:col-span-2">
+        <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-3">
+          <div className="min-w-0 space-y-4 lg:col-span-2">
             {contracts.map((c, ci) => (
               <div key={c.id}>
                 <SectionTitle first={ci === 0}>{c.code} — {ar ? c.titleAr : c.title}</SectionTitle>
                 {ci === 0 && tagKey}
-                <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
                   {c.sites.map((st) => {
                     const live = st.scaffolds.filter((x) => x.status !== "DISMANTLED");
                     const red = live.filter((x) => x.tagColor === "RED" || x.tagColor === "NONE").length;
@@ -197,8 +197,8 @@ export default async function Dashboard() {
           ...(manager ? [{ href: "/insights", label: ar ? "لوحات المؤشرات" : "Dashboards", icon: <LayoutDashboard className="h-4 w-4" /> }] : []),
         ]} />}
       />
-      <div className="grid gap-4 lg:grid-cols-3">
-        <div className="lg:col-span-2">{healthPanel}</div>
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+        <div className="min-w-0 lg:col-span-2">{healthPanel}</div>
         <Triage title={triageTitle} clear={allClear} items={[
           { label: ar ? "بطاقات منتهية قيد الاستخدام" : "Expired tags still in use", sub: ar ? "أوقف العمل عليها حتى إعادة الفحص" : "Keep crews off them until re-inspected", count: expired, tone: "critical", href: "/scaffolds" },
           { label: ar ? "تنبيهات حرجة" : "Critical alerts", count: criticalAlerts, tone: "critical", href: "/alerts" },
@@ -208,8 +208,8 @@ export default async function Dashboard() {
         ] satisfies TriageItem[]} />
       </div>
       <div className="mt-4">{kpiRow}</div>
-      <div className="mt-4 grid gap-4 lg:grid-cols-3">
-        <div className="space-y-4 lg:col-span-2">
+      <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-3">
+        <div className="min-w-0 space-y-4 lg:col-span-2">
           {seesDue && (
             <div id="due" className="scroll-mt-20"><Card title={`${t("myInspections")} (${due.length})`}>
               <Table head={[t("tag"), t("site"), t("status"), t("expires"), ""]}>
@@ -229,7 +229,7 @@ export default async function Dashboard() {
             <div>
               <SectionTitle action={<Link href="/map" className="text-xs font-medium text-brand">{ar ? "خريطة المشاريع ←" : "Project map →"}</Link>}>{t("sites")}</SectionTitle>
               {tagKey}
-              <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
                 {sites.map((st) => {
                   const live = st.scaffolds.filter((x) => x.status !== "DISMANTLED");
                   const bad = st.scaffolds.filter((x) => x.inUse && ((x.tagExpiresAt && x.tagExpiresAt < now) || x.inspectionDue)).length;
@@ -275,7 +275,7 @@ export default async function Dashboard() {
             </Card>
           )}
         </div>
-        <div className="space-y-4">
+        <div className="min-w-0 space-y-4">
           {alertCard}
             <Card title={t("recentActivity")} actions={<Link href="/audit" className="text-xs text-brand">{t("audit")} →</Link>}>
             <ul className="divide-y divide-line text-sm">

@@ -117,6 +117,9 @@ Keys are entered only in the Vercel dashboard — never in the code, the chat or
 - Home dashboards (`web/src/app/(portal)/page.tsx`, `web/src/components/dash.tsx`): greeting with quick actions, a
   health panel (tag compliance, what it is made of, 14-day inspection trend), a ranked "Needs you today" list, KPI
   tiles, and site tiles with a tag-status bar. Layout patterns studied on refero.design; the design is our own.
+- Navigation (`web/src/components/SideNav.tsx`): sidebar collapses to an icon rail (remembered in a cookie, so no
+  flicker), Ctrl/⌘+K page finder with arrow keys and Enter, account card, and a full-screen drawer on phones.
+  Sidebar patterns studied on navbar.gallery.
 - Claude API via the official `@anthropic-ai/sdk`, structured JSON outputs, server-side model fallback.
 - **The "local model" is a label.** The proposal routes restricted/PII data to an on-premises model. In this
   demo Claude serves both routes; the route is recorded on every AI action so the governance story is visible.
