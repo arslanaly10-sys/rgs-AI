@@ -114,6 +114,9 @@ Keys are entered only in the Vercel dashboard — never in the code, the chat or
   one per dashboard: contour lines (main dashboard), radar (command centre, war room), waves (management, client,
   owner), dot grid (board value case). Low opacity, faded out under the title, mirrored in Arabic, hidden in print,
   loaded only in the browser; without WebGL2 the header is plain.
+- Home dashboards (`web/src/app/(portal)/page.tsx`, `web/src/components/dash.tsx`): greeting with quick actions, a
+  health panel (tag compliance, what it is made of, 14-day inspection trend), a ranked "Needs you today" list, KPI
+  tiles, and site tiles with a tag-status bar. Layout patterns studied on refero.design; the design is our own.
 - Claude API via the official `@anthropic-ai/sdk`, structured JSON outputs, server-side model fallback.
 - **The "local model" is a label.** The proposal routes restricted/PII data to an on-premises model. In this
   demo Claude serves both routes; the route is recorded on every AI action so the governance story is visible.

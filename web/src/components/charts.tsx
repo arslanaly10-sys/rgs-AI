@@ -212,3 +212,40 @@ function roundTop(x: number, y: number, w: number, h: number, r: number) {
   const rr = Math.min(r, w / 2, h);
   return `M ${x} ${y + h} L ${x} ${y + rr} Q ${x} ${y} ${x + rr} ${y} L ${x + w - rr} ${y} Q ${x + w} ${y} ${x + w} ${y + rr} L ${x + w} ${y + h} Z`;
 }
+
+// ---------------------------------------------------------------- trend (one series, area + line, compact)
+// For a headline number's recent history. One series, so no legend; hover shows the day.
+export function Trend({ labels, values, name, color = SERIES[0], height = 88, tableLabel = "View as table" }: { labels: string[]; values: number[]; name: string; color?: string; height?: number; tableLabel?: string }) {
+  const [hover, setHover] = useState<number | null>(null);
+  const W = 560, H = height, T = 8, B = 18;
+  const max = niceMax(Math.max(1, ...values));
+  const x = (i: number) => (W * i) / Math.max(1, values.length - 1);
+  const y = (v: number) => T + (H - T - B) * (1 - v / max);
+  const line = values.map((v, i) => `${i ? "L" : "M"} ${x(i)} ${y(v)}`).join(" ");
+  const total = values.reduce((a, b) => a + b, 0);
+  return (
+    <div>
+      <div className="relative">
+        <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" className="h-[88px] w-full overflow-visible" role="img" aria-label={`${name}: ${total} over ${values.length} days`}
+          onMouseMove={(e) => { const r = (e.currentTarget as SVGSVGElement).getBoundingClientRect(); const px = ((e.clientX - r.left) / r.width) * W; setHover(Math.max(0, Math.min(values.length - 1, Math.round((px / W) * (values.length - 1))))); }}
+          onMouseLeave={() => setHover(null)}>
+          <defs><linearGradient id="trend-fill" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stopColor={color} stopOpacity="0.18" /><stop offset="100%" stopColor={color} stopOpacity="0" /></linearGradient></defs>
+          <line x1={0} x2={W} y1={H - B} y2={H - B} stroke="#e7e7e7" vectorEffect="non-scaling-stroke" />
+          <path d={`${line} L ${W} ${H - B} L 0 ${H - B} Z`} fill="url(#trend-fill)" />
+          <path data-line d={line} fill="none" stroke={color} strokeWidth={2} strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+          {hover != null && <line x1={x(hover)} x2={x(hover)} y1={T} y2={H - B} stroke="#9aa5b1" strokeDasharray="3 3" vectorEffect="non-scaling-stroke" />}
+        </svg>
+        {hover != null && <span className="pointer-events-none absolute h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white shadow" style={{ left: `${(x(hover) / W) * 100}%`, top: `${(y(values[hover]) / H) * 100}%`, background: color }} />}
+        {hover != null && (
+          <Tip x={`${(x(hover) / W) * 100}%`} y={`${(y(values[hover]) / H) * 100}%`}>
+            <div className="font-medium">{labels[hover]}</div>
+            <div>{name}: <b className="tabular">{fmt(values[hover])}</b></div>
+          </Tip>
+        )}
+        {/* Time runs left to right in the drawing, so the end labels must not mirror in Arabic. */}
+        <div dir="ltr" className="flex justify-between text-[10px] text-muted"><span>{labels[0]}</span><span>{labels[labels.length - 1]}</span></div>
+      </div>
+      <TableView label={tableLabel} head={["", name]} rows={labels.map((l, i) => [l, values[i]])} />
+    </div>
+  );
+}

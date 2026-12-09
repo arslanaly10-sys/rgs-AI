@@ -1,10 +1,12 @@
 import Link from "next/link";
-import { AlertTriangle } from "lucide-react";
+import { AlertTriangle, LayoutDashboard, MessageSquarePlus, ScanLine, Sparkles } from "lucide-react";
 import { prisma } from "@/lib/db";
 import { requireSession, visibleSiteIds, isClient } from "@/lib/session";
 import { tr, label } from "@/lib/i18n";
 import { kpis } from "@/lib/kpis";
 import { Card, Kpi, PageHeader, Pill, Table, Td, TagPill, fmtDate, fmtDateTime, sar, Empty } from "@/components/ui";
+import { HealthPanel, QuickActions, SectionTitle, SiteTile, TagKey, Triage, greeting, type Segment, type TriageItem } from "@/components/dash";
+import { STATUS, TAG } from "@/lib/palette";
 
 const DAY = 86_400_000;
 
@@ -21,9 +23,54 @@ export default async function Dashboard() {
     take: 6,
   });
 
+  // ---- shared by both dashboards: the health panel, its trend and the triage counts
+  const now = new Date();
+  const firstName = (ar ? s.user.nameAr : s.user.name).split(" ")[0];
+  const hello = `${greeting(ar, now)}${ar ? "، " : ", "}${firstName}`;
+  const inUse = await prisma.scaffold.findMany({ where: { siteId: { in: siteIds }, inUse: true }, select: { tagColor: true, tagExpiresAt: true, inspectionDue: true } });
+  const isValid = (x: (typeof inUse)[number]) => !!x.tagExpiresAt && x.tagExpiresAt > now && !x.inspectionDue;
+  const expired = inUse.filter((x) => !x.tagExpiresAt || x.tagExpiresAt <= now).length;
+  const health: Segment[] = [
+    { label: ar ? "سارية · بطاقة خضراء" : "Valid · green tag", value: inUse.filter((x) => isValid(x) && x.tagColor === "GREEN").length, color: TAG.GREEN },
+    { label: ar ? "سارية · بطاقة صفراء (مقيّدة)" : "Valid · yellow tag (restricted)", value: inUse.filter((x) => isValid(x) && x.tagColor !== "GREEN").length, color: TAG.YELLOW },
+    { label: ar ? "إعادة فحص مستحقة" : "Re-inspection due", value: inUse.filter((x) => !isValid(x) && !!x.tagExpiresAt && x.tagExpiresAt > now).length, color: STATUS.serious },
+    { label: ar ? "منتهية أو بلا بطاقة" : "Expired or no tag", value: expired, color: TAG.RED },
+  ];
+  const signed = await prisma.inspection.findMany({ where: { scaffold: { siteId: { in: siteIds } }, signedAt: { gte: new Date(now.getTime() - 14 * DAY) } }, select: { signedAt: true } });
+  const dayKey = (d: Date) => d.toLocaleDateString("en-CA", { timeZone: "Asia/Riyadh" });
+  const days = Array.from({ length: 14 }, (_, i) => new Date(now.getTime() - (13 - i) * DAY));
+  const trend = {
+    name: ar ? "فحوصات موقعة يوميًا · 14 يومًا" : "Inspections signed per day · 14 days",
+    labels: days.map((d) => d.toLocaleDateString(ar ? "ar-SA-u-ca-gregory-nu-latn" : "en-GB", { day: "2-digit", month: "short", timeZone: "Asia/Riyadh" })),
+    values: days.map((d) => signed.filter((x) => x.signedAt && dayKey(x.signedAt) === dayKey(d)).length),
+    note: ar ? `${signed.length} في 14 يومًا` : `${signed.length} in 14 days`,
+  };
+  const healthPanel = (
+    <HealthPanel
+      eyebrow={t("validTags")}
+      value={`${k.validPct}%`}
+      tone={k.validPct === 100 ? "good" : "bad"}
+      caption={ar ? `${k.validCount} من ${k.inUseCount} سقالة قيد الاستخدام · الهدف 100%` : `${k.validCount} of ${k.inUseCount} scaffolds in use · target 100%`}
+      segments={health}
+      trend={trend}
+      href="/scaffolds"
+      linkLabel={ar ? "كل السقالات" : "All scaffolds"}
+      tableLabel={ar ? "عرض كجدول" : "View as table"}
+    />
+  );
+  const criticalAlerts = alerts.filter((a) => a.severity === "CRITICAL").length;
+  const tagKey = (
+    <TagKey
+      items={[{ label: ar ? "خضراء" : "Green", value: 0, color: TAG.GREEN }, { label: ar ? "صفراء" : "Yellow", value: 0, color: TAG.YELLOW }, { label: ar ? "حمراء أو بلا بطاقة" : "Red or no tag", value: 0, color: TAG.RED }]}
+      note={ar ? "الحمراء تشمل السقالات قيد التركيب أو الفك، وهي ممنوعة الاستخدام عمدًا" : "red includes scaffolds being built or taken down, which are closed on purpose"}
+    />
+  );
+  const triageTitle = ar ? "يحتاجك اليوم" : "Needs you today";
+  const allClear = ar ? "لا شيء ينتظرك الآن." : "Nothing is waiting on you right now.";
+
   const kpiRow = (
-    <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
-      <Kpi label={t("validTags")} value={`${k.validPct}%`} sub={`${k.validCount} / ${k.inUseCount} ${ar ? "قيد الاستخدام" : "in use"} · ${ar ? "الهدف 100%" : "target 100%"}`} tone={k.validPct === 100 ? "good" : "bad"} href="/scaffolds" />
+    <div className={`grid grid-cols-2 gap-3 ${isClient(s) ? "lg:grid-cols-3" : "lg:grid-cols-4"}`}>
+      {/* Tag compliance is the headline in the health panel above, so it is not repeated here. */}
       <Kpi label={ar ? "فحوصات موقعة (7 أيام)" : "Inspections signed (7 days)"} value={String(k.inspections7)} sub={ar ? "الهدف: التوقيع في نفس الوردية" : "target: signed same shift"} href="/scaffolds" />
       {!isClient(s) && <Kpi label={t("ineligible")} value={String(k.ineligible)} sub={ar ? "الهدف صفر" : "target zero"} tone={k.ineligible ? "bad" : "good"} href="/workforce" />}
       <Kpi label={t("voEvidence")} value={`${k.voPct}%`} sub={ar ? "الهدف أكثر من 95%" : "target above 95%"} tone={k.voPct >= 95 ? "good" : "warn"} href="/progress/variations" />
@@ -59,30 +106,59 @@ export default async function Dashboard() {
     const reqs = await prisma.clientRequest.findMany({ where: { orgId: s.user.orgId }, orderBy: { createdAt: "desc" }, take: 5, include: { site: true } });
     return (
       <>
-        <PageHeader backdrop="topography" title={`${t("dashboard")} — ${ar ? s.user.org.nameAr : s.user.org.name}`} sub={ar ? "ترى عقود مؤسستك فقط" : "You see your organization's contracts only"} actions={<Link href="/insights" className="rounded-md bg-[#0b3a5b] px-4 py-2 text-sm font-medium text-white">{ar ? "لوحات المؤشرات ←" : "Open dashboards →"}</Link>} />
-        {kpiRow}
-        {pending > 0 && (
-          <Link href="/progress/variations" className="mt-4 flex items-center justify-between rounded-lg border border-accent/40 bg-orange-50 px-4 py-3 text-sm">
-            <span className="font-medium">{t("pendingApprovals")}: {pending} {ar ? "أمر تغيير" : "variation order(s)"}</span><span className="text-accent">{t("view")} →</span>
-          </Link>
-        )}
+        <PageHeader
+          backdrop="topography"
+          title={hello}
+          sub={`${ar ? s.user.org.nameAr : s.user.org.name} · ${fmtDate(now, s.lang)} · ${ar ? "ترى عقود مؤسستك فقط" : "you see your organization's contracts only"}`}
+          actions={<QuickActions items={[
+            { href: "/requests", label: ar ? "طلب جديد" : "Raise a request", icon: <MessageSquarePlus className="h-4 w-4" />, primary: true },
+            { href: "/assistant", label: ar ? "اسأل المساعد" : "Ask the agent", icon: <Sparkles className="h-4 w-4" /> },
+            { href: "/insights", label: ar ? "لوحات المؤشرات" : "Dashboards", icon: <LayoutDashboard className="h-4 w-4" /> },
+          ]} />}
+        />
+        <div className="grid gap-4 lg:grid-cols-3">
+          <div className="lg:col-span-2">{healthPanel}</div>
+          <Triage title={triageTitle} clear={allClear} items={[
+            { label: ar ? "بطاقات منتهية قيد الاستخدام" : "Expired tags still in use", sub: ar ? "أوقف العمل عليها حتى إعادة الفحص" : "Keep people off them until re-inspected", count: expired, tone: "critical", href: "/scaffolds" },
+            { label: ar ? "تنبيهات حرجة" : "Critical alerts", count: criticalAlerts, tone: "critical", href: "/alerts" },
+            { label: t("pendingApprovals"), sub: ar ? "أوامر تغيير اعتمدتها RGS" : "Variation orders RGS has approved", count: pending, tone: "warn", href: "/progress/variations" },
+            { label: ar ? "طلبات مفتوحة" : "Open requests", count: reqs.filter((r) => r.status === "OPEN").length, tone: "info", href: "/requests" },
+          ] satisfies TriageItem[]} />
+        </div>
+        <div className="mt-4">{kpiRow}</div>
         <div className="mt-4 grid gap-4 lg:grid-cols-3">
           <div className="space-y-4 lg:col-span-2">
-            {contracts.map((c) => (
-              <Card key={c.id} title={`${c.code} — ${ar ? c.titleAr : c.title}`}>
-                <Table head={[t("site"), ar ? "خضراء" : "Green", ar ? "صفراء" : "Yellow", ar ? "حمراء/بدون" : "Red / none", ar ? "م³ منصوبة (7 أيام)" : "m³ erected (7 d)", ar ? "ساعات تأخير (7 أيام)" : "Delay h (7 d)"]}>
-                  {c.sites.map((st) => (
-                    <tr key={st.id}>
-                      <Td><Link href={`/scaffolds?site=${st.id}`} className="font-medium text-brand">{st.code}</Link><div className="text-xs text-muted">{ar ? st.nameAr : st.name}</div></Td>
-                      <Td className="tabular">{st.scaffolds.filter((x) => x.tagColor === "GREEN").length}</Td>
-                      <Td className="tabular">{st.scaffolds.filter((x) => x.tagColor === "YELLOW").length}</Td>
-                      <Td className="tabular">{st.scaffolds.filter((x) => x.tagColor === "RED" || (x.tagColor === "NONE" && x.status !== "DISMANTLED")).length}</Td>
-                      <Td className="tabular">{st.reports.reduce((a, r) => a + r.erectedM3, 0).toLocaleString("en-US")}</Td>
-                      <Td className="tabular">{st.reports.reduce((a, r) => a + r.delayHours, 0)}</Td>
-                    </tr>
-                  ))}
-                </Table>
-              </Card>
+            {contracts.map((c, ci) => (
+              <div key={c.id}>
+                <SectionTitle first={ci === 0}>{c.code} — {ar ? c.titleAr : c.title}</SectionTitle>
+                {ci === 0 && tagKey}
+                <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+                  {c.sites.map((st) => {
+                    const live = st.scaffolds.filter((x) => x.status !== "DISMANTLED");
+                    const red = live.filter((x) => x.tagColor === "RED" || x.tagColor === "NONE").length;
+                    return (
+                      <SiteTile
+                        key={st.id}
+                        href={`/scaffolds?site=${st.id}`}
+                        code={st.code}
+                        name={ar ? st.nameAr : st.name}
+                        segments={[
+                          { label: ar ? "خضراء" : "Green", value: live.filter((x) => x.tagColor === "GREEN").length, color: TAG.GREEN },
+                          { label: ar ? "صفراء" : "Yellow", value: live.filter((x) => x.tagColor === "YELLOW").length, color: TAG.YELLOW },
+                          { label: ar ? "حمراء/بدون" : "Red / none", value: red, color: TAG.RED },
+                        ]}
+                        stats={[
+                          { label: ar ? "سقالات" : "Scaffolds", value: live.length },
+                          { label: ar ? "م³ (7 أيام)" : "m³ · 7 d", value: st.reports.reduce((a, r) => a + r.erectedM3, 0).toLocaleString("en-US") },
+                          { label: ar ? "تأخير (س)" : "Delay h · 7 d", value: st.reports.reduce((a, r) => a + r.delayHours, 0) },
+                        ]}
+                        issue={red ? (ar ? `${red} حمراء/بدون` : `${red} red / none`) : undefined}
+                        ok={ar ? "سليم" : "OK"}
+                      />
+                    );
+                  })}
+                </div>
+              </div>
             ))}
             <Card title={t("requests")} actions={<Link href="/requests" className="text-xs text-brand">{t("view")} →</Link>}>
               <ul className="divide-y divide-line text-sm">
@@ -97,23 +173,45 @@ export default async function Dashboard() {
   }
 
   // ---------- RGS dashboards ----------
-  const sites = await prisma.site.findMany({ include: { scaffolds: true, contract: { include: { client: true } }, crew: { where: { date: { gte: new Date(Date.now() - DAY) } } } } });
+  const sites = await prisma.site.findMany({ where: { id: { in: siteIds } }, include: { scaffolds: true, contract: { include: { client: true } }, crew: { where: { date: { gte: new Date(Date.now() - DAY) } } } } });
   const due = await prisma.scaffold.findMany({
-    where: { OR: [{ inspectionDue: true }, { status: "INSPECTION_PENDING" }, { inUse: true, tagExpiresAt: { lt: new Date(Date.now() + 2 * DAY) } }] },
+    where: { siteId: { in: siteIds }, OR: [{ inspectionDue: true }, { status: "INSPECTION_PENDING" }, { inUse: true, tagExpiresAt: { lt: new Date(Date.now() + 2 * DAY) } }] },
     include: { site: true },
     orderBy: { tagExpiresAt: "asc" },
   });
+  const expiringCount = await prisma.certification.count({ where: { expiresAt: { gt: new Date(), lt: new Date(Date.now() + 14 * DAY) } } });
+  const seesDue = ["INSPECTOR", "SUPERVISOR", "RGS_MANAGER", "ADMIN"].includes(role);
+  const manager = ["ADMIN", "RGS_MANAGER", "SUPERVISOR"].includes(role);
   const expiring = await prisma.certification.findMany({ where: { expiresAt: { gt: new Date(), lt: new Date(Date.now() + 14 * DAY) } }, include: { worker: true }, orderBy: { expiresAt: "asc" }, take: 8 });
   const recent = await prisma.auditLog.findMany({ orderBy: { at: "desc" }, take: 8 });
 
   return (
     <>
-      <PageHeader backdrop="topography" title={`${t("dashboard")} — ${label(role, s.lang)}`} sub={fmtDate(new Date(), s.lang)} actions={["ADMIN", "RGS_MANAGER", "SUPERVISOR"].includes(role) ? <Link href="/insights" className="rounded-md bg-[#0b3a5b] px-4 py-2 text-sm font-medium text-white">{ar ? "لوحات المؤشرات ←" : "Open dashboards →"}</Link> : undefined} />
-      {kpiRow}
+      <PageHeader
+        backdrop="topography"
+        title={hello}
+        sub={`${label(role, s.lang)} · ${fmtDate(now, s.lang)}`}
+        actions={<QuickActions items={[
+          { href: "/scan", label: ar ? "امسح بطاقة" : "Scan a tag", icon: <ScanLine className="h-4 w-4" />, primary: true },
+          { href: "/assistant", label: ar ? "اسأل المساعد" : "Ask the agent", icon: <Sparkles className="h-4 w-4" /> },
+          ...(manager ? [{ href: "/insights", label: ar ? "لوحات المؤشرات" : "Dashboards", icon: <LayoutDashboard className="h-4 w-4" /> }] : []),
+        ]} />}
+      />
+      <div className="grid gap-4 lg:grid-cols-3">
+        <div className="lg:col-span-2">{healthPanel}</div>
+        <Triage title={triageTitle} clear={allClear} items={[
+          { label: ar ? "بطاقات منتهية قيد الاستخدام" : "Expired tags still in use", sub: ar ? "أوقف العمل عليها حتى إعادة الفحص" : "Keep crews off them until re-inspected", count: expired, tone: "critical", href: "/scaffolds" },
+          { label: ar ? "تنبيهات حرجة" : "Critical alerts", count: criticalAlerts, tone: "critical", href: "/alerts" },
+          { label: t("myInspections"), sub: ar ? "إعادة فحص أو بطاقة تنتهي خلال يومين" : "Re-inspections and tags expiring within 2 days", count: seesDue ? due.length : 0, tone: "warn", href: "#due" },
+          { label: t("ineligible"), sub: ar ? "أزلهم من الجداول قبل الوردية" : "Take them off rosters before the shift", count: k.ineligible, tone: "warn", href: "/workforce" },
+          { label: t("expiringCerts"), count: role === "HR" || role === "ADMIN" || manager ? expiringCount : 0, tone: "info", href: "/workforce" },
+        ] satisfies TriageItem[]} />
+      </div>
+      <div className="mt-4">{kpiRow}</div>
       <div className="mt-4 grid gap-4 lg:grid-cols-3">
         <div className="space-y-4 lg:col-span-2">
-          {(role === "INSPECTOR" || role === "SUPERVISOR" || role === "RGS_MANAGER" || role === "ADMIN") && (
-            <Card title={`${t("myInspections")} (${due.length})`}>
+          {seesDue && (
+            <div id="due" className="scroll-mt-20"><Card title={`${t("myInspections")} (${due.length})`}>
               <Table head={[t("tag"), t("site"), t("status"), t("expires"), ""]}>
                 {due.map((d) => (
                   <tr key={d.id}>
@@ -125,25 +223,41 @@ export default async function Dashboard() {
                   </tr>
                 ))}
               </Table>
-            </Card>
+            </Card></div>
           )}
-          {(role === "RGS_MANAGER" || role === "ADMIN" || role === "SUPERVISOR") && (
-            <Card title={t("sites")}>
-              <Table head={[t("site"), ar ? "العميل" : "Client", ar ? "السقالات النشطة" : "Active scaffolds", ar ? "طاقم اليوم" : "Crew today", t("status")]}>
+          {manager && (
+            <div>
+              <SectionTitle action={<Link href="/map" className="text-xs font-medium text-brand">{ar ? "خريطة المشاريع ←" : "Project map →"}</Link>}>{t("sites")}</SectionTitle>
+              {tagKey}
+              <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
                 {sites.map((st) => {
-                  const bad = st.scaffolds.filter((x) => x.inUse && ((x.tagExpiresAt && x.tagExpiresAt < new Date()) || x.inspectionDue)).length;
+                  const live = st.scaffolds.filter((x) => x.status !== "DISMANTLED");
+                  const bad = st.scaffolds.filter((x) => x.inUse && ((x.tagExpiresAt && x.tagExpiresAt < now) || x.inspectionDue)).length;
                   return (
-                    <tr key={st.id}>
-                      <Td><Link href={`/scaffolds?site=${st.id}`} className="font-medium text-brand">{st.code}</Link><div className="text-xs text-muted">{ar ? st.nameAr : st.name}{st.offshore ? (ar ? " · بحري" : " · offshore") : ""}</div></Td>
-                      <Td>{ar ? st.contract.client.nameAr : st.contract.client.name}</Td>
-                      <Td className="tabular">{st.scaffolds.filter((x) => x.status === "ACTIVE").length}</Td>
-                      <Td className="tabular">{new Set(st.crew.map((c) => c.workerId)).size}</Td>
-                      <Td>{bad ? <Pill tone="bad">{bad} {ar ? "مشكلة بطاقة" : "tag issue(s)"}</Pill> : <Pill tone="good">OK</Pill>}</Td>
-                    </tr>
+                    <SiteTile
+                      key={st.id}
+                      href={`/scaffolds?site=${st.id}`}
+                      code={st.code}
+                      name={ar ? st.nameAr : st.name}
+                      client={ar ? st.contract.client.nameAr : st.contract.client.name}
+                      offshore={st.offshore ? (ar ? "بحري" : "Offshore") : undefined}
+                      segments={[
+                        { label: ar ? "خضراء" : "Green", value: live.filter((x) => x.tagColor === "GREEN").length, color: TAG.GREEN },
+                        { label: ar ? "صفراء" : "Yellow", value: live.filter((x) => x.tagColor === "YELLOW").length, color: TAG.YELLOW },
+                        { label: ar ? "حمراء/بدون" : "Red / none", value: live.filter((x) => x.tagColor === "RED" || x.tagColor === "NONE").length, color: TAG.RED },
+                      ]}
+                      stats={[
+                        { label: ar ? "سقالات نشطة" : "Active", value: st.scaffolds.filter((x) => x.status === "ACTIVE").length },
+                        { label: ar ? "قيد الاستخدام" : "In use", value: st.scaffolds.filter((x) => x.inUse).length },
+                        { label: ar ? "طاقم اليوم" : "Crew today", value: new Set(st.crew.map((c) => c.workerId)).size },
+                      ]}
+                      issue={bad ? `${bad} ${ar ? "مشكلة بطاقة" : bad === 1 ? "tag issue" : "tag issues"}` : undefined}
+                      ok={ar ? "سليم" : "OK"}
+                    />
                   );
                 })}
-              </Table>
-            </Card>
+              </div>
+            </div>
           )}
           {(role === "HR" || role === "ADMIN") && (
             <Card title={t("expiringCerts")} actions={<Link href="/workforce" className="text-xs text-brand">{t("view")} →</Link>}>
@@ -160,18 +274,23 @@ export default async function Dashboard() {
               <Link href="/materials" className="mt-2 inline-block text-sm font-medium text-brand">{t("materials")} →</Link>
             </Card>
           )}
-          <Card title={t("recentActivity")} actions={<Link href="/audit" className="text-xs text-brand">{t("audit")} →</Link>}>
+        </div>
+        <div className="space-y-4">
+          {alertCard}
+            <Card title={t("recentActivity")} actions={<Link href="/audit" className="text-xs text-brand">{t("audit")} →</Link>}>
             <ul className="divide-y divide-line text-sm">
               {recent.map((r) => (
-                <li key={r.id} className="flex items-center justify-between gap-2 py-1.5">
-                  <span>{r.ai && <Pill tone="ai">AI</Pill>} <span className="font-medium">{r.userName}</span> · {r.action.replaceAll("_", " ").toLowerCase()} · <span className="font-mono text-xs">{r.entityId}</span></span>
-                  <span className="shrink-0 text-xs text-muted">{fmtDateTime(r.at, s.lang)}</span>
+                <li key={r.id} className="py-2">
+                  <div className="flex items-baseline justify-between gap-2">
+                    <span className="min-w-0 truncate">{r.ai && <Pill tone="ai">AI</Pill>} <span className="font-medium">{r.userName}</span> · {r.action.replaceAll("_", " ").toLowerCase()}</span>
+                    <span className="shrink-0 text-xs text-muted">{fmtDateTime(r.at, s.lang)}</span>
+                  </div>
+                  <div className="truncate font-mono text-[11px] text-muted">{r.entityId}</div>
                 </li>
               ))}
             </ul>
           </Card>
         </div>
-        {alertCard}
       </div>
     </>
   );
