@@ -57,7 +57,7 @@ export default async function Scaffolds({ searchParams }: { searchParams: Promis
                   <Td className="max-w-56 truncate">{ar ? x.locationAr : x.location}</Td>
                   <Td>{label(x.status, s.lang)}{x.status === "ERECTING" && !x.designApproved && <> <Pill tone="bad">{t("designPending")}</Pill></>}</Td>
                   <Td><TagPill color={x.tagColor} text={label(x.tagColor, s.lang)} />{x.inspectionDue && <> <Pill tone="warn">{ar ? "إعادة فحص" : "re-inspect"}</Pill></>}</Td>
-                  <Td className={expired ? "font-semibold text-tred" : soon ? "font-semibold text-tyellow" : ""}>{fmtDate(x.tagExpiresAt, s.lang)}{expired && (ar ? " (منتهية وقيد الاستخدام)" : " (expired, in use)")}</Td>
+                  <Td className={expired ? "font-semibold text-tred-ink" : soon ? "font-semibold text-tyellow-ink" : ""}>{fmtDate(x.tagExpiresAt, s.lang)}{expired && (ar ? " (منتهية وقيد الاستخدام)" : " (expired, in use)")}</Td>
                   <Td>{s.user.role === "INSPECTOR" && x.status !== "DISMANTLED" && x.designApproved && <Link href={`/scaffolds/${x.id}/inspect`} className="text-xs font-medium text-brand">{t("inspect")}</Link>}</Td>
                 </tr>
               );

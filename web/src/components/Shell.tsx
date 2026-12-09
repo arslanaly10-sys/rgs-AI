@@ -56,7 +56,7 @@ export async function Shell({ s, children }: { s: Session; children: React.React
         <header className="no-print sticky top-0 z-20 flex flex-wrap items-center gap-2 border-b border-line bg-white/95 px-4 py-2 backdrop-blur">
           <MobileMenuButton label={s.lang === "ar" ? "القائمة" : "Menu"} />
           <Link href={client ? "/client" : "/"} className="flex items-center gap-2 md:hidden">
-            <div className="grid h-7 w-7 place-items-center rounded bg-brand text-[10px] font-bold text-white">RGS</div>
+            <div className="grid h-7 w-7 place-items-center rounded bg-brand text-[11px] font-bold text-white">RGS</div>
           </Link>
           <span className={restricted ? "inline-flex items-center gap-1.5 rounded-full bg-restricted px-3 py-1 text-xs font-semibold text-white" : "inline-flex items-center gap-1.5 rounded-full bg-brand px-3 py-1 text-xs font-semibold text-white"}>
             {restricted ? <Lock className="h-3.5 w-3.5" /> : <Cloud className="h-3.5 w-3.5" />}
@@ -69,7 +69,7 @@ export async function Shell({ s, children }: { s: Session; children: React.React
           <div className="ms-auto flex flex-wrap items-center justify-end gap-2">
             <Link href="/alerts" className="relative rounded-md p-1.5 hover:bg-surface" aria-label={t("alerts")}>
               <Bell className="h-4 w-4" />
-              {alertCount > 0 && <span className="absolute -end-0.5 -top-0.5 rounded-full bg-tred px-1 text-[10px] font-semibold text-white">{alertCount}</span>}
+              {alertCount > 0 && <span className="absolute -end-0.5 -top-0.5 rounded-full bg-tred px-1 text-[11px] font-semibold text-white">{alertCount}</span>}
             </Link>
             <LangToggle lang={s.lang} labelText={t("language")} />
             <RoleSwitcher

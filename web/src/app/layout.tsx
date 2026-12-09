@@ -3,7 +3,7 @@ import "./globals.css";
 import { getLang } from "@/lib/session";
 
 export const metadata: Metadata = {
-  title: "RGS Portal — demo",
+  title: "RGS Portal (demo)",
   description: "RGS client portal demo: scaffolds, workforce, progress, materials, AI and compliance.",
 };
 

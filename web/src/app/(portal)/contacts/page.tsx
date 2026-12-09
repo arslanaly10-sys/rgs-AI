@@ -37,7 +37,7 @@ export default async function Contacts() {
           {ladder.map(({ lvl, people }) => (
             <div key={lvl}>
               <div className="font-semibold">{LVL[lvl][ar ? 1 : 0]}</div>
-              <p className="mb-2 text-xs text-slate-500">{LVL[lvl][ar ? 3 : 2]}</p>
+              <p className="mb-2 text-xs text-muted">{LVL[lvl][ar ? 3 : 2]}</p>
               <div className="space-y-2">{people.map((u) => <ContactCard key={u.id} c={toP(u)} lang={s.lang} />)}</div>
             </div>
           ))}
@@ -47,7 +47,7 @@ export default async function Contacts() {
       <Card title={client ? L("Your team on the portal", "فريقكم على البوابة") : L("Client contacts", "جهات اتصال العملاء")}>
         <div className="grid gap-2 md:grid-cols-2 xl:grid-cols-3">{mine.map((u) => <ContactCard key={u.id} c={toP(u)} lang={s.lang} />)}</div>
       </Card>
-      <p className="text-xs text-slate-500">{L("Demo: names, emails and phone numbers are fictional.", "عرض تجريبي: الأسماء والبريد والهواتف وهمية.")}</p>
+      <p className="text-xs text-muted">{L("Demo: names, emails and phone numbers are fictional.", "عرض تجريبي: الأسماء والبريد والهواتف وهمية.")}</p>
     </div>
   );
 }

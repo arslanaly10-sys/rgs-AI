@@ -55,11 +55,11 @@ export default async function DocReview() {
             return (
               <li key={d.id} id={d.id} className="scroll-mt-24 py-3">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="font-mono text-xs text-slate-500">{d.number} rev {d.rev}</span>
+                  <span className="font-mono text-xs text-muted">{d.number} rev {d.rev}</span>
                   <span className="font-medium">{d.title}</span>
                   <Pill tone="neutral">{KIND_LABEL[d.kind]?.[ar ? 1 : 0] ?? d.kind}</Pill>
                   {isLate && <Pill tone="bad">{L("past reply date", "تجاوز موعد الرد")}</Pill>}
-                  <span className="ms-auto text-xs text-slate-500">{d.site.code}{d.service && ` · ${svc(d.service, s.lang)}`} · {L("issued", "صدر")} {fmtDate(d.issuedAt, s.lang)} · {L("reply by", "الرد قبل")} {fmtDate(d.dueAt, s.lang)}</span>
+                  <span className="ms-auto text-xs text-muted">{d.site.code}{d.service && ` · ${svc(d.service, s.lang)}`} · {L("issued", "صدر")} {fmtDate(d.issuedAt, s.lang)} · {L("reply by", "الرد قبل")} {fmtDate(d.dueAt, s.lang)}</span>
                 </div>
                 {prev && <p className="mt-1 text-xs text-slate-600">{L(`Previous rev ${prev.rev} was returned code ${prev.code || "—"}`, `المراجعة السابقة ${prev.rev} أعيدت برمز ${prev.code || "—"}`)}{prev.reviewer && ` (${prev.reviewer})`}. {L("Check the comments were closed.", "تحقق من إغلاق الملاحظات.")}</p>}
                 {reviewer ? (
@@ -68,7 +68,7 @@ export default async function DocReview() {
                     <input name="comment" placeholder={L("Comments (required for B and C)", "الملاحظات (مطلوبة لـ B وC)")} className="min-w-72 flex-1 rounded border border-line px-2 py-1.5 text-sm" />
                     <Btn>{L("Return to RGS", "إعادة إلى RGS")}</Btn>
                   </form>
-                ) : <p className="mt-1 text-xs text-slate-500">{L("With", "لدى")} {d.reviewer || L("the client", "العميل")}</p>}
+                ) : <p className="mt-1 text-xs text-muted">{L("With", "لدى")} {d.reviewer || L("the client", "العميل")}</p>}
               </li>
             );
           })}
@@ -78,9 +78,9 @@ export default async function DocReview() {
         <Table head={[L("Document", "المستند"), L("Code", "الرمز"), L("Reviewer", "المراجع"), L("Turnaround", "المدة"), L("Site", "الموقع")]}>
           {done.map((d) => (
             <tr key={d.id} className="border-t border-line">
-              <Td><span className="font-mono text-xs text-slate-500">{d.number} rev {d.rev}</span><div>{d.title}</div></Td>
+              <Td><span className="font-mono text-xs text-muted">{d.number} rev {d.rev}</span><div>{d.title}</div></Td>
               <Td><Pill tone={d.code === "A" ? "good" : d.code === "B" ? "info" : "bad"}>{d.code || "—"}</Pill></Td>
-              <Td className="text-xs">{d.reviewer}<div className="text-slate-500">{fmtDate(d.reviewedAt, s.lang)}</div></Td>
+              <Td className="text-xs">{d.reviewer}<div className="text-muted">{fmtDate(d.reviewedAt, s.lang)}</div></Td>
               <Td className="text-xs">{((d.reviewedAt!.getTime() - d.issuedAt.getTime()) / 86_400_000).toFixed(1)} d</Td>
               <Td className="text-xs">{d.site.code}</Td>
             </tr>

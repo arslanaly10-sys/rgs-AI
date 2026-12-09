@@ -68,7 +68,7 @@ export async function siteHealth(prisma: PrismaClient, siteIds: string[], opts: 
 }
 
 export const RAG_STYLE: Record<Rag, { bg: string; text: string; dot: string; en: string; ar: string }> = {
-  RED: { bg: "bg-tred/12", text: "text-tred", dot: "#dc3c3d", en: "Action needed", ar: "يتطلب إجراء" },
-  AMBER: { bg: "bg-tyellow/20", text: "text-ink", dot: "#e0a800", en: "Watch", ar: "مراقبة" },
-  GREEN: { bg: "bg-tgreen/12", text: "text-tgreen", dot: "#1f9d55", en: "On track", ar: "على المسار" },
+  RED: { bg: "bg-tred/12", text: "text-tred-ink", dot: "var(--status-critical)", en: "Action needed", ar: "يتطلب إجراء" },
+  AMBER: { bg: "bg-tyellow/20", text: "text-ink", dot: "var(--tag-yellow)", en: "Watch", ar: "مراقبة" },
+  GREEN: { bg: "bg-tgreen/12", text: "text-tgreen-strong", dot: "var(--tag-green)", en: "On track", ar: "على المسار" },
 };

@@ -47,8 +47,8 @@ export default async function Intake() {
           {rows.map((r) => (
             <tr key={r.key} className="border-t border-line">
               <Td><Pill tone={r.priority === "P1" ? "bad" : r.priority === "P2" ? "warn" : "neutral"}>{r.priority}</Pill></Td>
-              <Td><Link href={r.href} className="font-medium text-brand">{r.title.slice(0, 110)}</Link><div className="text-xs text-slate-500"><Pill tone={SRC[r.source]}>{r.source}</Pill> <span className="font-mono">{r.ref}</span> · {fmtDateTime(r.at, s.lang)}</div></Td>
-              <Td className="text-xs">{r.client}<div className="text-slate-500">{r.site}</div></Td>
+              <Td><Link href={r.href} className="font-medium text-brand">{r.title.slice(0, 110)}</Link><div className="text-xs text-muted"><Pill tone={SRC[r.source]}>{r.source}</Pill> <span className="font-mono">{r.ref}</span> · {fmtDateTime(r.at, s.lang)}</div></Td>
+              <Td className="text-xs">{r.client}<div className="text-muted">{r.site}</div></Td>
               <Td className="text-xs text-violet-700">{r.agent || "—"}</Td>
               <Td className="text-xs">{r.owner.split(" (")[0]}</Td>
               <Td className={`text-xs tabular-nums ${(r.hoursLeft ?? 0) < 0 ? "font-semibold text-tred" : ""}`}>{r.hoursLeft === null ? "—" : r.hoursLeft >= 0 ? `${r.hoursLeft} h` : `${-r.hoursLeft} h ${L("over", "تأخير")}`}</Td>
@@ -57,7 +57,7 @@ export default async function Intake() {
         </Table>
       </Card>
       <Card title={L("Latest inbound messages", "آخر الرسائل الواردة")} actions={<Link href="/channels" className="text-sm text-brand">{L("All channels", "كل القنوات")}</Link>}>
-        <ul className="divide-y divide-line text-sm">{chats.map((c) => <li key={c.id} className="py-1.5"><Pill>{c.channel}</Pill> <b>{c.threadName}</b>: <bdi>{c.text.slice(0, 140)}</bdi> <span className="text-xs text-slate-500">· {fmtDateTime(c.at, s.lang)}{c.actionId ? ` · ${L("handled by agent", "عالجه الوكيل")}` : ""}</span></li>)}</ul>
+        <ul className="divide-y divide-line text-sm">{chats.map((c) => <li key={c.id} className="py-1.5"><Pill>{c.channel}</Pill> <b>{c.threadName}</b>: <bdi>{c.text.slice(0, 140)}</bdi> <span className="text-xs text-muted">· {fmtDateTime(c.at, s.lang)}{c.actionId ? ` · ${L("handled by agent", "عالجه الوكيل")}` : ""}</span></li>)}</ul>
       </Card>
     </div>
   );

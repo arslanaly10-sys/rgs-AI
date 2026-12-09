@@ -4,6 +4,8 @@ import { requireSession, scopedSiteIds, isClient } from "@/lib/session";
 import { DEVICE_RULE, SOURCE, verifyScanChain } from "@/lib/ledger";
 import { Btn, Card, Kpi, PageHeader, Pill, Table, Td, fmtDateTime } from "@/components/ui";
 import { simulatePortal, dockExReader, recordVisual, uploadPaperLog, reviewBatch } from "@/app/actions/ledger";
+import { KindIcon } from "@/components/icons";
+import { Printer } from "lucide-react";
 
 export default async function Ledger() {
   const s = await requireSession();
@@ -51,19 +53,19 @@ export default async function Ledger() {
                 {rgs && (
                   <div className="mt-3 space-y-2 border-t border-line pt-3">
                     <div className="flex flex-wrap gap-2">
-                      <form action={simulatePortal.bind(null, z.id)}><Btn variant="secondary">🚪 {L("Simulate portal pass", "محاكاة مرور البوابة")}</Btn></form>
-                      <form action={dockExReader.bind(null, z.id)}><Btn variant="secondary">🔌 {L("Dock Ex reader", "إرساء قارئ Ex")}</Btn></form>
-                      {z.deviceRule === "NO_ELECTRONICS" && <Btn variant="secondary" href={`/ledger-sheet?zone=${z.id}`}>🖨 {L("Print paper tag log", "طباعة سجل ورقي")}</Btn>}
+                      <form action={simulatePortal.bind(null, z.id)}><Btn variant="secondary"><KindIcon kind="GATE_PORTAL" /> {L("Simulate portal pass", "محاكاة مرور البوابة")}</Btn></form>
+                      <form action={dockExReader.bind(null, z.id)}><Btn variant="secondary"><KindIcon kind="EX_READER" /> {L("Dock Ex reader", "إرساء قارئ Ex")}</Btn></form>
+                      {z.deviceRule === "NO_ELECTRONICS" && <Btn variant="secondary" href={`/ledger-sheet?zone=${z.id}`}><Printer className="h-3.5 w-3.5" aria-hidden /> {L("Print paper tag log", "طباعة سجل ورقي")}</Btn>}
                     </div>
                     {z.deviceRule === "NO_ELECTRONICS" && (
                       <>
                         <form action={uploadPaperLog.bind(null, z.id)} className="flex flex-wrap items-center gap-2 text-sm">
-                          <span>📄 {L("Completed sheet (scanned at gate):", "السجل المكتمل (ممسوح عند البوابة):")}</span>
+                          <span className="inline-flex items-center gap-1"><KindIcon kind="PAPER_LOG" /> {L("Completed sheet (scanned at gate):", "السجل المكتمل (ممسوح عند البوابة):")}</span>
                           <input type="file" name="sheet" accept="image/*" className="max-w-[14rem] text-xs" />
                           <Btn>{L("Agent: read & seal", "الوكيل: اقرأ واختم")}</Btn>
                         </form>
                         <form action={recordVisual.bind(null, z.id)} className="flex flex-wrap items-center gap-2 text-sm">
-                          <span>👁</span>
+                          <KindIcon kind="VISUAL" />
                           <label className="flex items-center gap-1"><input type="checkbox" name="allGreen" defaultChecked /> {L("All colour tags seen GREEN", "كل البطاقات خضراء")}</label>
                           <input name="note" placeholder={L("Exception / remark", "ملاحظة")} className="rounded border border-line px-2 py-1 text-xs" />
                           <Btn variant="secondary">{L("Record exit declaration", "تسجيل إقرار الخروج")}</Btn>
@@ -83,7 +85,7 @@ export default async function Ledger() {
           {batches.map((b) => (
             <tr key={b.id} className="border-t border-line">
               <Td className="whitespace-nowrap text-xs">{fmtDateTime(b.syncedAt, s.lang)}</Td>
-              <Td className="text-xs">{SOURCE[b.source]?.icon} {ar ? SOURCE[b.source]?.ar : SOURCE[b.source]?.en}{b.agent && <span className="ms-1"><Pill tone="ai">agent</Pill></span>}</Td>
+              <Td className="text-xs"><KindIcon kind={b.source} /> {ar ? SOURCE[b.source]?.ar : SOURCE[b.source]?.en}{b.agent && <span className="ms-1"><Pill tone="ai">agent</Pill></span>}</Td>
               <Td className="font-mono text-xs">{b.zoneId ? zoneCode.get(b.zoneId) : "—"}</Td>
               <Td className="text-xs">{b.ref}<div className="text-muted">{b.note}</div></Td>
               <Td className="text-xs">{b.by}</Td>

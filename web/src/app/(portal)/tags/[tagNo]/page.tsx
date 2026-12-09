@@ -70,7 +70,7 @@ export default async function TagRecord({ params }: { params: Promise<{ tagNo: s
           <Card title={sc ? L("Scaffold", "السقالة") : L("Work package", "حزمة العمل")}>
             {sc && (
               <div className="space-y-1 text-sm">
-                <div>{L("Scaffold tag colour", "لون بطاقة السقالة")}: <b className={sc.tagColor === "GREEN" ? "text-tgreen" : sc.tagColor === "RED" ? "text-tred" : "text-amber-600"}>{sc.tagColor}</b> · {L("valid to", "صالحة حتى")} {fmtDate(sc.tagExpiresAt, s.lang)}</div>
+                <div>{L("Scaffold tag colour", "لون بطاقة السقالة")}: <b className={sc.tagColor === "GREEN" ? "text-tgreen-strong" : sc.tagColor === "RED" ? "text-tred" : "text-amber-600"}>{sc.tagColor}</b> · {L("valid to", "صالحة حتى")} {fmtDate(sc.tagExpiresAt, s.lang)}</div>
                 <div>{sc.system.replace("_", " ")} · {sc.heightM} m · {sc.loadClass}</div>
                 <Link href={`/scaffolds/${sc.id}`} className="text-brand">{L("Inspections & history →", "الفحوصات والسجل ←")}</Link>
               </div>

@@ -28,7 +28,7 @@ export function Ask({ lang, examples }: { lang: "en" | "ar"; examples: string[] 
           <p dir="auto" className="mt-3 whitespace-pre-line">{res.data.answer}</p>
           {res.data.citations.length > 0 ? (
             <div className="mt-3 space-y-1.5">
-              <div className="text-xs font-semibold uppercase text-muted">{ar ? "المصادر" : "Sources"}</div>
+              <div className="text-xs font-semibold text-muted">{ar ? "المصادر" : "Sources"}</div>
               {res.data.citations.map((c, i) => (
                 <div key={i} className="rounded border border-line bg-white p-2 text-xs">
                   <div className="font-medium">{res.docTitles?.[c.docId] ?? c.docId} · {c.section}</div>

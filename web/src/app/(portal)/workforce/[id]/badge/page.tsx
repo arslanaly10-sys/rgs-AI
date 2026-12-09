@@ -37,7 +37,7 @@ export default async function Badge({ params }: { params: Promise<{ id: string }
             <Nfc className="h-[5mm] w-[5mm] opacity-80" />
           </div>
           <div className="flex gap-[3mm] p-[3mm]">
-            <div className="grid h-[26mm] w-[21mm] shrink-0 place-items-center rounded-sm bg-slate-200 text-[8mm] font-bold text-slate-500">{initials}</div>
+            <div className="grid h-[26mm] w-[21mm] shrink-0 place-items-center rounded-sm bg-slate-200 text-[8mm] font-bold text-muted">{initials}</div>
             <div className="min-w-0 flex-1">
               <div className="truncate text-[3.6mm] font-bold leading-tight">{w.name}</div>
               <div className="truncate text-[3mm] leading-tight" dir="rtl">{w.nameAr}</div>

@@ -10,10 +10,10 @@ import { appendAudit } from "./audit";
 
 export type AgentGroup = "FIELD" | "QUALITY" | "COMMERCIAL" | "CLIENT";
 export const GROUPS: Record<AgentGroup, { en: string; ar: string; color: string }> = {
-  FIELD: { en: "Field & tags", ar: "الميدان والبطاقات", color: "#257de0" },
-  QUALITY: { en: "Quality & documents", ar: "الجودة والوثائق", color: "#00b894" },
-  COMMERCIAL: { en: "Commercial & finance", ar: "التجاري والمالي", color: "#f47230" },
-  CLIENT: { en: "Client-facing", ar: "خدمة العملاء", color: "#6a4ce2" },
+  FIELD: { en: "Field & tags", ar: "الميدان والبطاقات", color: "var(--series-1)" },
+  QUALITY: { en: "Quality & documents", ar: "الجودة والوثائق", color: "var(--series-3)" },
+  COMMERCIAL: { en: "Commercial & finance", ar: "التجاري والمالي", color: "var(--series-2)" },
+  CLIENT: { en: "Client-facing", ar: "خدمة العملاء", color: "var(--series-7)" },
 };
 
 export type AgentDef = {

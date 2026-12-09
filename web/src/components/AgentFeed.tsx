@@ -3,8 +3,7 @@ import type { AgentAction, Agent } from "@prisma/client";
 import { GROUPS, type AgentGroup } from "@/lib/agents";
 import { Btn, Pill, fmtDateTime } from "@/components/ui";
 import { undoAgentAction } from "@/app/actions/agents";
-
-const TRIGGER_ICON: Record<string, string> = { PHOTO: "📷", WHATSAPP: "💬", TEAMS: "👥", EMAIL: "✉️", SCHEDULE: "⏰", GATE: "🚪", SENSOR: "📡", PORTAL: "🖥", ERP: "🔗" };
+import { KindIcon } from "@/components/icons";
 
 /** A list of agent actions, newest first, with the 24 h undo where the viewer may use it. */
 export function AgentFeed({ actions, lang, canUndo, compact = false }: { actions: (AgentAction & { agent: Agent })[]; lang: string; canUndo: boolean; compact?: boolean }) {
@@ -23,7 +22,7 @@ export function AgentFeed({ actions, lang, canUndo, compact = false }: { actions
                 {a.href ? <Link href={a.href} className="hover:text-brand">{ar && a.titleAr ? a.titleAr : a.title}</Link> : ar && a.titleAr ? a.titleAr : a.title}
               </div>
               <div className="mt-0.5 flex flex-wrap items-center gap-x-2 text-xs text-muted">
-                <span>{TRIGGER_ICON[a.trigger] ?? "•"} <Link href={`/agents/${a.agentId}`} className="hover:text-brand">{ar ? a.agent.nameAr : a.agent.name}</Link></span>
+                <span className="inline-flex items-center gap-1"><KindIcon kind={a.trigger} /> <Link href={`/agents/${a.agentId}`} className="hover:text-brand">{ar ? a.agent.nameAr : a.agent.name}</Link></span>
                 <span>{fmtDateTime(a.at, lang)}</span>
                 {!compact && a.confidence != null && <span>{Math.round(a.confidence * 100)}%</span>}
                 {a.live && <Pill tone="ai">AI</Pill>}

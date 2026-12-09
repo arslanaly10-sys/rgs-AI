@@ -56,7 +56,7 @@ export default async function WarRoom() {
       <Card title={L("Plan vs forecast vs actual", "المخطط والمتوقع والفعلي")}>
         <div className="flex gap-3 overflow-x-auto" dir="ltr">
           <ul className="shrink-0 pt-[30px] text-xs">
-            {ms.map((m) => <li key={m.id} className="flex h-[26px] w-56 items-center gap-1 truncate"><span className="font-mono text-slate-500">{m.code}</span>{m.critical && <span className="text-tred" title="critical path">◆</span>}<span className="truncate" dir={ar ? "rtl" : "ltr"}>{ar ? m.titleAr : m.title}</span></li>)}
+            {ms.map((m) => <li key={m.id} className="flex h-[26px] w-56 items-center gap-1 truncate"><span className="font-mono text-muted">{m.code}</span>{m.critical && <span className="text-tred" title="critical path">◆</span>}<span className="truncate" dir={ar ? "rtl" : "ltr"}>{ar ? m.titleAr : m.title}</span></li>)}
           </ul>
           <svg viewBox={`0 0 ${W} ${H}`} className="min-w-[640px] flex-1" role="img" aria-label={L("Turnaround Gantt chart", "مخطط جانت للإيقاف")}>
             {ticks.map((t) => (
@@ -97,11 +97,11 @@ export default async function WarRoom() {
             const sl = slipDays(m);
             return (
               <tr key={m.id} className="border-t border-line">
-                <Td><span className="font-mono text-xs text-slate-500">{m.code}</span> {ar ? m.titleAr : m.title} {m.critical && <Pill tone="bad">{L("critical", "حرج")}</Pill>}</Td>
+                <Td><span className="font-mono text-xs text-muted">{m.code}</span> {ar ? m.titleAr : m.title} {m.critical && <Pill tone="bad">{L("critical", "حرج")}</Pill>}</Td>
                 <Td className="text-xs">{m.owner}</Td>
                 <Td className="text-xs">{fmtDate(m.plannedAt, s.lang)}</Td>
                 <Td className="text-xs">{m.actualAt ? <Pill tone="good">{L("done", "منجز")} {fmtDate(m.actualAt, s.lang)}</Pill> : fmtDate(m.forecastAt, s.lang)}</Td>
-                <Td className={`text-xs tabular-nums ${sl > 0 ? "font-semibold text-tred" : "text-slate-500"}`}><span dir="ltr">{sl > 0 ? `+${sl}` : sl}</span> {sl ? L("d", "يوم") : ""}</Td>
+                <Td className={`text-xs tabular-nums ${sl > 0 ? "font-semibold text-tred" : "text-muted"}`}><span dir="ltr">{sl > 0 ? `+${sl}` : sl}</span> {sl ? L("d", "يوم") : ""}</Td>
                 <Td>
                   {!m.actualAt && canEdit(m.owner) && (
                     <div className="flex flex-wrap gap-1">

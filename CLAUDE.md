@@ -35,3 +35,10 @@ follow its tokens and style; if you change a colour token, update the profile in
 (`web/tests/design-dna.test.ts` enforces it). Here, "Generate" means React components in `web/`, using the
 npm packages already installed (GSAP, the React Bits components); ignore the guide's default of a standalone
 HTML file with CDN scripts.
+
+## Hallmark (in this repo)
+
+`.claude/skills/hallmark/` is [Hallmark](https://github.com/nutlope/hallmark) (MIT). Use its `audit` verb to
+check a screen before calling UI work done; fix at polish depth and keep the design DNA's tokens. The last
+audit and its waivers are in `web/design/hallmark-audit.md`. Do not run its `imagegen.mjs` (paid API) or its
+hook installers without the owner's say-so.

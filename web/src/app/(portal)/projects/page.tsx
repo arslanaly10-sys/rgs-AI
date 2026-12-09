@@ -48,7 +48,7 @@ export default async function Projects() {
                   <div className="absolute end-2 top-2"><RagPill rag={r.overall} lang={s.lang} /></div>
                 </div>
                 <div className="space-y-2 p-3 text-sm">
-                  <div className="text-xs text-slate-500">
+                  <div className="text-xs text-muted">
                     {r.client} · {r.area}
                     {owner && <> · {L("owner", "المالك")} {ar ? owner.nameAr : owner.name}</>}
                     {!commercial.has(r.id) && isClient(s) && <> · {L("owner view", "عرض المالك")}</>}
@@ -60,7 +60,7 @@ export default async function Projects() {
                   <div className="flex gap-1" aria-label={L("Phase", "المرحلة")}>
                     {PHASES.map((p, i) => <span key={p.id} title={p.short[ar ? 1 : 0]} className={`h-1.5 flex-1 rounded ${i < ph ? "bg-tgreen" : i === ph ? "bg-brand" : "bg-slate-200"}`} />)}
                   </div>
-                  <div className="text-xs text-slate-500">{L("Phase", "المرحلة")}: {PHASES[ph]?.short[ar ? 1 : 0] ?? r.phase}</div>
+                  <div className="text-xs text-muted">{L("Phase", "المرحلة")}: {PHASES[ph]?.short[ar ? 1 : 0] ?? r.phase}</div>
                   <div className="grid grid-cols-4 gap-1 text-center text-[11px]">
                     <div><div className="font-semibold">{r.counts.crewToday}</div>{L("crew", "طاقم")}</div>
                     <div><div className={`font-semibold ${r.counts.redTags ? "text-tred" : ""}`}>{r.counts.tags}</div>{L("scaffolds", "سقالات")}</div>

@@ -1,7 +1,6 @@
 // Login hero: headline, live numbers from the demo database, and product cards floating over a site photo.
 // Original design; motion in HeroFx. Photo: Wikimedia Commons, CC BY-SA 3.0 (credited on the image).
 import Magnet from "@/components/bits/Magnet";
-import ShinyText from "@/components/bits/ShinyText";
 import Link from "next/link";
 import { ArrowDown, Bot, MonitorSmartphone, ShieldCheck, Undo2 } from "lucide-react";
 import { prisma } from "@/lib/db";
@@ -48,7 +47,6 @@ export async function Hero({ lang, appName, appSub, langLabel }: { lang: "en" | 
     <HeroFx className="relative isolate overflow-hidden bg-brand text-white">
       {/* backdrop: faint site grid + safety-orange glow */}
       <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 opacity-[0.07] [background-image:linear-gradient(white_1px,transparent_1px),linear-gradient(90deg,white_1px,transparent_1px)] [background-size:48px_48px]" />
-      <div aria-hidden className="pointer-events-none absolute -end-40 -top-40 -z-10 h-[34rem] w-[34rem] rounded-full bg-accent/25 blur-3xl" />
 
       <div className="mx-auto max-w-6xl px-4 pb-14 pt-6 md:pb-20">
         <div className="flex items-center justify-between">
@@ -64,17 +62,13 @@ export async function Hero({ lang, appName, appSub, langLabel }: { lang: "en" | 
 
         <div className="mt-10 grid items-center gap-12 md:mt-14 md:grid-cols-[1.1fr_0.9fr]">
           <div>
-            <span data-hero="eyebrow" className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs ring-1 ring-white/15">
-              <span className="relative flex h-2 w-2"><span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent opacity-60 motion-reduce:hidden" /><span className="relative inline-flex h-2 w-2 rounded-full bg-accent" /></span>
-              <ShinyText color="rgba(255,255,255,0.8)" shineColor="#ffffff" speed={3} delay={2}>{L("Client portal · Eastern Province demo", "بوابة العملاء · عرض المنطقة الشرقية")}</ShinyText>
-            </span>
-            <h1 data-split className="mt-5 text-4xl font-semibold leading-[1.08] tracking-tight md:text-6xl">
-              {L("Every scaffold, crew and permit.", "كل سقالة وطاقم وتصريح.")} <span className="text-accent">{L("Live.", "مباشرة.")}</span>
+            <h1 data-split className="text-4xl font-semibold leading-[1.08] tracking-tight md:text-6xl">
+              {L("Every scaffold, crew and permit. Live.", "كل سقالة وطاقم وتصريح. مباشرة.")}
             </h1>
             <p data-hero="lead" className="mt-5 max-w-xl text-base text-white/75 md:text-lg">
               {L(
-                "One portal for RGS and its clients: tag status, inspections, progress, invoices — and AI agents that act for you, with undo and a full audit trail.",
-                "بوابة واحدة لـ RGS وعملائها: حالة البطاقات والفحوصات والتقدم والفواتير — ووكلاء ذكاء اصطناعي يعملون نيابةً عنك، مع التراجع وسجل تدقيق كامل.",
+                "One portal for RGS and its clients in the Eastern Province: tag status, inspections, progress and invoices, plus AI agents that act for you, with undo and a full audit trail.",
+                "بوابة واحدة لـ RGS وعملائها في المنطقة الشرقية: حالة البطاقات والفحوصات والتقدم والفواتير، ووكلاء ذكاء اصطناعي يعملون نيابةً عنك، مع التراجع وسجل تدقيق كامل.",
               )}
             </p>
             <div className="mt-7 flex flex-wrap gap-3">
@@ -109,7 +103,7 @@ export async function Hero({ lang, appName, appSub, langLabel }: { lang: "en" | 
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img data-hero-img src="/img/site-petrochem.jpg" alt={L("Scaffolding around a refinery reactor", "سقالات حول مفاعل في مصفاة")} className="h-full w-full object-cover" />
               <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-brand/80 via-brand/10 to-transparent" />
-              <figcaption className="absolute end-3 top-2 rounded bg-black/35 px-1.5 py-0.5 text-[10px] text-white/80">
+              <figcaption className="absolute end-3 top-2 rounded bg-black/35 px-1.5 py-0.5 text-[11px] text-white/80">
                 {L("Photo", "صورة")}: <a className="underline" href="https://commons.wikimedia.org/wiki/File:Shellhaven_HCU-Reactor_under-scaffolding.jpg">CEphoto, Uwe Aranas</a> · CC BY-SA 3.0
               </figcaption>
             </figure>
@@ -119,7 +113,7 @@ export async function Hero({ lang, appName, appSub, langLabel }: { lang: "en" | 
                 <div data-float className="rounded-xl bg-white p-3 text-ink shadow-2xl shadow-black/30">
                   <div className="flex items-center justify-between text-xs text-muted">
                     <span>{L("Scaffold tag", "بطاقة السقالة")}</span>
-                    <span className="rounded bg-tgreen px-1.5 py-0.5 text-[10px] font-semibold text-white">{L("GREEN", "أخضر")}</span>
+                    <span className="rounded bg-tgreen-strong px-1.5 py-0.5 text-[11px] font-semibold text-white">{L("GREEN", "أخضر")}</span>
                   </div>
                   <div className="mt-1 font-mono text-sm font-semibold">{tag.tagNo}</div>
                   <div className="text-xs text-muted">{tag.site.code} · {L("valid to", "سارية حتى")} {fmtDate(tag.tagExpiresAt!)}</div>
@@ -130,7 +124,7 @@ export async function Hero({ lang, appName, appSub, langLabel }: { lang: "en" | 
             <div data-depth="2.2" className="absolute -end-3 top-[42%] sm:-end-8">
               <div data-float className="flex items-center gap-3 rounded-xl bg-white p-3 text-ink shadow-2xl shadow-black/30">
                 <svg viewBox="0 0 56 56" className="h-12 w-12 -rotate-90" aria-hidden>
-                  <circle cx="28" cy="28" r={R} fill="none" stroke="#e3e6eb" strokeWidth="6" />
+                  <circle cx="28" cy="28" r={R} fill="none" stroke="var(--line)" strokeWidth="6" />
                   <circle data-ring cx="28" cy="28" r={R} fill="none" stroke="var(--tag-green)" strokeWidth="6" strokeLinecap="round" strokeDasharray={`${(C * compliance) / 100} ${C}`} />
                 </svg>
                 <div>

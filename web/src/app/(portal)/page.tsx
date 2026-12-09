@@ -80,13 +80,13 @@ export default async function Dashboard() {
   );
 
   const alertCard = (
-    <Card title={t("alerts")} actions={<Link href="/alerts" className="text-xs text-brand">{t("view")} →</Link>}>
+    <Card title={t("alerts")} actions={<Link href="/alerts" className="text-xs text-brand">{t("view")}</Link>}>
       {alerts.length === 0 ? <Empty>{t("noAlerts")}</Empty> : (
         <ul className="space-y-2">
           {alerts.map((a) => (
             <li key={a.id}>
               <Link href={a.scaffoldId ? `/scaffolds/${a.scaffoldId}` : a.workerId ? `/workforce/${a.workerId}` : "/alerts"} className="flex gap-2 rounded-md p-2 hover:bg-surface">
-                <AlertTriangle className={`mt-0.5 h-4 w-4 shrink-0 ${a.severity === "CRITICAL" ? "text-tred" : a.severity === "WARNING" ? "text-tyellow" : "text-blue-500"}`} />
+                <AlertTriangle className={`mt-0.5 h-4 w-4 shrink-0 ${a.severity === "CRITICAL" ? "text-tred" : a.severity === "WARNING" ? "text-tyellow-ink" : "text-blue-500"}`} />
                 <div className="min-w-0">
                   <div className="text-sm font-medium">{ar ? a.titleAr : a.title}</div>
                   <div className="truncate text-xs text-muted">{a.body}</div>
@@ -130,7 +130,7 @@ export default async function Dashboard() {
           <div className="min-w-0 space-y-4 lg:col-span-2">
             {contracts.map((c, ci) => (
               <div key={c.id}>
-                <SectionTitle first={ci === 0}>{c.code} — {ar ? c.titleAr : c.title}</SectionTitle>
+                <SectionTitle first={ci === 0}>{c.code}: {ar ? c.titleAr : c.title}</SectionTitle>
                 {ci === 0 && tagKey}
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
                   {c.sites.map((st) => {
@@ -160,7 +160,7 @@ export default async function Dashboard() {
                 </div>
               </div>
             ))}
-            <Card title={t("requests")} actions={<Link href="/requests" className="text-xs text-brand">{t("view")} →</Link>}>
+            <Card title={t("requests")} actions={<Link href="/requests" className="text-xs text-brand">{t("view")}</Link>}>
               <ul className="divide-y divide-line text-sm">
                 {reqs.map((r) => <li key={r.id} className="flex justify-between py-2"><span><span className="font-mono text-xs">{r.number}</span> · {r.description}</span><Pill tone={r.status === "OPEN" ? "warn" : "good"}>{r.status}</Pill></li>)}
               </ul>
@@ -219,7 +219,7 @@ export default async function Dashboard() {
                     <Td>{d.site.code}</Td>
                     <Td><TagPill color={d.tagColor} text={label(d.tagColor, s.lang)} /> {d.inspectionDue && <Pill tone="warn">{ar ? "إعادة فحص" : "re-inspect"}</Pill>}</Td>
                     <Td className={d.tagExpiresAt && d.tagExpiresAt < new Date() ? "font-semibold text-tred" : ""}>{fmtDate(d.tagExpiresAt, s.lang)}</Td>
-                    <Td><Link href={`/scaffolds/${d.id}/inspect`} className="text-xs font-medium text-brand">{t("inspect")} →</Link></Td>
+                    <Td><Link href={`/scaffolds/${d.id}/inspect`} className="text-xs font-medium text-brand">{t("inspect")}</Link></Td>
                   </tr>
                 ))}
               </Table>
@@ -227,7 +227,7 @@ export default async function Dashboard() {
           )}
           {manager && (
             <div>
-              <SectionTitle action={<Link href="/map" className="text-xs font-medium text-brand">{ar ? "خريطة المشاريع ←" : "Project map →"}</Link>}>{t("sites")}</SectionTitle>
+              <SectionTitle action={<Link href="/map" className="text-xs font-medium text-brand">{ar ? "خريطة المشاريع" : "Project map"}</Link>}>{t("sites")}</SectionTitle>
               {tagKey}
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
                 {sites.map((st) => {
@@ -260,7 +260,7 @@ export default async function Dashboard() {
             </div>
           )}
           {(role === "HR" || role === "ADMIN") && (
-            <Card title={t("expiringCerts")} actions={<Link href="/workforce" className="text-xs text-brand">{t("view")} →</Link>}>
+            <Card title={t("expiringCerts")} actions={<Link href="/workforce" className="text-xs text-brand">{t("view")}</Link>}>
               <Table head={[ar ? "العامل" : "Worker", ar ? "الشهادة" : "Certificate", t("expires")]}>
                 {expiring.map((c) => (
                   <tr key={c.id}><Td><Link href={`/workforce/${c.workerId}`} className="text-brand">{ar ? c.worker.nameAr : c.worker.name}</Link></Td><Td>{c.type.replaceAll("_", " ")}</Td><Td>{fmtDate(c.expiresAt, s.lang)}</Td></tr>
@@ -271,13 +271,13 @@ export default async function Dashboard() {
           {role === "STOREKEEPER" && (
             <Card title={t("materials")}>
               <p className="text-sm text-muted">{ar ? "الفقد والتحويلات والمزامنة مع أوراكل في صفحة المواد." : "Losses, transfers and Oracle sync are on the Materials page."}</p>
-              <Link href="/materials" className="mt-2 inline-block text-sm font-medium text-brand">{t("materials")} →</Link>
+              <Link href="/materials" className="mt-2 inline-block text-sm font-medium text-brand">{t("materials")}</Link>
             </Card>
           )}
         </div>
         <div className="min-w-0 space-y-4">
           {alertCard}
-            <Card title={t("recentActivity")} actions={<Link href="/audit" className="text-xs text-brand">{t("audit")} →</Link>}>
+            <Card title={t("recentActivity")} actions={<Link href="/audit" className="text-xs text-brand">{t("audit")}</Link>}>
             <ul className="divide-y divide-line text-sm">
               {recent.map((r) => (
                 <li key={r.id} className="py-2">

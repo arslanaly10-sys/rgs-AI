@@ -50,7 +50,7 @@ export default async function WorkerProfile({ params }: { params: Promise<{ id: 
                     <Td className="font-medium">{ar ? certAr(c.type) : certEn(c.type)}</Td>
                     <Td className="font-mono text-xs">{c.number}</Td>
                     <Td>{fmtDate(c.issuedAt, s.lang)}</Td>
-                    <Td className={d < 0 ? "font-semibold text-tred" : d < 14 ? "font-semibold text-tyellow" : ""}>{fmtDate(c.expiresAt, s.lang)}{d < 0 ? (ar ? " (منتهية)" : " (expired)") : d < 14 ? ` (${d}d)` : ""}</Td>
+                    <Td className={d < 0 ? "font-semibold text-tred-ink" : d < 14 ? "font-semibold text-tyellow-ink" : ""}>{fmtDate(c.expiresAt, s.lang)}{d < 0 ? (ar ? " (منتهية)" : " (expired)") : d < 14 ? ` (${d}d)` : ""}</Td>
                     <Td>{c.source === "ai_extracted" ? <Pill tone="ai">{ar ? "مستخرج بالذكاء الاصطناعي ومعتمد" : "AI-extracted, approved"}</Pill> : <Pill>{ar ? "يدوي" : "manual"}</Pill>}</Td>
                   </tr>
                 );

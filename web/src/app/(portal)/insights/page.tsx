@@ -9,13 +9,13 @@ import { PrintButton } from "@/app/tag/[id]/PrintButton";
 
 const DAY = 86_400_000;
 const VO_COLS = [
-  { st: "AI_DRAFT", en: "AI draft — RGS review", ar: "مسودة — مراجعة RGS", tone: "ai" },
+  { st: "AI_DRAFT", en: "AI draft, RGS review", ar: "مسودة، مراجعة RGS", tone: "ai" },
   { st: "RGS_APPROVED", en: "Awaiting client", ar: "بانتظار العميل", tone: "warn" },
   { st: "CLIENT_APPROVED", en: "Approved", ar: "معتمد", tone: "good" },
   { st: "CLIENT_REJECTED", en: "Rejected", ar: "مرفوض", tone: "bad" },
 ] as const;
 const REQ_COLS = [{ st: "OPEN", en: "Open", ar: "مفتوح" }, { st: "ACCEPTED", en: "In progress", ar: "قيد التنفيذ" }, { st: "CLOSED", en: "Closed", ar: "مغلق" }] as const;
-const REQ_KIND: Record<string, [string, string]> = { NEW_SCAFFOLD: ["New scaffold", "سقالة جديدة"], MODIFICATION: ["Modification", "تعديل"], DISMANTLE: ["Dismantle", "فك"], SAFETY_OBSERVATION: ["Safety observation", "ملاحظة سلامة"] };
+const REQ_KIND: Record<string, [string, string]> = { NEW_SCAFFOLD: ["New scaffold", "سقالة جديدة"], NEW_WORK: ["New work", "عمل جديد"], MODIFICATION: ["Modification", "تعديل"], DISMANTLE: ["Dismantle", "فك"], SAFETY_OBSERVATION: ["Safety observation", "ملاحظة سلامة"] };
 
 export default async function Insights({ searchParams }: { searchParams: Promise<{ days?: string; site?: string; as?: string }> }) {
   const sp = await searchParams;
@@ -53,7 +53,7 @@ export default async function Insights({ searchParams }: { searchParams: Promise
   return (
     <>
       <PageHeader backdrop="waves"
-        title={clientView ? L(`Contract dashboard — ${orgName}`, `لوحة العقد — ${orgName}`) : L("Management dashboard", "لوحة الإدارة")}
+        title={clientView ? L(`Contract dashboard: ${orgName}`, `لوحة العقد: ${orgName}`) : L("Management dashboard", "لوحة الإدارة")}
         sub={clientView ? L("Everything RGS is doing on your sites, in one view", "كل ما تقوم به RGS في مواقعكم في عرض واحد") : L("Safety, progress, commercials, workforce and materials across all contracts", "السلامة والإنجاز والتجاري والقوى العاملة والمواد عبر جميع العقود")}
         actions={<PrintButton className="" label={L("Print / save PDF", "طباعة / حفظ PDF")} />}
       />
@@ -73,7 +73,7 @@ export default async function Insights({ searchParams }: { searchParams: Promise
           </>
         )}
       </div>
-      {asOrg && <p className="mb-4 rounded-md bg-blue-50 px-3 py-2 text-xs text-blue-900">{L(`Preview: this is exactly what ${asOrg.name} users see — their sites only, no AI drafts, no worker identities, no RGS material costs.`, `معاينة: هذا ما يراه مستخدمو ${asOrg.name} تمامًا.`)}</p>}
+      {asOrg && <p className="mb-4 rounded-md bg-blue-50 px-3 py-2 text-xs text-blue-900">{L(`Preview: this is exactly what ${asOrg.name} users see: their sites only, no AI drafts, no worker identities, no RGS material costs.`, `معاينة: هذا ما يراه مستخدمو ${asOrg.name} تمامًا.`)}</p>}
 
       {/* headline tiles */}
       <div className="mb-5 grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
@@ -92,15 +92,15 @@ export default async function Insights({ searchParams }: { searchParams: Promise
       </div>
 
       {/* safety & tags */}
-      <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-muted">{L("Safety & scaffold tags", "السلامة وبطاقات السقالات")}</h2>
+      <h2 className="mb-2 text-sm font-semibold text-muted">{L("Safety & scaffold tags", "السلامة وبطاقات السقالات")}</h2>
       <div className="mb-5 grid gap-4 lg:grid-cols-3">
         <Card title={L("Tag status of in-use scaffolds", "حالة بطاقات السقالات المستخدمة")}>
           <Donut tableLabel={table} center={`${Math.round(d.compliancePct)}%`} sub={L("compliant", "ممتثلة")} data={[
-            { label: L("Green — valid", "خضراء — سارية"), value: d.tags.green, color: TAG.GREEN },
-            { label: L("Yellow — restricted use", "صفراء — استخدام مقيد"), value: d.tags.yellow, color: TAG.YELLOW },
+            { label: L("Green: valid", "خضراء: سارية"), value: d.tags.green, color: TAG.GREEN },
+            { label: L("Yellow: restricted use", "صفراء: استخدام مقيد"), value: d.tags.yellow, color: TAG.YELLOW },
             { label: L("Expiring ≤ 2 days", "تنتهي خلال يومين"), value: d.tags.expiring, color: STATUS.serious },
             { label: L("Re-inspection due", "إعادة فحص مستحقة"), value: d.tags.due, color: SERIES[6] },
-            { label: L("Expired / red — still in use", "منتهية / حمراء — قيد الاستخدام"), value: d.tags.expired, color: STATUS.critical },
+            { label: L("Expired or red, still in use", "منتهية أو حمراء، قيد الاستخدام"), value: d.tags.expired, color: STATUS.critical },
           ]} />
         </Card>
         <Card title={L("Scaffolds by lifecycle stage", "السقالات حسب مرحلة دورة الحياة")}>
@@ -116,7 +116,7 @@ export default async function Insights({ searchParams }: { searchParams: Promise
       </div>
 
       {/* progress */}
-      <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-muted">{L("Progress", "الإنجاز")}</h2>
+      <h2 className="mb-2 text-sm font-semibold text-muted">{L("Progress", "الإنجاز")}</h2>
       <div className="mb-5 grid gap-4 lg:grid-cols-3">
         <Card title={L("Scaffold volume per day (m³)", "حجم السقالات يوميًا (م³)")} className="lg:col-span-2">
           <Lines tableLabel={table} labels={dayLabels} unit=" m³" series={[
@@ -126,7 +126,7 @@ export default async function Insights({ searchParams }: { searchParams: Promise
         </Card>
         <Card title={L(`Delay hours by site (${days} d)`, `ساعات التأخير حسب الموقع (${days} يومًا)`)}>
           <Bars tableLabel={table} unit=" h" colors={[STATUS.serious]} rows={[...d.delayBySite].sort((a, b) => b.hours - a.hours).map((x) => ({ label: x.site.code, values: [x.hours], note: x.events ? `· ${x.events} ${L("events", "حدث")}` : undefined }))} />
-          <p className="mt-3 text-xs text-muted">{L("Each delay is evidence for a standby variation.", "كل تأخير دليل لمطالبة توقف.")} <Link className="text-brand underline" href="/progress/variations">{L("Variations", "أوامر التغيير")} →</Link></p>
+          <p className="mt-3 text-xs text-muted">{L("Each delay is evidence for a standby variation.", "كل تأخير دليل لمطالبة توقف.")} <Link className="text-brand underline" href="/progress/variations">{L("Variations", "أوامر التغيير")}</Link></p>
         </Card>
         <Card title={L("Insulation per day (m²)", "العزل يوميًا (م²)")}>
           <Columns tableLabel={table} labels={dayLabels} unit=" m²" series={[{ name: L("Insulation", "العزل"), color: SERIES[2], values: d.prog.insulation }]} height={150} width={340} />
@@ -141,13 +141,13 @@ export default async function Insights({ searchParams }: { searchParams: Promise
         ) : (
           <Card title={L("Crew on your sites today", "الطاقم في مواقعكم اليوم")}>
             <Bars tableLabel={table} colors={[STATUS.good, STATUS.warning, STATUS.critical]} stackNames={[L("Eligible", "مؤهل"), L("Eligible with warning", "مؤهل مع تحذير"), L("Not eligible", "غير مؤهل")]} rows={d.elig.map((e) => ({ label: e.site.code, values: [e.green, e.amber, e.red] }))} />
-            <p className="mt-2 text-xs text-muted">{L("Counts only — worker identities stay with RGS HR.", "أعداد فقط — تبقى هويات العمال لدى الموارد البشرية في RGS.")}</p>
+            <p className="mt-2 text-xs text-muted">{L("Counts only. Worker identities stay with RGS HR.", "أعداد فقط. تبقى هويات العمال لدى الموارد البشرية في RGS.")}</p>
           </Card>
         )}
       </div>
 
       {/* commercial boards */}
-      <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-muted">{L("Commercial & requests", "التجاري والطلبات")}</h2>
+      <h2 className="mb-2 text-sm font-semibold text-muted">{L("Commercial & requests", "التجاري والطلبات")}</h2>
       <Card title={L("Variation board", "لوحة أوامر التغيير")} className="mb-4" actions={<Link href="/progress/variations" className="text-xs text-brand underline">{L("Open variations", "فتح أوامر التغيير")}</Link>}>
         <div className={`grid gap-3 ${clientView ? "md:grid-cols-3" : "md:grid-cols-4"}`}>
           {VO_COLS.filter((c) => !clientView || c.st !== "AI_DRAFT").map((c) => {
@@ -181,7 +181,7 @@ export default async function Insights({ searchParams }: { searchParams: Promise
                   <div className="space-y-2">
                     {items.map((r) => (
                       <div key={r.id} className="rounded-md border border-line bg-white p-2 text-xs">
-                        <div className="flex justify-between"><Pill tone={r.kind === "SAFETY_OBSERVATION" ? "bad" : "info"}>{REQ_KIND[r.kind]?.[ar ? 1 : 0]}</Pill><span className={ageDays(r.createdAt) > 2 && r.status === "OPEN" ? "font-semibold text-red-700" : "text-muted"}>{ageDays(r.createdAt)} {L("d", "يوم")}</span></div>
+                        <div className="flex justify-between"><Pill tone={r.kind === "SAFETY_OBSERVATION" ? "bad" : "info"}>{REQ_KIND[r.kind]?.[ar ? 1 : 0] ?? r.kind}</Pill><span className={ageDays(r.createdAt) > 2 && r.status === "OPEN" ? "font-semibold text-red-700" : "text-muted"}>{ageDays(r.createdAt)} {L("d", "يوم")}</span></div>
                         <div dir="auto" className="mt-1 line-clamp-2">{r.description}</div>
                         <div className="mt-1 text-muted">{r.site.code} · {r.number}</div>
                       </div>
@@ -201,15 +201,15 @@ export default async function Insights({ searchParams }: { searchParams: Promise
       {/* workforce & materials — RGS management only */}
       {!clientView && (
         <>
-          <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-muted">{L("Workforce & materials", "القوى العاملة والمواد")}</h2>
+          <h2 className="mb-2 text-sm font-semibold text-muted">{L("Workforce & materials", "القوى العاملة والمواد")}</h2>
           <div className="mb-5 grid gap-4 lg:grid-cols-3">
             <Card title={L("Crew eligibility today by site", "أهلية الطاقم اليوم حسب الموقع")}>
               <Bars tableLabel={table} colors={[STATUS.good, STATUS.warning, STATUS.critical]} stackNames={[L("Eligible", "مؤهل"), L("Warning", "تحذير"), L("Not eligible", "غير مؤهل")]} rows={d.elig.map((e) => ({ label: e.site.code, values: [e.green, e.amber, e.red] }))} />
             </Card>
             <Card title={L("Saudization & certificates", "السعودة والشهادات")}>
               <div className="space-y-5">
-                <Meter label={L("Saudi nationals — whole workforce", "السعوديون — إجمالي القوى العاملة")} value={d.workforceTotal ? (d.workforceSaudi / d.workforceTotal) * 100 : 0} target={30} sub={`${d.workforceSaudi} / ${d.workforceTotal} · ${L("marker = illustrative 30% target", "العلامة = هدف توضيحي 30%")}`} good={d.workforceSaudi / Math.max(1, d.workforceTotal) >= 0.3} />
-                <Meter label={L("Saudi nationals — on today's crews", "السعوديون — في طواقم اليوم")} value={d.crewTotal ? (d.crewSaudi / d.crewTotal) * 100 : 0} target={30} sub={`${d.crewSaudi} / ${d.crewTotal}`} good={d.crewSaudi / Math.max(1, d.crewTotal) >= 0.3} />
+                <Meter label={L("Saudi nationals, whole workforce", "السعوديون، إجمالي القوى العاملة")} value={d.workforceTotal ? (d.workforceSaudi / d.workforceTotal) * 100 : 0} target={30} sub={`${d.workforceSaudi} / ${d.workforceTotal} · ${L("marker = illustrative 30% target", "العلامة = هدف توضيحي 30%")}`} good={d.workforceSaudi / Math.max(1, d.workforceTotal) >= 0.3} />
+                <Meter label={L("Saudi nationals, on today's crews", "السعوديون، في طواقم اليوم")} value={d.crewTotal ? (d.crewSaudi / d.crewTotal) * 100 : 0} target={30} sub={`${d.crewSaudi} / ${d.crewTotal}`} good={d.crewSaudi / Math.max(1, d.crewTotal) >= 0.3} />
                 <div className="flex items-baseline justify-between border-t border-line pt-3"><span className="text-xs text-muted">{L("Certificates expiring in 30 days", "شهادات تنتهي خلال 30 يومًا")}</span><Link href="/workforce" className="text-lg font-semibold tabular text-brand">{d.certsExpiring30}</Link></div>
               </div>
             </Card>

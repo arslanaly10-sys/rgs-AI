@@ -26,7 +26,7 @@ export default async function Help({ searchParams }: { searchParams: Promise<{ q
               {t.items.map((i) => (
                 <details key={i.q} className="group py-2" open={!!q}>
                   <summary className="cursor-pointer list-none font-medium marker:hidden"><span className="me-1 inline-block transition group-open:rotate-90">›</span>{ar ? i.qa : i.q}</summary>
-                  <p className="mt-1 ps-4 text-sm text-slate-600">{ar ? i.aa : i.a} {i.href && <Link href={i.href} className="text-brand">{L("Open", "فتح")} →</Link>}</p>
+                  <p className="mt-1 ps-4 text-sm text-slate-600">{ar ? i.aa : i.a} {i.href && <Link href={i.href} className="text-brand">{L("Open", "فتح")}</Link>}</p>
                 </details>
               ))}
             </div>

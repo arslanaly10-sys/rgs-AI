@@ -41,7 +41,7 @@ export default async function Screen() {
           [L("HSE reports 30 d", "بلاغات السلامة"), sum("incidents30")],
         ].map(([k, v]) => (
           <div key={String(k)} className="rounded-xl bg-white/5 p-4">
-            <div className="text-xs uppercase tracking-wide text-white/50">{k}</div>
+            <div className="text-xs text-white/50">{k}</div>
             <div className="mt-1 text-4xl font-semibold tabular-nums">{v}</div>
           </div>
         ))}

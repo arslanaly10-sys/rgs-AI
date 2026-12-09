@@ -19,8 +19,8 @@ export default async function Value() {
   return (
     <div className="space-y-6">
       <PageHeader backdrop="dots" title={ar ? "دراسة القيمة لمجلس الإدارة" : "Board value case"} sub={ar
-        ? `كل رقم هنا افتراض قابل للتعديل — غيّره وشاهد الأثر فوراً. ${base ? `خط الأساس المحفوظ: ${base.by}، ${base.at.slice(0, 10)}.` : ""}`
-        : `Every number here is an assumption you can change — edit it and watch the case move. ${base ? `Saved baseline: ${base.by}, ${base.at.slice(0, 10)}.` : "Defaults are conservative estimates for a seven-site contractor."}`} />
+        ? `كل رقم هنا افتراض قابل للتعديل: غيّره وشاهد الأثر فوراً. ${base ? `خط الأساس المحفوظ: ${base.by}، ${base.at.slice(0, 10)}.` : ""}`
+        : `Every number here is an assumption you can change: edit it and watch the case move. ${base ? `Saved baseline: ${base.by}, ${base.at.slice(0, 10)}.` : "Defaults are conservative estimates for a seven-site contractor."}`} />
       <ValueEditor initial={{ ...DEFAULT_VALUE, ...(base?.inputs ?? {}) }} lang={s.lang} canSave measured={measured} save={saveValueBaseline} />
     </div>
   );

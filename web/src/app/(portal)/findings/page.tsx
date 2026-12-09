@@ -86,7 +86,7 @@ export default async function Findings({ searchParams }: { searchParams: Promise
             <textarea name="description" rows={2} placeholder={L("Where, what you measured, against which spec", "أين وما الذي قيس ومقابل أي مواصفة")} className="rounded border border-line px-2 py-1.5 text-sm md:col-span-5" />
             <div className="self-end md:text-end"><Btn>{L("Raise", "تسجيل")}</Btn></div>
           </form>
-          <p className="mt-2 text-xs text-slate-500">{L("The NCR drafter agent numbers it, links the tag, suggests a likely cause from past NCRs and alerts the QA manager. Photos go through the photo inspector, which raises NCRs on its own.", "يرقّمها وكيل صياغة الملاحظات ويربط البطاقة ويقترح السبب المحتمل وينبه مدير الجودة.")}</p>
+          <p className="mt-2 text-xs text-muted">{L("The NCR drafter agent numbers it, links the tag, suggests a likely cause from past NCRs and alerts the QA manager. Photos go through the photo inspector, which raises NCRs on its own.", "يرقّمها وكيل صياغة الملاحظات ويربط البطاقة ويقترح السبب المحتمل وينبه مدير الجودة.")}</p>
         </Card>
       )}
 
@@ -110,34 +110,34 @@ export default async function Findings({ searchParams }: { searchParams: Promise
             <div key={n.id} id={n.number} className="scroll-mt-24 rounded-xl border border-line bg-white p-4 target:ring-2 target:ring-brand">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="h-3 w-3 rounded-full" style={{ background: SERVICES[n.service].color }} aria-hidden />
-                <span className="font-mono text-xs text-slate-500">{n.number}</span>
+                <span className="font-mono text-xs text-muted">{n.number}</span>
                 <span className="font-semibold">{n.title}</span>
                 <Pill tone={SEV_TONE[n.severity as keyof typeof SEV_TONE] ?? "neutral"}>{SEV[n.severity]?.[ar ? 1 : 0] ?? n.severity}</Pill>
                 {late && <Pill tone="bad">{L("overdue", "متأخرة")}</Pill>}
                 {n.raisedName.includes("agent") && <Pill tone="ai">{L("found by agent", "اكتشفها وكيل")}</Pill>}
-                <span className="ms-auto text-xs text-slate-500">{n.site.code} · {svc(n.service, s.lang)}{n.ref && <> · <a className="font-mono text-brand" href={`/tags/${n.ref}`}>{n.ref}</a></>}</span>
+                <span className="ms-auto text-xs text-muted">{n.site.code} · {svc(n.service, s.lang)}{n.ref && <> · <a className="font-mono text-brand" href={`/tags/${n.ref}`}>{n.ref}</a></>}</span>
               </div>
               <div className="mt-3 flex gap-1" aria-label={L("Stage", "المرحلة")}>
                 {STAGES.map(([k, en, a], i) => (
                   <div key={k} className="flex-1">
                     <div className={`h-1.5 rounded ${i < stage || n.status === "CLOSED" ? "bg-tgreen" : i === stage ? "bg-brand" : "bg-slate-200"}`} />
-                    <div className={`mt-0.5 text-[10px] ${i === stage ? "font-semibold text-brand" : "text-slate-500"}`}>{L(en, a)}</div>
+                    <div className={`mt-0.5 text-[11px] ${i === stage ? "font-semibold text-brand" : "text-muted"}`}>{L(en, a)}</div>
                   </div>
                 ))}
               </div>
               {n.description && n.description !== n.title && <p className="mt-2 text-sm text-slate-700">{n.description}</p>}
               <dl className="mt-2 grid gap-2 text-sm md:grid-cols-2">
-                <div><dt className="text-xs text-slate-500">{L("Root cause", "السبب الجذري")}</dt><dd>{n.rootCause || <span className="text-slate-400">{L("under investigation", "قيد التحقيق")}</span>}</dd></div>
-                <div><dt className="text-xs text-slate-500">{L("Correction & prevention", "التصحيح والوقاية")}</dt><dd className="whitespace-pre-line">{n.correction || <span className="text-slate-400">—</span>}</dd></div>
+                <div><dt className="text-xs text-muted">{L("Root cause", "السبب الجذري")}</dt><dd>{n.rootCause || <span className="text-muted">{L("under investigation", "قيد التحقيق")}</span>}</dd></div>
+                <div><dt className="text-xs text-muted">{L("Correction & prevention", "التصحيح والوقاية")}</dt><dd className="whitespace-pre-line">{n.correction || <span className="text-muted">—</span>}</dd></div>
               </dl>
-              <div className="mt-2 text-xs text-slate-500">
+              <div className="mt-2 text-xs text-muted">
                 {L("Raised by", "فتحها")} {n.raisedName} ({BY[n.raisedBy]?.[ar ? 1 : 0] ?? n.raisedBy}) · {fmtDate(n.raisedAt, s.lang)} · {L("due", "الموعد")} {fmtDate(n.dueAt, s.lang)}
                 {n.closedAt && <> · {L("closed", "أُغلقت")} {fmtDate(n.closedAt, s.lang)}</>}
                 {money && n.costSar > 0 && <> · {L("rework", "إعادة العمل")} {sar(n.costSar)}</>}
               </div>
               {tl.length > 0 && (
                 <details className="mt-2 text-xs">
-                  <summary className="cursor-pointer text-slate-500">{L("Sealed history", "السجل المختوم")} ({tl.length})</summary>
+                  <summary className="cursor-pointer text-muted">{L("Sealed history", "السجل المختوم")} ({tl.length})</summary>
                   <ul className="mt-1 space-y-0.5 text-slate-600">{tl.map((t, i) => <li key={i}>{fmtDateTime(t.at, s.lang)} · {t.userName} · {t.action.replaceAll("_", " ").toLowerCase()}</li>)}</ul>
                 </details>
               )}

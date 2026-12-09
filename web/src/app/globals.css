@@ -13,7 +13,28 @@
   --tag-yellow: #e0a800;
   --tag-red: #d63b3b;
   --restricted: #7a3fb0;
+  --focus: #17202a;        /* focus ring: ink on light surfaces */
+  /* Text-safe partners of the brand and tag colours, for fills that carry white text and for
+     yellow used as text. Each clears 4.5:1 (Hallmark gate 40); the originals stay for marks. */
+  --brand-accent-strong: #b8530f;
+  --tag-green-strong: #18804a;
+  --tag-yellow-ink: #8f6a00;
+  --tag-red-ink: #b8302f;   /* red text on a pale red fill */
+  --field-edge: #7b8794;   /* form field borders: 3:1 against white and the page grey */
+  /* Chart palette (validated with the dataviz skill; lib/palette.ts hands these out as var()s). */
+  --series-1: #257de0; --series-2: #f47230; --series-3: #00b894; --series-4: #f2a600;
+  --series-5: #ee7fac; --series-6: #008a17; --series-7: #6a4ce2; --series-8: #ec4647;
+  --status-good: #0aac23; --status-warning: #fbb315; --status-serious: #f18a59;
+  --status-critical: #dc3c3d; --status-neutral: #9aa5b1;
+  --chart-grid: #e7e7e7; --chart-axis: #c9ced6; --chart-crosshair: #9aa5b1;
+  /* Badge fills that carry white text (4.5:1 or better), in the series hues. */
+  --label-blue: #1d6fc9; --label-teal: #00806a;
+  /* Schematic map (components/SiteMap.tsx). */
+  --map-land: #f3efe6; --map-sea: #d7e8f3; --map-border: #c9c2b2; --map-coast: #9fb8c8; --map-town: #8a8172;
 }
+
+/* Navy bands (sidebar, drawer, login hero, CtaBand) flip the ring to white so it stays at 3:1 or better. */
+[data-band="dark"] { --focus: #ffffff; }
 
 @theme inline {
   --color-brand: var(--brand);
@@ -27,8 +48,23 @@
   --color-tyellow: var(--tag-yellow);
   --color-tred: var(--tag-red);
   --color-restricted: var(--restricted);
+  --color-accent-strong: var(--brand-accent-strong);
+  --color-tgreen-strong: var(--tag-green-strong);
+  --color-tyellow-ink: var(--tag-yellow-ink);
+  --color-tred-ink: var(--tag-red-ink);
   --font-sans: "Segoe UI", "Noto Sans Arabic", Tahoma, system-ui, -apple-system, sans-serif;
 }
+
+/* Hallmark floor (gates 34, 26a, 26b): no sideways scroll on phones, a visible focus ring on every
+   control, and a pressed and a disabled state for every button. */
+html, body { overflow-x: clip; }
+:is(input, select, textarea).border-line { border-color: var(--field-edge); }
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+:where(button, [role="button"]):not(:disabled):active { transform: translateY(1px); }
+:where(button, input, select, textarea):disabled { opacity: 0.55; cursor: not-allowed; }
 
 body {
   background: var(--surface);

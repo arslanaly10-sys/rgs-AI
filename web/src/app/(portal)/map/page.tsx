@@ -3,7 +3,7 @@ import Link from "next/link";
 import { prisma } from "@/lib/db";
 import { requireSession, scopedSiteIds, commercialSiteIds } from "@/lib/session";
 import { siteHealth, RAG_STYLE } from "@/lib/health";
-import { Card, PageHeader } from "@/components/ui";
+import { Card, PageHeader, Meta } from "@/components/ui";
 import { RagPill } from "@/components/blocks";
 
 // Schematic Eastern Province (lon 48.3–50.8 E, lat 25.2–28.5 N). Offline-safe: no map tiles, works on restricted networks.
@@ -30,11 +30,11 @@ export default async function MapPage() {
           {rows.map((r) => (
             <Link key={r.id} href={`/projects/${r.id}`} className="block rounded-xl border border-line bg-white p-3 hover:shadow">
               <div className="flex items-center justify-between gap-2">
-                <div className="font-medium">{r.code} · {ar ? r.nameAr : r.name}</div>
+                <div className="font-medium">{r.code}: {ar ? r.nameAr : r.name}</div>
                 <RagPill rag={r.overall} lang={s.lang} />
               </div>
-              <div className="mt-1 text-xs text-muted">{r.client} · {r.area}{r.offshore ? L(" · offshore", " · بحري") : ""} · {zc[r.id] ?? 0} {L("restricted zones", "مناطق مقيدة")}</div>
-              <div className="mt-1 text-xs">{r.progressPct}% · {r.counts.inside} {L("on site", "في الموقع")} · {r.counts.redTags} {L("red tags", "بطاقات حمراء")} · {r.counts.openNcr} NCR</div>
+              <Meta className="mt-1 text-xs text-muted" items={[r.client, r.area, r.offshore && L("Offshore", "بحري"), `${zc[r.id] ?? 0} ${L("restricted zones", "مناطق مقيدة")}`]} />
+              <Meta className="mt-1 text-xs" items={[`${r.progressPct}% ${L("complete", "منجز")}`, `${r.counts.inside} ${L("on site", "في الموقع")}`, `${r.counts.redTags} ${L("red tags", "بطاقات حمراء")}`, `${r.counts.openNcr} NCR`]} />
             </Link>
           ))}
         </div>

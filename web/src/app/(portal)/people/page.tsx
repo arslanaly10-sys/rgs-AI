@@ -45,7 +45,7 @@ export default async function People() {
           <fieldset className="flex flex-wrap items-center gap-2 text-xs"><legend className="sr-only">{L("Sites", "المواقع")}</legend>{sites.map((x) => <label key={x.id} className="flex items-center gap-1"><input type="checkbox" name="siteIds" value={x.id} defaultChecked />{x.code}</label>)}</fieldset>
           <Btn>{L("Send invite", "إرسال الدعوة")}</Btn>
         </form>
-        <p className="mt-2 text-xs text-slate-500">{L("They sign in with your company single sign-on (simulated in the demo). No passwords are created or emailed.", "يدخلون بنظام الدخول الموحد لشركتكم (محاكاة في العرض). لا تُنشأ كلمات مرور.")}</p>
+        <p className="mt-2 text-xs text-muted">{L("They sign in with your company single sign-on (simulated in the demo). No passwords are created or emailed.", "يدخلون بنظام الدخول الموحد لشركتكم (محاكاة في العرض). لا تُنشأ كلمات مرور.")}</p>
       </Card>
       <Card title={L("People", "الأشخاص")}>
         <Table head={[L("Person", "الشخص"), L("Role", "الدور"), L("Sites", "المواقع"), L("Last activity", "آخر نشاط"), ""]}>
@@ -53,7 +53,7 @@ export default async function People() {
             const self = u.id === s.user.id;
             return (
               <tr key={u.id} className={`border-t border-line ${u.active ? "" : "opacity-50"}`}>
-                <Td><div className="font-medium">{ar ? u.nameAr : u.name}</div><div className="text-xs text-slate-500">{u.email} · {u.title}</div>{u.invitedBy && <div className="text-[11px] text-slate-400">{L("invited by", "دعاه")} {u.invitedBy}</div>}</Td>
+                <Td><div className="font-medium">{ar ? u.nameAr : u.name}</div><div className="text-xs text-muted">{u.email} · {u.title}</div>{u.invitedBy && <div className="text-[11px] text-muted">{L("invited by", "دعاه")} {u.invitedBy}</div>}</Td>
                 <Td>{self || u.role === "CLIENT_ADMIN" ? <Pill tone="info">{roleName(u.clientRole)}</Pill> : (
                   <form action={setClientRole.bind(null, u.id)} className="flex gap-1">
                     <select name="clientRole" defaultValue={u.clientRole ?? "viewer"} className="rounded border border-line px-1 py-0.5 text-xs" aria-label={L("Role", "الدور")}>{ROLES.map(([v, en, a]) => <option key={v} value={v}>{ar ? a : en}</option>)}</select>
@@ -66,7 +66,7 @@ export default async function People() {
                     <Btn variant="ghost" className="!px-1 !py-0 text-xs">{L("Save", "حفظ")}</Btn>
                   </form>
                 )}</Td>
-                <Td className="text-xs">{seen[u.id] ? fmtDateTime(seen[u.id], s.lang) : <span className="text-slate-400">{L("not yet", "لم يدخل")}</span>}</Td>
+                <Td className="text-xs">{seen[u.id] ? fmtDateTime(seen[u.id], s.lang) : <span className="text-muted">{L("not yet", "لم يدخل")}</span>}</Td>
                 <Td>{!self && <form action={setUserActive.bind(null, u.id, !u.active)}><Btn variant={u.active ? "danger" : "secondary"} className="!px-2 !py-0.5 text-xs">{u.active ? L("Switch off", "إيقاف") : L("Reactivate", "إعادة تفعيل")}</Btn></form>}</Td>
               </tr>
             );
@@ -75,7 +75,7 @@ export default async function People() {
         <form action={confirmAccessReview} className="mt-3 flex items-center gap-3 border-t border-line pt-3 text-sm">
           <span>{L("I have checked every person above still needs their access.", "راجعت أن كل شخص أعلاه ما زال يحتاج صلاحياته.")}</span>
           <Btn variant="secondary">{L("Confirm access review", "تأكيد المراجعة")}</Btn>
-          <span className="text-xs text-slate-500">NCA ECC 2-2-3 · SACS-002</span>
+          <span className="text-xs text-muted">NCA ECC 2-2-3 · SACS-002</span>
         </form>
       </Card>
       <Card title={L("What each role can do", "صلاحيات كل دور")}>

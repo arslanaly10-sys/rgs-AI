@@ -40,7 +40,7 @@ export default async function Checklists() {
         {Object.entries(CHECKLISTS).map(([k, c]) => (
           <Card key={k} title={ar ? c.ar : c.en} actions={<Pill tone="info">{uses.get(c.form) ?? 0} {L("uses", "استخدام")}</Pill>}>
             <ol className="list-decimal space-y-1 ps-5 text-sm">
-              {c.items.map((i) => <li key={i.id}>{ar ? i.ar : i.en} {i.critical && <span className="ms-1 rounded bg-red-50 px-1 text-[10px] font-semibold text-tred">{L("critical", "حرج")}</span>}</li>)}
+              {c.items.map((i) => <li key={i.id}>{ar ? i.ar : i.en} {i.critical && <span className="ms-1 rounded bg-red-50 px-1 text-[11px] font-semibold text-tred">{L("critical", "حرج")}</span>}</li>)}
             </ol>
           </Card>
         ))}
@@ -53,8 +53,8 @@ export default async function Checklists() {
               <tbody>
                 {itpFor(sv, sys).map((t, i) => (
                   <tr key={t.kind} className="border-t border-line align-top">
-                    <td className="py-1.5 pe-2 text-xs text-slate-400">{i + 1}</td>
-                    <td className="py-1.5 pe-2"><div className="font-medium">{ar ? t.nameAr : t.name}</div><div className="text-xs text-slate-500">{t.criteria}</div><div className="text-[11px] text-slate-400">{passRate(t.kind)}</div></td>
+                    <td className="py-1.5 pe-2 text-xs text-muted">{i + 1}</td>
+                    <td className="py-1.5 pe-2"><div className="font-medium">{ar ? t.nameAr : t.name}</div><div className="text-xs text-muted">{t.criteria}</div><div className="text-[11px] text-muted">{passRate(t.kind)}</div></td>
                     <td className="py-1.5 text-end">
                       {t.hold && <Pill tone="bad">{L("hold", "توقف")}</Pill>} {t.witness && <Pill tone="info">{L("client witness", "شهادة العميل")}</Pill>}
                     </td>

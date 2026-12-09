@@ -92,14 +92,14 @@ export default async function SignOffs() {
         <Kpi label={L("Oldest", "الأقدم")} value={`${oldest} d`} tone={oldest > 7 ? "bad" : oldest > 3 ? "warn" : "good"} />
         {commercial ? <Kpi label={L("Value waiting", "القيمة المعلقة")} value={sar(money)} /> : <Kpi label={L("Commercial items", "البنود التجارية")} value="—" sub={L("not shown in the owner view", "غير معروضة لمالك الأصل")} />}
       </div>
-      {items.length === 0 && <Card><Empty>{L("Nothing waiting for a signature. 👍", "لا شيء بانتظار التوقيع.")}</Empty></Card>}
+      {items.length === 0 && <Card><Empty>{L("Nothing waiting for a signature.", "لا شيء بانتظار التوقيع.")}</Empty></Card>}
       {KINDS.map((k) => {
         const list = items.filter((i) => i.kind === k);
         if (!list.length) return null;
         const [en, a, hint] = KIND_LABEL[k];
         return (
           <Card key={k} title={`${L(en, a)} (${list.length})`}>
-            <p className="mb-2 text-xs text-slate-500">{hint}</p>
+            <p className="mb-2 text-xs text-muted">{hint}</p>
             <ul className="divide-y divide-line">
               {list.map((i) => (
                 <li key={`${i.kind}-${i.id}`} className="flex flex-wrap items-center gap-3 py-2">
@@ -109,7 +109,7 @@ export default async function SignOffs() {
                       <span className="font-medium">{i.title}</span>
                       {i.urgent && <Pill tone="bad">{L("urgent", "عاجل")}</Pill>}
                     </div>
-                    <div className="text-xs text-slate-500">
+                    <div className="text-xs text-muted">
                       {sites.get(i.siteId) ?? ""} · {L("since", "منذ")} {fmtDate(i.since, s.lang)} ({age(i.since)} {L("d", "يوم")})
                       {i.amountSar !== undefined && <> · {sar(i.amountSar)}</>}
                     </div>

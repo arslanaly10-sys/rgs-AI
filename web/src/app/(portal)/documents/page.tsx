@@ -64,7 +64,7 @@ export default async function Documents({ searchParams }: { searchParams: Promis
             <input name="file" type="file" accept="image/jpeg,image/png,image/webp,application/pdf,video/mp4" aria-label={L("File", "الملف")} className="text-xs md:col-span-2" />
             <div className="md:text-end"><Btn>{L("Issue", "إصدار")}</Btn></div>
           </form>
-          <p className="mt-2 text-xs text-slate-500">{L("Leave the number empty for a new document. Photos and videos are filed as evidence; everything else goes to the client for review with a 5-day reply date.", "اترك الرقم فارغاً لمستند جديد. الصور والفيديو تُحفظ كأدلة؛ والباقي يُرسل للعميل للمراجعة خلال 5 أيام.")}</p>
+          <p className="mt-2 text-xs text-muted">{L("Leave the number empty for a new document. Photos and videos are filed as evidence; everything else goes to the client for review with a 5-day reply date.", "اترك الرقم فارغاً لمستند جديد. الصور والفيديو تُحفظ كأدلة؛ والباقي يُرسل للعميل للمراجعة خلال 5 أيام.")}</p>
         </Card>
       )}
 
@@ -90,14 +90,14 @@ export default async function Documents({ searchParams }: { searchParams: Promis
             return (
               <tr key={d.id} id={d.id} className="border-t border-line">
                 <Td><span className="font-mono text-xs">{d.number}</span></Td>
-                <Td><span className="font-mono text-xs">{d.rev}</span>{old.length > 0 && <details className="text-[11px] text-slate-500"><summary className="cursor-pointer">{old.length} {L("earlier", "سابقة")}</summary>{old.map((o) => <div key={o.id}>rev {o.rev} · {o.code || "—"} · {fmtDate(o.issuedAt, s.lang)}</div>)}</details>}</Td>
-                <Td>{d.title}{d.ref && <div className="font-mono text-[11px] text-slate-500">{d.ref}</div>}</Td>
+                <Td><span className="font-mono text-xs">{d.rev}</span>{old.length > 0 && <details className="text-[11px] text-muted"><summary className="cursor-pointer">{old.length} {L("earlier", "سابقة")}</summary>{old.map((o) => <div key={o.id}>rev {o.rev} · {o.code || "—"} · {fmtDate(o.issuedAt, s.lang)}</div>)}</details>}</Td>
+                <Td>{d.title}{d.ref && <div className="font-mono text-[11px] text-muted">{d.ref}</div>}</Td>
                 <Td className="text-xs">{KIND_LABEL[d.kind]?.[ar ? 1 : 0] ?? d.kind}</Td>
                 <Td className="text-xs">{d.site.code}</Td>
-                <Td><Pill tone={st[2]}>{d.code ? `${d.code} · ` : ""}{ar ? st[1] : st[0]}</Pill>{d.status === "IFR" && d.dueAt && <div className={`text-[11px] ${d.dueAt.getTime() < Date.now() ? "text-tred" : "text-slate-500"}`}>{L("reply by", "الرد قبل")} {fmtDate(d.dueAt, s.lang)}</div>}</Td>
-                <Td className="text-xs">{d.reviewer || "—"}{d.reviewedAt && <div className="text-slate-500">{fmtDate(d.reviewedAt, s.lang)}</div>}</Td>
-                <Td className="text-xs">{fmtDate(d.issuedAt, s.lang)}<div className="text-slate-500">{d.author}</div></Td>
-                <Td className="text-xs">{d.url ? <a href={d.url} target="_blank" rel="noopener noreferrer" className="text-brand">{L("Open", "فتح")}</a> : <span className="text-slate-400">{Math.round(d.sizeKb / 1024 * 10) / 10 || "<0.1"} MB</span>}</Td>
+                <Td><Pill tone={st[2]}>{d.code ? `${d.code} · ` : ""}{ar ? st[1] : st[0]}</Pill>{d.status === "IFR" && d.dueAt && <div className={`text-[11px] ${d.dueAt.getTime() < Date.now() ? "text-tred" : "text-muted"}`}>{L("reply by", "الرد قبل")} {fmtDate(d.dueAt, s.lang)}</div>}</Td>
+                <Td className="text-xs">{d.reviewer || "—"}{d.reviewedAt && <div className="text-muted">{fmtDate(d.reviewedAt, s.lang)}</div>}</Td>
+                <Td className="text-xs">{fmtDate(d.issuedAt, s.lang)}<div className="text-muted">{d.author}</div></Td>
+                <Td className="text-xs">{d.url ? <a href={d.url} target="_blank" rel="noopener noreferrer" className="text-brand">{L("Open", "فتح")}</a> : <span className="text-muted">{Math.round(d.sizeKb / 1024 * 10) / 10 || "<0.1"} MB</span>}</Td>
               </tr>
             );
           })}

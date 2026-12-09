@@ -1,3 +1,5 @@
-export const SERIES = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647"];
-export const STATUS = { good: "#0aac23", warning: "#fbb315", serious: "#f18a59", critical: "#dc3c3d", neutral: "#9aa5b1" };
-export const TAG = { GREEN: "#1f9d55", YELLOW: "#e0a800", RED: "#d63b3b" };
+// Chart colours (validated with the dataviz skill). The values live as tokens in app/globals.css
+// (Hallmark floor rule 1: no colour literal outside the token block); these are var() references.
+export const SERIES = [1, 2, 3, 4, 5, 6, 7, 8].map((i) => `var(--series-${i})`);
+export const STATUS = { good: "var(--status-good)", warning: "var(--status-warning)", serious: "var(--status-serious)", critical: "var(--status-critical)", neutral: "var(--status-neutral)" };
+export const TAG = { GREEN: "var(--tag-green)", YELLOW: "var(--tag-yellow)", RED: "var(--tag-red)" };

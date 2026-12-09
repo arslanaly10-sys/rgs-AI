@@ -11,7 +11,7 @@ export function GuidedDemo({ step, lang }: { step: number; lang: "en" | "ar" }) 
   const cur = step >= 0 && step < GUIDE.length ? GUIDE[step] : null;
   return (
     <>
-      <button onClick={() => setOpen(!open)} className="inline-flex items-center gap-1 rounded-md bg-accent px-2.5 py-1 text-xs font-semibold text-white hover:bg-accent/90">
+      <button onClick={() => setOpen(!open)} className="inline-flex items-center gap-1 rounded-md bg-accent-strong px-2.5 py-1 text-xs font-semibold text-white hover:bg-accent-strong/90">
         <PlayCircle className="h-3.5 w-3.5" />{lang === "ar" ? "عرض موجّه" : "Guided demo"}
       </button>
       {open && (

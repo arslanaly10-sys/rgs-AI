@@ -58,8 +58,8 @@ export default async function OwnerView() {
           {built.map((b) => (
             <div key={b.k} className="rounded-lg border border-line p-3">
               <div className="flex items-center gap-2 text-sm font-medium"><span className="h-2.5 w-2.5 rounded-full" style={{ background: SERVICES[b.k].color }} />{svc(b.k, s.lang)}</div>
-              <div className="mt-1 text-2xl font-semibold">{Math.round(b.qty).toLocaleString("en-US")} <span className="text-sm font-normal text-slate-500">{SERVICES[b.k].unit}</span></div>
-              <div className="text-xs text-slate-500">{L("of", "من")} {Math.round(b.planned).toLocaleString("en-US")} {SERVICES[b.k].unit} · {b.n} {L("packages", "حزم")} · {b.handed} {L("handed over", "مسلّمة")} · {b.tags} {L("tags", "بطاقات")}</div>
+              <div className="mt-1 text-2xl font-semibold">{Math.round(b.qty).toLocaleString("en-US")} <span className="text-sm font-normal text-muted">{SERVICES[b.k].unit}</span></div>
+              <div className="text-xs text-muted">{L("of", "من")} {Math.round(b.planned).toLocaleString("en-US")} {SERVICES[b.k].unit} · {b.n} {L("packages", "حزم")} · {b.handed} {L("handed over", "مسلّمة")} · {b.tags} {L("tags", "بطاقات")}</div>
             </div>
           ))}
         </div>
@@ -68,7 +68,7 @@ export default async function OwnerView() {
         <Table head={[L("Project", "المشروع"), L("Progress", "التقدم"), L("Safety", "السلامة"), L("Quality", "الجودة"), L("Schedule", "الجدول"), L("Scaffolds", "السقالات")]}>
           {rows.map((r) => (
             <tr key={r.id} className="border-t border-line">
-              <Td><Link href={`/projects/${r.id}`} className="font-medium text-brand">{r.code}</Link><div className="text-xs text-slate-500">{ar ? r.nameAr : r.name}</div></Td>
+              <Td><Link href={`/projects/${r.id}`} className="font-medium text-brand">{r.code}</Link><div className="text-xs text-muted">{ar ? r.nameAr : r.name}</div></Td>
               <Td>{r.progressPct} %</Td>
               {(["safety", "quality", "schedule", "scaffolds"] as const).map((k) => <Td key={k}><RagPill rag={r[k].rag} lang={s.lang} text={r[k].value} /></Td>)}
             </tr>
@@ -79,7 +79,7 @@ export default async function OwnerView() {
         <Table head={[L("Document", "المستند"), L("Type", "النوع"), L("Status", "الحالة"), L("Issued", "الإصدار")]}>
           {docs.map((d) => (
             <tr key={d.id} className="border-t border-line">
-              <Td><div className="font-mono text-xs text-slate-500">{d.number} rev {d.rev}</div>{d.title}</Td>
+              <Td><div className="font-mono text-xs text-muted">{d.number} rev {d.rev}</div>{d.title}</Td>
               <Td className="text-xs">{d.kind.toLowerCase()}</Td>
               <Td><Pill tone={d.status.startsWith("APPROVED") ? "good" : d.status === "IFR" ? "warn" : "neutral"}>{d.code || d.status.toLowerCase()}</Pill></Td>
               <Td className="text-xs">{fmtDate(d.issuedAt, s.lang)}</Td>

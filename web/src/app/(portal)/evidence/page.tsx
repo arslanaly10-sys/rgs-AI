@@ -60,17 +60,17 @@ export default async function Evidence({ searchParams }: { searchParams: Promise
               </a>
               <figcaption className="space-y-0.5 p-3 text-sm">
                 <div className="font-medium leading-snug">{m.title}</div>
-                <div className="flex flex-wrap items-center gap-1 text-xs text-slate-500">
+                <div className="flex flex-wrap items-center gap-1 text-xs text-muted">
                   {m.service && <span className="inline-block h-2 w-2 rounded-full" style={{ background: SERVICES[m.service].color }} />}
                   {m.site.code} · {fmtDate(m.issuedAt, s.lang)} · {m.author}
                 </div>
-                <div className="font-mono text-[11px] text-slate-400">{m.number}{m.ref && <> · <Link href={`/tags/${m.ref}`} className="text-brand">{m.ref}</Link></>}{m.sizeKb > 0 && ` · ${(m.sizeKb / 1024).toFixed(1)} MB`}</div>
+                <div className="font-mono text-[11px] text-muted">{m.number}{m.ref && <> · <Link href={`/tags/${m.ref}`} className="text-brand">{m.ref}</Link></>}{m.sizeKb > 0 && ` · ${(m.sizeKb / 1024).toFixed(1)} MB`}</div>
               </figcaption>
             </figure>
           );
         })}
       </div>
-      <p className="text-xs text-slate-500">{L("Demo photos are openly licensed images used for illustration (see photo credits); in production these are the site's own photos, stored in-Kingdom.", "صور العرض مرخصة مفتوحاً للتوضيح؛ في التشغيل الفعلي تكون صور الموقع مخزنة داخل المملكة.")}</p>
+      <p className="text-xs text-muted">{L("Demo photos are openly licensed images used for illustration (see photo credits); in production these are the site's own photos, stored in-Kingdom.", "صور العرض مرخصة مفتوحاً للتوضيح؛ في التشغيل الفعلي تكون صور الموقع مخزنة داخل المملكة.")}</p>
     </div>
   );
 }

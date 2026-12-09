@@ -14,43 +14,43 @@
   },
   "palette": [
     {
-      "hex": "#0c3b5b",
-      "coverage": 0.5407,
+      "hex": "#0c3a5b",
+      "coverage": 0.612,
       "role": "background"
     },
     {
       "hex": "#f8f7f3",
-      "coverage": 0.2096,
+      "coverage": 0.2111,
       "role": "text"
     },
     {
-      "hex": "#3e4c56",
-      "coverage": 0.1046,
+      "hex": "#6491cc",
+      "coverage": 0.0456,
       "role": "unassigned"
     },
     {
-      "hex": "#6691ca",
-      "coverage": 0.0484,
+      "hex": "#1f2c36",
+      "coverage": 0.0422,
       "role": "unassigned"
     },
     {
-      "hex": "#1c2a34",
-      "coverage": 0.0379,
+      "hex": "#465a67",
+      "coverage": 0.0363,
       "role": "unassigned"
     },
     {
-      "hex": "#6f7d87",
-      "coverage": 0.0319,
+      "hex": "#78868f",
+      "coverage": 0.028,
       "role": "unassigned"
     },
     {
-      "hex": "#b5bdc1",
-      "coverage": 0.0186,
+      "hex": "#b6bec2",
+      "coverage": 0.0178,
       "role": "unassigned"
     },
     {
-      "hex": "#e27630",
-      "coverage": 0.0083,
+      "hex": "#e1762f",
+      "coverage": 0.0069,
       "role": "accent"
     }
   ],

@@ -92,7 +92,7 @@ export default async function Access({ searchParams }: { searchParams: Promise<{
                 <div className="mt-2 flex items-end justify-between"><span className="tabular text-2xl font-semibold">{n}<span className="text-sm font-normal text-muted"> / {z.maxOccupancy}</span></span><span className="text-xs text-muted">{L("inside now", "بالداخل الآن")}</span></div>
                 <div className="mt-1 h-2 rounded-full bg-gray-100"><div className={`h-2 rounded-full ${pct >= 100 ? "bg-tred" : pct > 80 ? "bg-tyellow" : "bg-tgreen"}`} style={{ width: `${pct}%` }} /></div>
                 <div className="mt-2 text-[11px] text-muted">{[...z.requiredCerts.map((c) => c.replaceAll("_", " ")), z.requiresPermit ? L("permit", "تصريح") : null].filter(Boolean).join(" · ") || L("gate pass + induction", "تصريح بوابة + تعريف")}</div>
-                {canOperate && <Btn href={`/kiosk/gate?zone=${z.id}`} variant="ghost" className="mt-2 !px-0 text-xs">{L("Open reader →", "فتح القارئ ←")}</Btn>}
+                {canOperate && <Btn href={`/kiosk/gate?zone=${z.id}`} variant="ghost" className="mt-2 !px-0 text-xs">{L("Open reader", "فتح القارئ")}</Btn>}
               </div>
             </section>
           );
@@ -103,7 +103,7 @@ export default async function Access({ searchParams }: { searchParams: Promise<{
         <Card title={L("Denied attempts today", "محاولات مرفوضة اليوم")}>
           {denied.length === 0 ? <p className="text-sm text-muted">—</p> : (
             <Table head={[L("Time", "الوقت"), L("Zone", "المنطقة"), L("Badge", "البطاقة"), L("Why", "السبب")]}>
-              {denied.map((e) => <tr key={e.id}><Td className="whitespace-nowrap text-xs">{fmtDateTime(e.at, s.lang)}</Td><Td className="text-xs">{e.zone.code}</Td><Td className="text-xs">{who(e.worker)}<div className="font-mono text-[10px] text-muted">{e.credential} {e.raw}</div></Td><Td className="text-xs text-tred">{e.reasons.join("; ")}</Td></tr>)}
+              {denied.map((e) => <tr key={e.id}><Td className="whitespace-nowrap text-xs">{fmtDateTime(e.at, s.lang)}</Td><Td className="text-xs">{e.zone.code}</Td><Td className="text-xs">{who(e.worker)}<div className="font-mono text-[11px] text-muted">{e.credential} {e.raw}</div></Td><Td className="text-xs text-tred">{e.reasons.join("; ")}</Td></tr>)}
             </Table>
           )}
         </Card>

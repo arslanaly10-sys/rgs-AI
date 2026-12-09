@@ -46,7 +46,7 @@
         "card": "#ffffff",
         "elevated": "#0b3a5b"
       },
-      "contrast_strategy": "dark-on-light dominant; navy bands (hero, CTA band) invert to white text; scaffold tag colours always come with a word, never colour alone",
+      "contrast_strategy": "dark-on-light dominant; navy bands (hero, CTA band) invert to white text; scaffold tag colours always come with a word, never colour alone; every text-bearing colour clears 4.5:1 and every focus ring 3:1 (Hallmark audit, Dec 2026)",
       "measurement": {
         "k": 8,
         "sampling": {
@@ -57,43 +57,43 @@
       },
       "measured_palette": [
         {
-          "hex": "#0c3b5b",
-          "coverage": 0.5407,
+          "hex": "#0c3a5b",
+          "coverage": 0.612,
           "role": "background"
         },
         {
           "hex": "#f8f7f3",
-          "coverage": 0.2096,
+          "coverage": 0.2111,
           "role": "text"
         },
         {
-          "hex": "#3e4c56",
-          "coverage": 0.1046,
+          "hex": "#6491cc",
+          "coverage": 0.0456,
           "role": "unassigned"
         },
         {
-          "hex": "#6691ca",
-          "coverage": 0.0484,
+          "hex": "#1f2c36",
+          "coverage": 0.0422,
           "role": "unassigned"
         },
         {
-          "hex": "#1c2a34",
-          "coverage": 0.0379,
+          "hex": "#465a67",
+          "coverage": 0.0363,
           "role": "unassigned"
         },
         {
-          "hex": "#6f7d87",
-          "coverage": 0.0319,
+          "hex": "#78868f",
+          "coverage": 0.028,
           "role": "unassigned"
         },
         {
-          "hex": "#b5bdc1",
-          "coverage": 0.0186,
+          "hex": "#b6bec2",
+          "coverage": 0.0178,
           "role": "unassigned"
         },
         {
-          "hex": "#e27630",
-          "coverage": 0.0083,
+          "hex": "#e1762f",
+          "coverage": 0.0069,
           "role": "accent"
         }
       ]
@@ -144,9 +144,9 @@
         },
         "overline": {
           "size": "12px",
-          "weight": 600,
+          "weight": 500,
           "line_height": 1.3,
-          "tracking": "0.05em uppercase (English only)"
+          "tracking": "0 (sentence case; no tracked capitals or eyebrows, per the Hallmark audit)"
         }
       },
       "font_families": {
@@ -232,7 +232,7 @@
       "navigation_pattern": "Left sidebar in groups with badges, collapsible to an icon rail; Ctrl/⌘K page finder; full-screen drawer on phones",
       "modal_style": "Centered panel with shadow-lg over a dimmed page (command palette)",
       "list_style": "Dense rows with 1px dividers; status as a coloured dot plus a word",
-      "component_notes": "Scaffold tag colours (green/yellow/red) are reserved for tag status. KPI tiles carry a small label over a large tabular number. Pages end with a navy CtaBand where a decision is asked for."
+      "component_notes": "Scaffold tag colours (green/yellow/red) are reserved for tag status. KPI tiles carry a small label over a large tabular number. Pages end with a navy CtaBand where a decision is asked for. Fills that carry white text use the text-safe partners (--brand-accent-strong, --tag-green-strong, --label-blue, --label-teal); yellow and red used as text use --tag-yellow-ink and --tag-red-ink. No eyebrows, tracked capitals, emoji icons or arrows glued to link labels."
     }
   },
   "design_style": {
@@ -266,7 +266,7 @@
       "visual_weight_distribution": "heavy navy sidebar on the start side, light content area",
       "focal_strategy": "distributed interest, led by a ranked \"Needs you today\" list",
       "contrast_level": "high for text, low for chrome",
-      "texture_usage": "faint dot and line grids on navy bands; animated WebGL backdrops in page headers at low opacity"
+      "texture_usage": "faint dot and line grids on navy bands; animated WebGL backdrops in page headers at low opacity; no blurred glow orbs"
     },
     "composition": {
       "hierarchy_method": "typographic hierarchy plus colour weight for status",
@@ -385,14 +385,14 @@
       }
     },
     "text_effects": {
-      "type": "gradient-fill",
-      "description": "A slow shine across the login hero eyebrow; KPI numbers count up",
-      "technology": "CSS background-clip + GSAP",
+      "type": "split-letter-animate",
+      "description": "The login headline rises word by word behind a mask; KPI numbers count up once",
+      "technology": "GSAP SplitText",
       "params": {
-        "split_strategy": "none",
-        "animation_per_unit": "none",
-        "stagger": "none",
-        "effect_style": "shine sweep every few seconds"
+        "split_strategy": "by-word",
+        "animation_per_unit": "yPercent 115 to 0, 0.9 s",
+        "stagger": "0.07 s",
+        "effect_style": "masked rise, no colour change"
       }
     },
     "cursor_effects": {

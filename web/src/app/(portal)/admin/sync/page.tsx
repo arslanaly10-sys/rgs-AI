@@ -39,11 +39,11 @@ export default async function Sync() {
             </div>
             <div className="grid gap-3 lg:grid-cols-3">
               <div>
-                <h4 className="mb-1 text-xs font-semibold uppercase text-muted">{ar ? "في الطابور" : "Queued"} ({queued.length})</h4>
+                <h4 className="mb-1 text-xs font-semibold text-muted">{ar ? "في الطابور" : "Queued"} ({queued.length})</h4>
                 {queued.map((i) => { const p = i.payload as P; return <div key={i.id} className="mb-1 rounded border border-line p-2 text-xs"><Link className="font-mono text-brand underline" href={`/scaffolds/${p.scaffoldId}`}>{p.tagNo}</Link> <TagPill color={p.result} text={p.result} /><div className="text-muted">{fmtDateTime(new Date(p.signedAt), s.lang)} · {p.deviceId}</div></div>; })}
               </div>
               <div>
-                <h4 className="mb-1 text-xs font-semibold uppercase text-red-700">{ar ? "تعارضات" : "Conflicts"} ({conflicts.length})</h4>
+                <h4 className="mb-1 text-xs font-semibold text-red-700">{ar ? "تعارضات" : "Conflicts"} ({conflicts.length})</h4>
                 {await Promise.all(conflicts.map(async (i) => {
                   const p = i.payload as P;
                   const l = await latest(p.scaffoldId);
@@ -64,7 +64,7 @@ export default async function Sync() {
                 }))}
               </div>
               <div>
-                <h4 className="mb-1 text-xs font-semibold uppercase text-muted">{ar ? "تمت المزامنة" : "Synced"} ({synced.length})</h4>
+                <h4 className="mb-1 text-xs font-semibold text-muted">{ar ? "تمت المزامنة" : "Synced"} ({synced.length})</h4>
                 {synced.map((i) => { const p = i.payload as P; return <div key={i.id} className="mb-1 text-xs"><span className="font-mono">{p.tagNo}</span> · {fmtDateTime(i.syncedAt, s.lang)}</div>; })}
               </div>
             </div>

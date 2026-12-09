@@ -5,6 +5,7 @@ import { GROUPS, agentsPaused, type AgentGroup } from "@/lib/agents";
 import { AgentFeed } from "@/components/AgentFeed";
 import { Btn, Card, Kpi, PageHeader, Pill } from "@/components/ui";
 import { toggleAgent } from "@/app/actions/agents";
+import { User } from "lucide-react";
 
 export default async function AgentPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -31,7 +32,7 @@ export default async function AgentPage({ params }: { params: Promise<{ id: stri
       <div className="flex flex-wrap items-center gap-2 text-sm">
         <span className="inline-flex items-center gap-1"><span className="h-3 w-3 rounded-full" style={{ background: g.color }} />{ar ? g.ar : g.en}</span>
         <Pill tone={a.enabled && !paused ? "good" : "bad"}>{a.enabled && !paused ? L("running", "يعمل") : L("paused", "متوقف")}</Pill>
-        <span>👤 {L("Accountable owner", "المسؤول")}: <b>{a.ownerName}</b></span>
+        <span className="inline-flex items-center gap-1"><User className="h-3.5 w-3.5" aria-hidden />{L("Accountable owner", "المسؤول")}: <b>{a.ownerName}</b></span>
       </div>
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         <Kpi label={L("Actions (30 d)", "إجراءات (30 يوماً)")} value={String(m30.length)} />
@@ -41,7 +42,7 @@ export default async function AgentPage({ params }: { params: Promise<{ id: stri
       </div>
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
         <Card title={L("Wakes up on", "يعمل عند")}><List items={a.triggers} /></Card>
-        <Card title={L("Allowed to", "مسموح له")}><List items={a.can} tone="text-tgreen" /></Card>
+        <Card title={L("Allowed to", "مسموح له")}><List items={a.can} tone="text-tgreen-strong" /></Card>
         <Card title={L("Never allowed to (enforced in code)", "غير مسموح أبداً (مفروض برمجياً)")}><List items={a.cannot} tone="text-tred" /></Card>
         <Card title={L("Channels & systems", "القنوات والأنظمة")}>
           <div className="flex flex-wrap gap-1">{a.channels.map((c) => <Pill key={c} tone="info">{c.toLowerCase()}</Pill>)}</div>

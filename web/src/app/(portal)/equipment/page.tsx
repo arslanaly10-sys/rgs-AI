@@ -55,12 +55,12 @@ export default async function Equipment() {
             const days = hireDays(e);
             return (
               <tr key={e.id} className="border-t border-line">
-                <Td><div className="font-medium">{e.make}</div><div className="text-xs text-slate-500">{(KIND[e.kind] ?? [e.kind, e.kind])[ar ? 1 : 0]} · <span className="font-mono">{e.regNo}</span></div><div className="text-[11px] text-slate-500">{e.owned ? L("RGS fleet", "أسطول RGS") : e.supplier}{!e.chargeable && ` · ${L("not recharged", "غير محمّل على العميل")}`}</div></Td>
+                <Td><div className="font-medium">{e.make}</div><div className="text-xs text-muted">{(KIND[e.kind] ?? [e.kind, e.kind])[ar ? 1 : 0]} · <span className="font-mono">{e.regNo}</span></div><div className="text-[11px] text-muted">{e.owned ? L("RGS fleet", "أسطول RGS") : e.supplier}{!e.chargeable && ` · ${L("not recharged", "غير محمّل على العميل")}`}</div></Td>
                 <Td className="text-xs">{e.site?.code ?? L("RGS yard", "ساحة RGS")}</Td>
-                <Td><Pill tone={TONE[e.status] ?? "neutral"}>{label(e.status, s.lang)}</Pill>{e.status === "ON_HIRE" && e.hoursToday > 0 && <div className="text-[11px] text-slate-500">{e.hoursToday} h {L("today", "اليوم")}</div>}</Td>
-                <Td className="text-xs"><span className="font-mono">{e.tpiNo}</span><div className={tpi === "EXPIRED" ? "font-semibold text-tred" : tpi === "DUE" ? "text-amber-700" : "text-slate-500"}>{tpi === "EXPIRED" ? L("EXPIRED — do not use", "منتهية — يمنع الاستخدام") : `${L("valid to", "سارية حتى")} ${fmtDate(e.tpiExpiry, s.lang)}`}</div></Td>
+                <Td><Pill tone={TONE[e.status] ?? "neutral"}>{label(e.status, s.lang)}</Pill>{e.status === "ON_HIRE" && e.hoursToday > 0 && <div className="text-[11px] text-muted">{e.hoursToday} h {L("today", "اليوم")}</div>}</Td>
+                <Td className="text-xs"><span className="font-mono">{e.tpiNo}</span><div className={tpi === "EXPIRED" ? "font-semibold text-tred" : tpi === "DUE" ? "text-amber-700" : "text-muted"}>{tpi === "EXPIRED" ? L("EXPIRED — do not use", "منتهية — يمنع الاستخدام") : `${L("valid to", "سارية حتى")} ${fmtDate(e.tpiExpiry, s.lang)}`}</div></Td>
                 <Td className="text-xs">{e.operator || "—"}</Td>
-                <Td className="text-xs tabular-nums">{e.onHireFrom ? <>{days.toFixed(1)} {L("days", "يوم")} × {sar(e.dayRateSar)}<div className="text-slate-500">{L("from", "من")} {fmtDate(e.onHireFrom, s.lang)}{e.offHireAt && ` ${L("to", "إلى")} ${fmtDate(e.offHireAt, s.lang)}`}</div></> : "—"}</Td>
+                <Td className="text-xs tabular-nums">{e.onHireFrom ? <>{days.toFixed(1)} {L("days", "يوم")} × {sar(e.dayRateSar)}<div className="text-muted">{L("from", "من")} {fmtDate(e.onHireFrom, s.lang)}{e.offHireAt && ` ${L("to", "إلى")} ${fmtDate(e.offHireAt, s.lang)}`}</div></> : "—"}</Td>
                 <Td className="text-end text-sm">{e.onHireFrom ? <LiveMeter base={accrued(e)} perDay={burnPerDay(e)} label={L("accrued hire", "الإيجار المتراكم")} /> : "—"}</Td>
                 <Td>
                   {canRgs && (
@@ -84,7 +84,7 @@ export default async function Equipment() {
           })}
         </Table>
       </Card>
-      <p className="text-xs text-slate-500">{L("Supplier names marked (sample) are illustrative. Day rates are demo values.", "أسماء الموردين توضيحية وأسعار اليوم تجريبية.")}</p>
+      <p className="text-xs text-muted">{L("Supplier names marked (sample) are illustrative. Day rates are demo values.", "أسماء الموردين توضيحية وأسعار اليوم تجريبية.")}</p>
     </div>
   );
 }

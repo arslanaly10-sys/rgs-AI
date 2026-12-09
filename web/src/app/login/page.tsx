@@ -63,14 +63,14 @@ export default async function Login() {
               <div className="font-medium text-ink">{lang === "ar" ? "بطاقات تجريبية (الرقم السري 1234)" : "Demo badges (PIN 1234)"}</div>
               <ul className="mt-1 space-y-0.5 font-mono">
                 {users.filter((u) => !["CLIENT_REP", "CLIENT_ADMIN"].includes(u.role)).map((u) => (
-                  <li key={u.id}>{u.badgeId} — {lang === "ar" ? u.nameAr : u.name}</li>
+                  <li key={u.id}>{u.badgeId}: {lang === "ar" ? u.nameAr : u.name}</li>
                 ))}
               </ul>
             </div>
           </SpotlightCard>
         </div>
         <div data-anim="card" className="mt-12">
-          <CtaBand id="tour" eyebrow={ar ? "ابدأ بنقرة واحدة" : "One click in"}
+          <CtaBand id="tour"
             title={ar ? "شاهد البوابة كما يراها من سيستخدمها." : "See the portal as the people who would use it."}
             sub={ar ? "ادخل مباشرة كعميل أو مفتش ميداني أو مدير المكتب. يمكنك الخروج والتبديل في أي وقت." : "Go straight in as the client, a field inspector or the office admin. Sign out and switch at any time."}
             stats={[

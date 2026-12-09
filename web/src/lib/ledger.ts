@@ -59,9 +59,9 @@ export const DEVICE_RULE: Record<string, { en: string; ar: string; tone: "neutra
   NO_ELECTRONICS: { en: "No electronics", ar: "ممنوع الأجهزة الإلكترونية", tone: "restricted", allowed: ["GATE_PORTAL", "EX_READER", "PAPER_LOG", "VISUAL"], how: "Nothing powered goes in except Ex-certified readers on permit. Passive tags are read by the fixed portal at the fence, by docked Ex readers, by the paper tag log (OCR'd by the agent outside), and by eye (colour tag).", howAr: "لا يدخل أي جهاز إلا قارئات معتمدة Ex بتصريح. تُقرأ البطاقات السلبية عند بوابة السياج، أو بالقارئات عند الإرساء، أو بسجل ورقي يقرأه الوكيل خارجاً، أو بالعين (لون البطاقة)." },
 };
 
-export const SOURCE: Record<string, { en: string; ar: string; icon: string }> = {
-  GATE_PORTAL: { en: "Fixed UHF portal at the fence", ar: "بوابة UHF ثابتة عند السياج", icon: "🚪" },
-  EX_READER: { en: "Ex-certified reader, synced at dock", ar: "قارئ معتمد Ex، مزامنة عند الإرساء", icon: "🔌" },
-  PAPER_LOG: { en: "Paper tag log, OCR'd by agent", ar: "سجل بطاقات ورقي، قرأه الوكيل", icon: "📄" },
-  VISUAL: { en: "Visual colour-tag check on exit", ar: "فحص لون البطاقة بالعين عند الخروج", icon: "👁" },
+export const SOURCE: Record<string, { en: string; ar: string }> = {
+  GATE_PORTAL: { en: "Fixed UHF portal at the fence", ar: "بوابة UHF ثابتة عند السياج" },
+  EX_READER: { en: "Ex-certified reader, synced at dock", ar: "قارئ معتمد Ex، مزامنة عند الإرساء" },
+  PAPER_LOG: { en: "Paper tag log, OCR'd by agent", ar: "سجل بطاقات ورقي، قرأه الوكيل" },
+  VISUAL: { en: "Visual colour-tag check on exit", ar: "فحص لون البطاقة بالعين عند الخروج" },
 };

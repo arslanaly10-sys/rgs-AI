@@ -6,10 +6,10 @@ import { scanTag, ocrTagPhoto, type ScanResult } from "@/app/actions/tags";
 
 type Demo = { label: string; raw: string; method: string; note: string };
 const SVC: Record<string, { en: string; ar: string; color: string }> = {
-  SCAFFOLDING: { en: "Scaffold", ar: "سقالة", color: "#257de0" },
-  INSULATION: { en: "Insulation", ar: "عزل حراري", color: "#00b894" },
-  FIREPROOFING: { en: "Fireproofing", ar: "حماية من الحريق", color: "#f47230" },
-  WATERPROOFING: { en: "Waterproofing", ar: "عزل مائي", color: "#6a4ce2" },
+  SCAFFOLDING: { en: "Scaffold", ar: "سقالة", color: "var(--label-blue)" },
+  INSULATION: { en: "Insulation", ar: "عزل حراري", color: "var(--label-teal)" },
+  FIREPROOFING: { en: "Fireproofing", ar: "حماية من الحريق", color: "var(--brand-accent-strong)" },
+  WATERPROOFING: { en: "Waterproofing", ar: "عزل مائي", color: "var(--series-7)" },
 };
 
 export function TagScanner({ lang, restricted, demos, initial }: { lang: "en" | "ar"; restricted: boolean; demos: Demo[]; initial?: string }) {
@@ -120,7 +120,7 @@ export function TagScanner({ lang, restricted, demos, initial }: { lang: "en" | 
           {!pending && res && (
             <div className="space-y-3">
               <div className="flex items-center gap-2 text-lg font-semibold">
-                {res.ok ? <CircleCheck className="h-6 w-6 text-tgreen" /> : res.result === "BLOCKED" ? <CircleX className="h-6 w-6 text-tred" /> : <CircleHelp className="h-6 w-6 text-amber-600" />}
+                {res.ok ? <CircleCheck className="h-6 w-6 text-tgreen-strong" /> : res.result === "BLOCKED" ? <CircleX className="h-6 w-6 text-tred" /> : <CircleHelp className="h-6 w-6 text-amber-600" />}
                 {res.ok ? t?.tagNo : res.message}
                 <span className="ms-auto rounded bg-white px-2 py-0.5 font-mono text-xs text-muted">{res.method}</span>
               </div>
@@ -135,7 +135,7 @@ export function TagScanner({ lang, restricted, demos, initial }: { lang: "en" | 
                   <p className="text-sm text-muted">{t.detail}</p>
                   {t.scaffold && (
                     <div className="grid gap-2 rounded-lg bg-white p-3 text-sm sm:grid-cols-4">
-                      <div><div className="text-xs text-muted">{L("Tag", "البطاقة")}</div><b className={t.scaffold.tagColor === "GREEN" ? "text-tgreen" : t.scaffold.tagColor === "RED" ? "text-tred" : "text-amber-600"}>{t.scaffold.tagColor}</b></div>
+                      <div><div className="text-xs text-muted">{L("Tag", "البطاقة")}</div><b className={t.scaffold.tagColor === "GREEN" ? "text-tgreen-strong" : t.scaffold.tagColor === "RED" ? "text-tred" : "text-amber-600"}>{t.scaffold.tagColor}</b></div>
                       <div><div className="text-xs text-muted">{L("Tag valid to", "صالحة حتى")}</div>{t.scaffold.tagExpiresAt ? new Date(t.scaffold.tagExpiresAt).toLocaleDateString("en-GB") : "—"}</div>
                       <div><div className="text-xs text-muted">{L("Last inspection", "آخر فحص")}</div>{t.scaffold.lastInspection ? new Date(t.scaffold.lastInspection).toLocaleDateString("en-GB") : "—"}</div>
                       <div><div className="text-xs text-muted">{L("Load class", "فئة الحمل")}</div>{t.scaffold.loadClass}</div>
@@ -167,7 +167,7 @@ export function TagScanner({ lang, restricted, demos, initial }: { lang: "en" | 
         <div className="text-sm font-semibold">{L("Demo tags — tap to present", "بطاقات تجريبية — اضغط للعرض")}</div>
         {demos.map((d) => (
           <button key={d.label + d.method} onClick={() => run(d.raw, d.method)} disabled={restricted && ["QR", "OCR"].includes(d.method)} className="block w-full rounded-lg border border-line bg-white p-2.5 text-start text-sm hover:bg-surface disabled:opacity-40">
-            <div className="flex items-center justify-between gap-2"><span className="font-medium">{d.label}</span><span className="rounded bg-surface px-1.5 font-mono text-[10px]">{d.method}</span></div>
+            <div className="flex items-center justify-between gap-2"><span className="font-medium">{d.label}</span><span className="rounded bg-surface px-1.5 font-mono text-[11px]">{d.method}</span></div>
             <div className="truncate font-mono text-[11px] text-muted">{d.raw}</div>
             <div className="text-xs text-muted">{d.note}</div>
           </button>

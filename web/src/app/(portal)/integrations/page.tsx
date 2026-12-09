@@ -43,7 +43,7 @@ export default async function Integrations() {
         <Table head={[L("System", "النظام"), L("Used for", "الاستخدام"), L("Direction", "الاتجاه"), L("Data class", "تصنيف البيانات"), L("Agents", "الوكلاء"), L("Status", "الحالة")]}>
           {all.map((x) => (
             <tr key={x.name} className="border-t border-line">
-              <Td><div className="font-medium">{x.name}</div><div className="text-xs text-slate-500">{x.group}</div></Td>
+              <Td><div className="font-medium">{x.name}</div><div className="text-xs text-muted">{x.group}</div></Td>
               <Td className="text-sm">{x.purpose}</Td>
               <Td className="text-xs">{x.direction}</Td>
               <Td><Pill tone={x.data.includes("local") ? "restricted" : "neutral"}>{x.data}</Pill></Td>
@@ -58,7 +58,7 @@ export default async function Integrations() {
           {syncs.map((x) => (
             <tr key={x.id} className="border-t border-line text-sm">
               <Td>{fmtDateTime(x.at, s.lang)}</Td><Td>{x.entity}</Td><Td>{x.direction.toLowerCase()}</Td><Td className="tabular-nums">{x.records}</Td>
-              <Td><Pill tone={x.status === "OK" ? "good" : x.status === "CONFLICT" ? "warn" : "bad"}>{x.status}</Pill>{x.message && <div className="text-xs text-slate-500">{x.message}</div>}</Td>
+              <Td><Pill tone={x.status === "OK" ? "good" : x.status === "CONFLICT" ? "warn" : "bad"}>{x.status}</Pill>{x.message && <div className="text-xs text-muted">{x.message}</div>}</Td>
             </tr>
           ))}
         </Table>

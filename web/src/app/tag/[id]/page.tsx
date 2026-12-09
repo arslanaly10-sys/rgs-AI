@@ -32,7 +32,7 @@ export default async function PrintTag({ params }: { params: Promise<{ id: strin
             <div><div className="text-gray-500">Form</div><div className="font-semibold">{sc.inspections[0]?.form ?? "—"}</div></div>
           </div>
           {sc.inspections[0]?.notes && <div className="rounded bg-yellow-50 p-2 text-xs">{sc.inspections[0].notes}</div>}
-          <div className="text-[10px] text-gray-400">Scan for the live record · Demo tag — not an official Aramco tag</div>
+          <div className="text-[11px] text-gray-400">Scan for the live record · Demo tag — not an official Aramco tag</div>
         </div>
       </div>
       <PrintButton />

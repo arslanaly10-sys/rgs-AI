@@ -10,10 +10,10 @@ import { Trend } from "@/components/charts";
 export type Tone = "critical" | "warn" | "info" | "good";
 const DOT: Record<Tone, string> = { critical: "bg-tred", warn: "bg-tyellow", info: "bg-brand", good: "bg-tgreen" };
 const COUNT: Record<Tone, string> = {
-  critical: "bg-red-50 text-tred ring-red-200",
+  critical: "bg-red-50 text-tred-ink ring-red-200",
   warn: "bg-amber-50 text-amber-800 ring-amber-200",
   info: "bg-slate-50 text-brand ring-slate-200",
-  good: "bg-emerald-50 text-tgreen ring-emerald-200",
+  good: "bg-emerald-50 text-tgreen-strong ring-emerald-200",
 };
 
 /** Time-of-day greeting in Riyadh time (the server runs with TZ=Asia/Riyadh, but do not rely on it). */
@@ -61,7 +61,7 @@ export function HealthPanel({
         <Link href={href} className="inline-flex items-center gap-1 text-xs font-medium text-brand hover:underline">{linkLabel}<ArrowRight className="h-3.5 w-3.5 rtl:rotate-180" /></Link>
       </div>
       <div className="mt-1 flex flex-wrap items-end gap-x-3 gap-y-1">
-        <div data-count className={clsx("tabular text-5xl font-semibold tracking-tight", { "text-tgreen": tone === "good", "text-tyellow": tone === "warn", "text-tred": tone === "bad" })}>{value}</div>
+        <div data-count className={clsx("tabular text-5xl font-semibold tracking-tight", { "text-tgreen": tone === "good", "text-tyellow-ink": tone === "warn", "text-tred": tone === "bad" })}>{value}</div>
         <div className="pb-1.5 text-sm text-muted">{caption}</div>
       </div>
       {/* Part-to-whole: one bar, 2px surface gaps, every segment named in the legend with its count. */}
@@ -132,13 +132,13 @@ export function SiteTile({
     <Link data-anim="item" href={href} className="group block rounded-xl border border-line bg-white p-4 transition-colors hover:border-brand/40">
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
-          <div className="flex items-center gap-2"><span className="font-mono text-sm font-semibold text-brand">{code}</span>{offshore && <span className="rounded bg-sky-50 px-1.5 py-0.5 text-[10px] font-medium text-sky-700">{offshore}</span>}</div>
+          <div className="flex items-center gap-2"><span className="font-mono text-sm font-semibold text-brand">{code}</span>{offshore && <span className="rounded bg-sky-50 px-1.5 py-0.5 text-[11px] font-medium text-sky-700">{offshore}</span>}</div>
           <div className="truncate text-sm text-ink">{name}</div>
           {client && <div className="truncate text-xs text-muted">{client}</div>}
         </div>
         {issue
-          ? <span className="shrink-0 rounded-full bg-red-50 px-2 py-0.5 text-xs font-medium text-tred ring-1 ring-red-200">{issue}</span>
-          : <span className="shrink-0 rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-medium text-tgreen ring-1 ring-emerald-200">{ok}</span>}
+          ? <span className="shrink-0 rounded-full bg-red-50 px-2 py-0.5 text-xs font-medium text-tred-ink ring-1 ring-red-200">{issue}</span>
+          : <span className="shrink-0 rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-medium text-tgreen-strong ring-1 ring-emerald-200">{ok}</span>}
       </div>
       <div className="mt-3 flex h-1.5 w-full gap-0.5 overflow-hidden rounded-full bg-surface" role="img" aria-label={segments.map((s) => `${s.label}: ${s.value}`).join(", ")}>
         {segments.filter((s) => s.value > 0).map((s) => <div key={s.label} className="h-full" style={{ width: `${(s.value / total) * 100}%`, background: s.color }} />)}

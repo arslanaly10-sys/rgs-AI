@@ -97,9 +97,9 @@ export default async function Project360({ params }: { params: Promise<{ id: str
           if (!d) return null;
           return (
             <div key={k} className="rounded-xl border border-line bg-white p-3">
-              <div className="text-xs text-slate-500">{L(en, a)}</div>
+              <div className="text-xs text-muted">{L(en, a)}</div>
               <div className="mt-1"><RagPill rag={d.rag} lang={s.lang} text={d.value} /></div>
-              <div className="mt-1 text-[11px] leading-snug text-slate-500">{d.why}</div>
+              <div className="mt-1 text-[11px] leading-snug text-muted">{d.why}</div>
             </div>
           );
         })}
@@ -123,7 +123,7 @@ export default async function Project360({ params }: { params: Promise<{ id: str
                   <tr key={p.id} className="border-t border-line">
                     <Td><Link href={`/services/${p.id}`} className="font-mono text-xs text-brand">{p.number}</Link><div>{ar ? p.titleAr : p.title}</div></Td>
                     <Td><span className="inline-block h-2 w-2 rounded-full" style={{ background: SERVICES[p.service].color }} /> {svc(p.service, s.lang)}</Td>
-                    <Td><div className="h-1.5 w-24 overflow-hidden rounded bg-slate-100"><div className="h-full bg-brand" style={{ width: `${pct}%` }} /></div><div className="text-xs text-slate-500">{p.doneQty}/{p.plannedQty} {p.unit}</div></Td>
+                    <Td><div className="h-1.5 w-24 overflow-hidden rounded bg-slate-100"><div className="h-full bg-brand" style={{ width: `${pct}%` }} /></div><div className="text-xs text-muted">{p.doneQty}/{p.plannedQty} {p.unit}</div></Td>
                     <Td className="text-xs">{p.tests.filter((t) => t.result === "PASS").length}/{p.tests.length}{p.tests.some((t) => t.result === "FAIL") && <span className="ms-1 text-tred">✗</span>}</Td>
                     <Td className="text-xs">{fmtDate(p.dueDate, s.lang)}</Td>
                     <Td><Pill tone={p.status === "QA_HOLD" ? "bad" : p.status === "HANDED_OVER" ? "good" : p.status === "COMPLETED" ? "warn" : "neutral"}>{label(p.status, s.lang)}</Pill></Td>
@@ -163,7 +163,7 @@ export default async function Project360({ params }: { params: Promise<{ id: str
             <ul className="divide-y divide-line text-sm">
               {instr.map((i) => (
                 <li key={i.id} className="flex items-center gap-2 py-1.5">
-                  <span className="font-mono text-xs text-slate-500">{i.number}</span>
+                  <span className="font-mono text-xs text-muted">{i.number}</span>
                   <Link href={`/instructions#${i.id}`} className="min-w-0 flex-1 truncate">{i.title}</Link>
                   {i.variationNo && <span className="font-mono text-[11px] text-violet-700">{i.variationNo}</span>}
                   <Pill tone={i.status === "ISSUED" ? "warn" : i.status === "DONE" ? "good" : "info"}>{label(i.status, s.lang)}</Pill>
@@ -182,7 +182,7 @@ export default async function Project360({ params }: { params: Promise<{ id: str
                     <span className="min-w-0 flex-1 truncate">{n.title}</span>
                     <Pill tone={n.severity === "MINOR" ? "neutral" : "bad"}>{n.severity.toLowerCase()}</Pill>
                   </div>
-                  <div className="text-xs text-slate-500">{n.raisedName} · {n.status.replaceAll("_", " ").toLowerCase()} · {L("due", "الموعد")} {fmtDate(n.dueAt, s.lang)}</div>
+                  <div className="text-xs text-muted">{n.raisedName} · {n.status.replaceAll("_", " ").toLowerCase()} · {L("due", "الموعد")} {fmtDate(n.dueAt, s.lang)}</div>
                 </li>
               ))}
             </ul>
@@ -196,9 +196,9 @@ export default async function Project360({ params }: { params: Promise<{ id: str
             <ul className="divide-y divide-line text-sm">
               {docs.map((d) => (
                 <li key={d.id} className="flex items-center gap-2 py-1.5">
-                  <span className="w-20 shrink-0 text-[11px] uppercase text-slate-500">{d.kind.replaceAll("_", " ").toLowerCase()}</span>
+                  <span className="w-20 shrink-0 text-[11px] text-muted first-letter:uppercase">{d.kind.replaceAll("_", " ").toLowerCase()}</span>
                   <span className="min-w-0 flex-1 truncate">{d.title}</span>
-                  <span className="font-mono text-[11px] text-slate-500">{d.number} {d.rev}</span>
+                  <span className="font-mono text-[11px] text-muted">{d.number} {d.rev}</span>
                   {d.code && <Pill tone={d.code === "A" ? "good" : d.code === "B" ? "info" : "bad"}>{d.code}</Pill>}
                   {d.status === "IFR" && <Pill tone="warn">{L("for review", "للمراجعة")}</Pill>}
                 </li>
@@ -218,9 +218,9 @@ export default async function Project360({ params }: { params: Promise<{ id: str
               <div className="flex h-24 items-end gap-1" role="img" aria-label={L("Monthly average score", "متوسط التقييم الشهري")}>
                 {feedback.slice(-6).map((f) => (
                   <div key={f.id} className="flex flex-1 flex-col items-center gap-1">
-                    <span className="text-[10px] text-slate-600">{avg(f).toFixed(1)}</span>
+                    <span className="text-[11px] text-slate-600">{avg(f).toFixed(1)}</span>
                     <div className="w-full rounded-t bg-brand" style={{ height: `${(avg(f) / 5) * 64}px` }} title={`${f.period}: ${avg(f).toFixed(1)} / 5 · NPS ${f.nps}`} />
-                    <span className="text-[10px] text-slate-500">{f.period.slice(5)}</span>
+                    <span className="text-[11px] text-muted">{f.period.slice(5)}</span>
                   </div>
                 ))}
               </div>

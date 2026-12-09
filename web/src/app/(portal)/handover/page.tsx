@@ -12,8 +12,8 @@ import { label } from "@/lib/i18n";
 type DossierCheck = { en: string; ar: string; ok: boolean | null; note: string; href?: string };
 
 function Mark({ ok }: { ok: boolean | null }) {
-  if (ok === null) return <Minus className="h-4 w-4 text-slate-400" aria-label="n/a" />;
-  return ok ? <Check className="h-4 w-4 text-tgreen" aria-label="ok" /> : <X className="h-4 w-4 text-tred" aria-label="missing" />;
+  if (ok === null) return <Minus className="h-4 w-4 text-muted" aria-label="n/a" />;
+  return ok ? <Check className="h-4 w-4 text-tgreen-strong" aria-label="ok" /> : <X className="h-4 w-4 text-tred" aria-label="missing" />;
 }
 
 export default async function Handover({ searchParams }: { searchParams: Promise<{ pkg?: string }> }) {
@@ -93,22 +93,22 @@ export default async function Handover({ searchParams }: { searchParams: Promise
             {checks.map((c) => (
               <li key={c.en} className="flex items-start gap-2 rounded border border-line px-2 py-1.5 text-sm">
                 <Mark ok={c.ok} />
-                <div><div className="font-medium">{ar ? c.ar : c.en}</div><div className="text-xs text-slate-500">{c.href ? <a href={c.href} className="text-brand">{c.note}</a> : c.note}</div></div>
+                <div><div className="font-medium">{ar ? c.ar : c.en}</div><div className="text-xs text-muted">{c.href ? <a href={c.href} className="text-brand">{c.note}</a> : c.note}</div></div>
               </li>
             ))}
           </ul>
-          {sel.status === "HANDED_OVER" && <p className="mt-3 text-sm text-tgreen">{L("Accepted by", "قبلها")} {sel.handedOverBy} · {fmtDateTime(sel.handedOverAt, s.lang)}</p>}
+          {sel.status === "HANDED_OVER" && <p className="mt-3 text-sm text-tgreen-strong">{L("Accepted by", "قبلها")} {sel.handedOverBy} · {fmtDateTime(sel.handedOverAt, s.lang)}</p>}
           {sel.status === "COMPLETED" && approver && checks[3]?.ok === false && <p className="mt-3 text-sm text-amber-700">{L("Acceptance opens when every category A punch item is verified.", "يفتح القبول عند التحقق من كل بنود الفئة A.")}</p>}
           {sel.status === "COMPLETED" && approver && checks[3]?.ok !== false && (
             <form action={acceptHandover.bind(null, sel.id)} className="mt-3 flex items-center gap-2">
               <Btn>{L("Accept handover", "قبول التسليم")}</Btn>
-              <span className="text-xs text-slate-500">{L("Your acceptance is sealed in the audit trail; cat B items may stay open.", "يختم قبولكم في سجل التدقيق؛ يمكن بقاء بنود الفئة B مفتوحة.")}</span>
+              <span className="text-xs text-muted">{L("Your acceptance is sealed in the audit trail; cat B items may stay open.", "يختم قبولكم في سجل التدقيق؛ يمكن بقاء بنود الفئة B مفتوحة.")}</span>
             </form>
           )}
           {docs.length > 0 && (
             <div className="mt-4">
               <h3 className="mb-1 text-sm font-semibold">{L("Documents in the dossier", "مستندات الملف")}</h3>
-              <ul className="text-sm">{docs.slice(0, 10).map((d) => <li key={d.id} className="flex gap-2"><span className="font-mono text-xs text-slate-500">{d.number} rev {d.rev}</span><span>{d.title}</span><span className="text-xs text-slate-500">{d.code || d.status.toLowerCase()}</span></li>)}</ul>
+              <ul className="text-sm">{docs.slice(0, 10).map((d) => <li key={d.id} className="flex gap-2"><span className="font-mono text-xs text-muted">{d.number} rev {d.rev}</span><span>{d.title}</span><span className="text-xs text-muted">{d.code || d.status.toLowerCase()}</span></li>)}</ul>
             </div>
           )}
           {(client ? s.user.clientRole !== "owner_viewer" : rgsSite) && sel.status !== "HANDED_OVER" && (
@@ -135,7 +135,7 @@ export default async function Handover({ searchParams }: { searchParams: Promise
                 <Td>{pct(p)} %</Td>
                 <Td>{p.tests.filter((t) => t.result === "PASS").length}/{p.tests.length}</Td>
                 <Td>{pp.filter((x) => x.category === "A").length} / {pp.filter((x) => x.category === "B").length}</Td>
-                <Td><Pill tone={p.status === "HANDED_OVER" ? "good" : p.status === "COMPLETED" ? "warn" : "neutral"}>{label(p.status, s.lang)}</Pill>{p.handedOverAt && <div className="text-xs text-slate-500">{fmtDate(p.handedOverAt, s.lang)}</div>}</Td>
+                <Td><Pill tone={p.status === "HANDED_OVER" ? "good" : p.status === "COMPLETED" ? "warn" : "neutral"}>{label(p.status, s.lang)}</Pill>{p.handedOverAt && <div className="text-xs text-muted">{fmtDate(p.handedOverAt, s.lang)}</div>}</Td>
                 <Td><Link href={`/handover?pkg=${p.id}`} className="text-brand">{L("Dossier", "الملف")}</Link></Td>
               </tr>
             );
@@ -151,9 +151,9 @@ export default async function Handover({ searchParams }: { searchParams: Promise
             <Table head={[L("Item", "البند"), L("Cat", "الفئة"), L("Raised by", "بواسطة"), L("Status", "الحالة"), ""]}>
               {list.map((x) => (
                 <tr key={x.id} className="border-t border-line">
-                  <Td>{x.text}{x.ref && <div className="font-mono text-xs text-slate-500">{x.ref}</div>}</Td>
+                  <Td>{x.text}{x.ref && <div className="font-mono text-xs text-muted">{x.ref}</div>}</Td>
                   <Td><Pill tone={x.category === "A" ? "warn" : "neutral"}>{x.category}</Pill></Td>
-                  <Td className="text-xs">{x.raisedBy}<div className="text-slate-500">{fmtDate(x.raisedAt, s.lang)}</div></Td>
+                  <Td className="text-xs">{x.raisedBy}<div className="text-muted">{fmtDate(x.raisedAt, s.lang)}</div></Td>
                   <Td><Pill tone={x.status === "VERIFIED" ? "good" : x.status === "DONE" ? "info" : "warn"}>{x.status.toLowerCase()}</Pill></Td>
                   <Td>
                     <div className="flex gap-1">

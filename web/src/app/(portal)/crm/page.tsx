@@ -4,6 +4,7 @@ import { requireSession } from "@/lib/session";
 import { Btn, Card, Kpi, PageHeader, Pill, fmtDate, sar } from "@/components/ui";
 import { STAGES, STAGE_LABEL } from "@/lib/crm";
 import { addOpportunity, moveOpportunity, toggleCheck } from "@/app/actions/crm";
+import { CheckSquare, Square } from "lucide-react";
 
 export default async function Crm() {
   const s = await requireSession();
@@ -31,7 +32,7 @@ export default async function Crm() {
           const col = opps.filter((o) => o.stage === st);
           return (
             <div key={st} className="w-72 shrink-0 rounded-lg bg-slate-50 p-2">
-              <div className="mb-2 flex items-baseline justify-between px-1 text-sm font-semibold"><span>{STAGE_LABEL[st][ar ? 1 : 0]}</span><span className="text-xs font-normal text-slate-500">{col.length} · {M(col.reduce((a, o) => a + o.valueSar, 0))}</span></div>
+              <div className="mb-2 flex items-baseline justify-between px-1 text-sm font-semibold"><span>{STAGE_LABEL[st][ar ? 1 : 0]}</span><span className="text-xs font-normal text-muted">{col.length} · {M(col.reduce((a, o) => a + o.valueSar, 0))}</span></div>
               <div className="space-y-2">
                 {col.map((o) => {
                   const cl = o.checklist as { item: string; done: boolean }[];
@@ -41,7 +42,7 @@ export default async function Crm() {
                     <details key={o.id} className="rounded border border-line bg-white p-2 text-sm">
                       <summary className="cursor-pointer list-none">
                         <div className="font-medium">{o.title}</div>
-                        <div className="text-xs text-slate-500">{o.client} · <span className="font-mono">{o.number}</span></div>
+                        <div className="text-xs text-muted">{o.client} · <span className="font-mono">{o.number}</span></div>
                         <div className="mt-1 flex flex-wrap items-center gap-1 text-xs">
                           <span className="font-medium tabular-nums">{sar(o.valueSar)}</span><Pill>{o.probability}%</Pill>
                           {o.bidDue && <Pill tone={late ? "bad" : "neutral"}>{L("due", "استحقاق")} {fmtDate(o.bidDue, s.lang)}</Pill>}
@@ -53,7 +54,7 @@ export default async function Crm() {
                         {o.notes && <div className="rounded bg-violet-50 p-1.5 text-xs text-violet-800">{o.notes}</div>}
                         {o.lostReason && <div className="text-xs text-tred">{L("Lost", "خسارة")}: {o.lostReason}</div>}
                         <ul className="space-y-0.5 text-xs">{cl.map((c, i) => (
-                          <li key={i}><form action={toggleCheck.bind(null, o.id, i)}><button className="text-start hover:underline">{c.done ? "☑" : "☐"} {c.item}</button></form></li>
+                          <li key={i}><form action={toggleCheck.bind(null, o.id, i)}><button role="checkbox" aria-checked={c.done} className="inline-flex items-start gap-1.5 text-start hover:underline">{c.done ? <CheckSquare className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden /> : <Square className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden />}{c.item}</button></form></li>
                         ))}</ul>
                         <form action={moveOpportunity.bind(null, o.id)} className="flex flex-wrap gap-1">
                           <select name="stage" defaultValue={o.stage} className="rounded border border-line px-1 py-0.5 text-xs" aria-label={L("Stage", "المرحلة")}>{STAGES.map((x) => <option key={x} value={x}>{STAGE_LABEL[x][ar ? 1 : 0]}</option>)}</select>

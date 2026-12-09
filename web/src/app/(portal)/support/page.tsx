@@ -45,11 +45,11 @@ export default async function Support({ searchParams }: { searchParams: Promise<
       <div className="grid gap-6 lg:grid-cols-3">
         <Card className="lg:col-span-2" title={L("Tickets", "التذاكر")} actions={
           <div className="flex gap-2 text-sm">
-            <Link href="/support" className={f !== "all" ? "font-semibold text-brand" : "text-slate-500"}>{L("Open", "المفتوحة")}</Link>
-            <Link href="/support?f=all" className={f === "all" ? "font-semibold text-brand" : "text-slate-500"}>{L("All", "الكل")}</Link>
+            <Link href="/support" className={f !== "all" ? "font-semibold text-brand" : "text-muted"}>{L("Open", "المفتوحة")}</Link>
+            <Link href="/support?f=all" className={f === "all" ? "font-semibold text-brand" : "text-muted"}>{L("All", "الكل")}</Link>
           </div>
         }>
-          {list.length === 0 ? <Empty>{L("Nothing open. 👍", "لا شيء مفتوح.")}</Empty> : (
+          {list.length === 0 ? <Empty>{L("Nothing open.", "لا شيء مفتوح.")}</Empty> : (
             <Table head={[L("Ticket", "التذكرة"), L("Priority", "الأولوية"), L("Owner", "المسؤول"), L("Status", "الحالة"), L("Target", "الهدف")]}>
               {list.map((t) => {
                 const left = slaLeft(t);
@@ -57,7 +57,7 @@ export default async function Support({ searchParams }: { searchParams: Promise<
                   <tr key={t.id} className="border-t border-line">
                     <Td>
                       <Link href={`/support/${t.id}`} className="font-medium text-brand">{t.subject}</Link>
-                      <div className="text-xs text-slate-500"><span className="font-mono">{t.number}</span> · {CATEGORY_LABEL[t.category]?.[ar ? 1 : 0]} · {t.raisedByName}{!client && ` · ${orgName[t.orgId] ?? t.orgId}`} · {t.channel.toLowerCase()} · {fmtDateTime(t.createdAt, s.lang)}</div>
+                      <div className="text-xs text-muted"><span className="font-mono">{t.number}</span> · {CATEGORY_LABEL[t.category]?.[ar ? 1 : 0]} · {t.raisedByName}{!client && ` · ${orgName[t.orgId] ?? t.orgId}`} · {t.channel.toLowerCase()} · {fmtDateTime(t.createdAt, s.lang)}</div>
                     </Td>
                     <Td><Pill tone={P_TONE[t.priority]}>{t.priority}</Pill></Td>
                     <Td className="text-xs">{t.assignee.split(" (")[0]}</Td>

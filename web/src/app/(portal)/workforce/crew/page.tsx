@@ -46,7 +46,7 @@ export default async function Crew({ searchParams }: { searchParams: Promise<{ s
     <>
       <PageHeader title={t("crew")} sub={ar ? "قواعد الأهلية تمنع إسناد عامل بشهادة أو فحص طبي غير ساري، مع ذكر السبب وتسجيله." : "Eligibility rules block any worker with an invalid certificate or medical, show the reason and log it."} />
       <div className="mb-4 flex flex-wrap gap-2 text-xs">
-        {sites.map((x) => <Link key={x.id} href={`/workforce/crew?site=${x.id}`} className={`rounded-full px-2.5 py-1 ${x.id === site.id ? "bg-brand text-white" : "bg-white border border-line"}`}>{x.code}{x.offshore ? " ⚓" : ""}</Link>)}
+        {sites.map((x) => <Link key={x.id} href={`/workforce/crew?site=${x.id}`} className={`rounded-full px-2.5 py-1 ${x.id === site.id ? "bg-brand text-white" : "bg-white border border-line"}`}>{x.code}{x.offshore ? (ar ? " (بحري)" : " (offshore)") : ""}</Link>)}
       </div>
       <Card className="mb-4" title={`${ar ? site.nameAr : site.name} — ${ar ? "الشهادات المطلوبة" : "required certificates"}`}>
         <div className="flex flex-wrap gap-2">{site.requiredCerts.map((c) => <Pill key={c} tone="info">{ar ? certAr(c) : certEn(c)}</Pill>)}<Pill tone="info">{ar ? "لياقة طبية سارية" : "Valid fit-for-work medical"}</Pill></div>

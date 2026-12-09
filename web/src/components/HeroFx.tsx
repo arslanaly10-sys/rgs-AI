@@ -1,6 +1,6 @@
 "use client";
 // Motion for the login hero (components/Hero.tsx). Marks it reads:
-//   data-hero="eyebrow" | "lead" | "cta" | "stat"   fade + rise, in that order
+//   data-hero="lead" | "cta" | "stat"   fade + rise, in that order
 //   data-split                                        headline: words rise out of a mask (SplitText, words only so Arabic keeps its joins)
 //   data-hero-photo / data-hero-img                   photo frame wipes open, the image settles from a slight zoom
 //   data-depth="n" > data-float                       floating cards: pop in, bob gently, and follow the pointer by depth n
@@ -28,7 +28,6 @@ export function HeroFx({ children, className }: { children: ReactNode; className
       const restore: (() => void)[] = [];
       const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
 
-      tl.from(q('[data-hero="eyebrow"]'), { opacity: 0, y: 12, duration: 0.5 });
       const head = q("[data-split]")[0];
       if (head) {
         const split = SplitText.create(head, { type: "words", mask: "words" });
@@ -71,5 +70,5 @@ export function HeroFx({ children, className }: { children: ReactNode; className
     return () => mm.revert();
   }, { scope });
 
-  return <section ref={scope} className={className}>{children}</section>;
+  return <section ref={scope} data-band="dark" className={className}>{children}</section>;
 }

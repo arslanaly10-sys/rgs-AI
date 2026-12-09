@@ -21,21 +21,21 @@ export function SiteMap({ rows, lang, className = "h-auto w-full" }: { rows: Row
   const sea = `${pts(COAST)} ${X(BOX.lon1)},${Y(BOX.lat0)} ${X(BOX.lon1)},${Y(BOX.lat1)}`;
   return (
           <svg viewBox={`0 0 ${BOX.w} ${BOX.h}`} className={className} role="img" aria-label={L("Map of project sites in the Eastern Province", "خريطة مواقع المشاريع في المنطقة الشرقية")}>
-            <rect width={BOX.w} height={BOX.h} fill="#f3efe6" />
-            <polygon points={sea} fill="#d7e8f3" />
-            <polygon points={pts(BAHRAIN)} fill="#f3efe6" stroke="#c9c2b2" />
-            <polyline points={pts(COAST)} fill="none" stroke="#9fb8c8" strokeWidth={1.5} />
+            <rect width={BOX.w} height={BOX.h} fill="var(--map-land)" />
+            <polygon points={sea} fill="var(--map-sea)" />
+            <polygon points={pts(BAHRAIN)} fill="var(--map-land)" stroke="var(--map-border)" />
+            <polyline points={pts(COAST)} fill="none" stroke="var(--map-coast)" strokeWidth={1.5} />
             <text x={X(49.75)} y={Y(27.75)} className="fill-sky-700/60 text-[18px] italic">{L("Arabian Gulf", "الخليج العربي")}</text>
             {TOWNS.map(([en, a, lo, la]) => (
               <g key={en}>
-                <circle cx={X(lo)} cy={Y(la)} r={2.5} fill="#8a8172" />
+                <circle cx={X(lo)} cy={Y(la)} r={2.5} fill="var(--map-town)" />
                 <text x={X(lo) - 6} y={Y(la) + 14} textAnchor="end" className="fill-stone-500 text-[11px]">{ar ? a : en}</text>
               </g>
             ))}
             {rows.filter((r) => r.lat && r.lng).map((r) => (
               <Link key={r.id} href={`/projects/${r.id}`}>
                 <g className="cursor-pointer">
-                  <title>{`${r.code} — ${r.name}\n${RAG_STYLE[r.overall].en} · ${r.progressPct}% · ${r.counts.inside} on site`}</title>
+                  <title>{`${r.code}: ${r.name}\n${RAG_STYLE[r.overall].en}\n${r.progressPct}% complete\n${r.counts.inside} on site`}</title>
                   <circle cx={X(r.lng!)} cy={Y(r.lat!)} r={16} fill={RAG_STYLE[r.overall].dot} opacity={0.18} />
                   <circle cx={X(r.lng!)} cy={Y(r.lat!)} r={8} fill={RAG_STYLE[r.overall].dot} stroke="#fff" strokeWidth={2} />
                   <rect x={X(r.lng!) + 12} y={Y(r.lat!) - 11} width={r.code.length * 7.6 + 12} height={20} rx={4} fill="#fff" stroke="#d9dee5" />

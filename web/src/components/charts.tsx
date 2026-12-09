@@ -66,7 +66,7 @@ export function Donut({ data, center, sub, unit = "", tableLabel = "View as tabl
         <svg viewBox="0 0 180 180" className="h-[180px] w-[180px]" role="img" aria-label={data.map((d) => `${d.label} ${d.value}`).join(", ")} onMouseLeave={() => setHover(null)}>
           {arcs.map((a, i) => a && <path data-arc key={i} d={a.path} fill={data[i].color} fillRule="evenodd" opacity={hover == null || hover === i ? 1 : 0.35} onMouseEnter={() => setHover(i)} className="cursor-default transition-opacity" />)}
           <text x={C} y={C - 2} textAnchor="middle" className="fill-ink text-[22px] font-semibold">{h ? fmt(h.value) : center}</text>
-          <text x={C} y={C + 16} textAnchor="middle" className="fill-muted text-[10px]">{h ? `${h.label} · ${Math.round((h.value / total) * 100)}%` : sub}</text>
+          <text x={C} y={C + 16} textAnchor="middle" className="fill-muted text-[11px]">{h ? `${h.label} · ${Math.round((h.value / total) * 100)}%` : sub}</text>
         </svg>
         {h && arcs[hover!] && <Tip x={arcs[hover!]!.tx} y={arcs[hover!]!.ty}><b>{h.label}</b> · {fmt(h.value)}{unit} ({Math.round((h.value / total) * 100)}%)</Tip>}
       </div>
@@ -92,7 +92,7 @@ export function Columns({ labels, series, stacked = false, unit = "", height = 1
     <div>
       <div className="relative">
         <svg viewBox={`0 0 ${W} ${H}`} className="w-full" role="img" onMouseLeave={() => setHover(null)}>
-          {ticks.map((t) => <g key={t}><line x1={L} x2={W} y1={y(t)} y2={y(t)} stroke="#e7e7e7" /><text x={L - 6} y={y(t) + 3} textAnchor="end" className="fill-muted text-[10px]">{fmt(t)}</text></g>)}
+          {ticks.map((t) => <g key={t}><line x1={L} x2={W} y1={y(t)} y2={y(t)} stroke="var(--chart-grid)" /><text x={L - 6} y={y(t) + 3} textAnchor="end" className="fill-muted text-[11px]">{fmt(t)}</text></g>)}
           {labels.map((lab, i) => {
             const cx = L + band * i + band / 2;
             let acc = 0;
@@ -108,11 +108,11 @@ export function Columns({ labels, series, stacked = false, unit = "", height = 1
                   const top = !stacked || k === series.findLastIndex((ss) => ss.values[i] > 0);
                   return <path data-bar key={s.name} d={roundTop(x, y0, barW, Math.max(0, hgt - (stacked && k > 0 ? 2 : 0)), top ? 3 : 0)} fill={s.color} opacity={hover == null || hover.i === i ? 1 : 0.45} />;
                 })}
-                {i % every === 0 && <text x={cx} y={H - 6} textAnchor="middle" className="fill-muted text-[10px]">{lab}</text>}
+                {i % every === 0 && <text x={cx} y={H - 6} textAnchor="middle" className="fill-muted text-[11px]">{lab}</text>}
               </g>
             );
           })}
-          <line x1={L} x2={W} y1={y(0)} y2={y(0)} stroke="#c9ced6" />
+          <line x1={L} x2={W} y1={y(0)} y2={y(0)} stroke="var(--chart-axis)" />
         </svg>
         {hover && (
           <Tip x={`${(hover.x / W) * 100}%`} y={`${(hover.y / H) * 100}%`}>
@@ -141,9 +141,9 @@ export function Lines({ labels, series, unit = "", height = 180, tableLabel = "V
         <svg viewBox={`0 0 ${W} ${H}`} className="w-full" role="img"
           onMouseMove={(e) => { const r = (e.currentTarget as SVGSVGElement).getBoundingClientRect(); const px = ((e.clientX - r.left) / r.width) * W; setHover(Math.max(0, Math.min(labels.length - 1, Math.round(((px - L) / (W - L - R)) * (labels.length - 1))))); }}
           onMouseLeave={() => setHover(null)}>
-          {[0, max / 2, max].map((t) => <g key={t}><line x1={L} x2={W - R} y1={y(t)} y2={y(t)} stroke="#e7e7e7" /><text x={L - 6} y={y(t) + 3} textAnchor="end" className="fill-muted text-[10px]">{fmt(t)}</text></g>)}
-          {labels.map((l, i) => i % every === 0 && <text key={i} x={x(i)} y={H - 6} textAnchor="middle" className="fill-muted text-[10px]">{l}</text>)}
-          {hover != null && <line x1={x(hover)} x2={x(hover)} y1={T} y2={H - B} stroke="#9aa5b1" strokeDasharray="3 3" />}
+          {[0, max / 2, max].map((t) => <g key={t}><line x1={L} x2={W - R} y1={y(t)} y2={y(t)} stroke="var(--chart-grid)" /><text x={L - 6} y={y(t) + 3} textAnchor="end" className="fill-muted text-[11px]">{fmt(t)}</text></g>)}
+          {labels.map((l, i) => i % every === 0 && <text key={i} x={x(i)} y={H - 6} textAnchor="middle" className="fill-muted text-[11px]">{l}</text>)}
+          {hover != null && <line x1={x(hover)} x2={x(hover)} y1={T} y2={H - B} stroke="var(--chart-crosshair)" strokeDasharray="3 3" />}
           {series.map((s) => <path data-line key={s.name} d={s.values.map((v, i) => `${i ? "L" : "M"} ${x(i)} ${y(v)}`).join(" ")} fill="none" stroke={s.color} strokeWidth={2} strokeLinejoin="round" />)}
           {hover != null && series.map((s) => <circle key={s.name} cx={x(hover)} cy={y(s.values[hover])} r={4} fill={s.color} stroke="#fff" strokeWidth={2} />)}
         </svg>
@@ -230,10 +230,10 @@ export function Trend({ labels, values, name, color = SERIES[0], height = 88, ta
           onMouseMove={(e) => { const r = (e.currentTarget as SVGSVGElement).getBoundingClientRect(); const px = ((e.clientX - r.left) / r.width) * W; setHover(Math.max(0, Math.min(values.length - 1, Math.round((px / W) * (values.length - 1))))); }}
           onMouseLeave={() => setHover(null)}>
           <defs><linearGradient id="trend-fill" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stopColor={color} stopOpacity="0.18" /><stop offset="100%" stopColor={color} stopOpacity="0" /></linearGradient></defs>
-          <line x1={0} x2={W} y1={H - B} y2={H - B} stroke="#e7e7e7" vectorEffect="non-scaling-stroke" />
+          <line x1={0} x2={W} y1={H - B} y2={H - B} stroke="var(--chart-grid)" vectorEffect="non-scaling-stroke" />
           <path d={`${line} L ${W} ${H - B} L 0 ${H - B} Z`} fill="url(#trend-fill)" />
           <path data-line d={line} fill="none" stroke={color} strokeWidth={2} strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
-          {hover != null && <line x1={x(hover)} x2={x(hover)} y1={T} y2={H - B} stroke="#9aa5b1" strokeDasharray="3 3" vectorEffect="non-scaling-stroke" />}
+          {hover != null && <line x1={x(hover)} x2={x(hover)} y1={T} y2={H - B} stroke="var(--chart-crosshair)" strokeDasharray="3 3" vectorEffect="non-scaling-stroke" />}
         </svg>
         {hover != null && <span className="pointer-events-none absolute h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white shadow" style={{ left: `${(x(hover) / W) * 100}%`, top: `${(y(values[hover]) / H) * 100}%`, background: color }} />}
         {hover != null && (
@@ -243,7 +243,7 @@ export function Trend({ labels, values, name, color = SERIES[0], height = 88, ta
           </Tip>
         )}
         {/* Time runs left to right in the drawing, so the end labels must not mirror in Arabic. */}
-        <div dir="ltr" className="flex justify-between text-[10px] text-muted"><span>{labels[0]}</span><span>{labels[labels.length - 1]}</span></div>
+        <div dir="ltr" className="flex justify-between text-[11px] text-muted"><span>{labels[0]}</span><span>{labels[labels.length - 1]}</span></div>
       </div>
       <TableView label={tableLabel} head={["", name]} rows={labels.map((l, i) => [l, values[i]])} />
     </div>

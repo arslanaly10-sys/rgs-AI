@@ -4,7 +4,7 @@ import { useState, useTransition } from "react";
 import { inspectPhoto, undoAgentAction, type InspectResult } from "@/app/actions/agents";
 
 type Demo = { id: string; file: string; title: string; site: string };
-const SEV: Record<string, string> = { CRITICAL: "#dc3c3d", MAJOR: "#f47230", MINOR: "#d9a400", INFO: "#257de0" };
+const SEV: Record<string, string> = { CRITICAL: "var(--tag-red-ink)", MAJOR: "var(--brand-accent-strong)", MINOR: "var(--tag-yellow-ink)", INFO: "var(--label-blue)" };
 const KIND: Record<string, [string, string]> = { TAG: ["Tag", "بطاقة"], SCAFFOLD: ["Scaffold", "سقالة"], INSULATION: ["Insulation", "عزل"], FIREPROOFING: ["Fireproofing", "حماية حريق"], WATERPROOFING: ["Waterproofing", "عزل مائي"], PPE: ["PPE / safety", "السلامة"], DOCUMENT: ["Document", "وثيقة"], OK: ["OK", "سليم"] };
 
 export function PhotoInspector({ demos, sites, lang, live, restricted }: { demos: Demo[]; sites: { id: string; code: string; name: string }[]; lang: string; live: boolean; restricted: boolean }) {
@@ -77,7 +77,7 @@ export function PhotoInspector({ demos, sites, lang, live, restricted }: { demos
                   <div className="min-w-0 flex-1 text-sm">
                     <div className="font-medium">{o.detection.label}</div>
                     <div className="text-xs text-muted">{KIND[o.detection.kind]?.[ar ? 1 : 0]} · {o.detection.severity.toLowerCase()} · {Math.round(o.detection.confidence * 100)}%{o.detection.suggestion && ` · ${o.detection.suggestion}`}</div>
-                    <div className={`mt-1 ${o.actionId && undone.has(o.actionId) ? "text-muted line-through" : "text-tgreen"}`}>→ {o.did} {o.href && <Link href={o.href} className="text-brand">{L("open", "فتح")}</Link>}</div>
+                    <div className={`mt-1 ${o.actionId && undone.has(o.actionId) ? "text-muted line-through" : "text-tgreen-strong"}`}>→ {o.did} {o.href && <Link href={o.href} className="text-brand">{L("open", "فتح")}</Link>}</div>
                   </div>
                   {o.actionId && !undone.has(o.actionId) && (
                     <button type="button" className="self-start rounded border border-line px-2 py-1 text-xs hover:bg-surface" onClick={() => start(async () => { await undoAgentAction(o.actionId!); setUndone((u) => new Set(u).add(o.actionId!)); })}>{L("Undo", "تراجع")}</button>

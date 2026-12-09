@@ -73,7 +73,7 @@ export function ContactCard({ c, lang }: { c: ContactP; lang: string }) {
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-2">
           <span className="font-medium">{ar ? c.nameAr : c.name}</span>
-          {c.escalation > 0 && <span className="rounded bg-surface px-1.5 text-[10px] text-muted">{ar ? `مستوى ${c.escalation}` : `Level ${c.escalation}`}</span>}
+          {c.escalation > 0 && <span className="rounded bg-surface px-1.5 text-[11px] text-muted">{ar ? `مستوى ${c.escalation}` : `Level ${c.escalation}`}</span>}
         </div>
         <div className="text-xs text-muted">{c.title} · {c.org}</div>
         <div className="mt-1.5 flex flex-wrap gap-2 text-xs">

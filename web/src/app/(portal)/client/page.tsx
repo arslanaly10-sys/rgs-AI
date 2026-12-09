@@ -9,7 +9,7 @@ import { activityFeed } from "@/lib/activity";
 import { buildBriefing } from "@/lib/briefing";
 import { SiteMap } from "@/components/SiteMap";
 import { AgentFeed } from "@/components/AgentFeed";
-import { Card, Kpi, PageHeader, Pill, fmtDate, fmtDateTime, sar } from "@/components/ui";
+import { Card, Kpi, PageHeader, Pill, fmtDate, fmtDateTime, sar, Meta } from "@/components/ui";
 import { RagPill, ContactCard } from "@/components/blocks";
 import { Photo } from "@/components/Photo";
 
@@ -42,20 +42,20 @@ export default async function ClientHome() {
     <div className="space-y-6">
       <PageHeader backdrop="waves"
         title={`${L("Welcome", "مرحباً")}, ${(ar ? s.user.nameAr : s.user.name).split(" ")[0]}`}
-        sub={L(`${s.user.org.name} · your projects with Resa Gulf Scaffolding — what is happening, what needs you, and who to call.`, `${s.user.org.nameAr} · مشاريعكم مع ريسا الخليج — ما يحدث، وما يحتاجكم، ومن تتصلون به.`)}
+        sub={L(`${s.user.org.name}: your projects with Resa Gulf Scaffolding. What is happening, what needs you, and who to call.`, `${s.user.org.nameAr}: مشاريعكم مع ريسا الخليج. ما يحدث، وما يحتاجكم، ومن تتصلون به.`)}
       />
 
       <div className="grid gap-4 lg:grid-cols-[1fr_340px]">
         <div className="rounded-xl border border-line bg-white p-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-2 font-semibold"><span className="rounded bg-indigo-50 px-1.5 py-0.5 text-xs text-indigo-800">{L("Agent briefing", "إحاطة الوكيل")}</span>{L("Good morning — here is your day", "صباح الخير — هذا يومكم")}</div>
+            <div className="flex items-center gap-2 font-semibold"><span className="rounded bg-indigo-50 px-1.5 py-0.5 text-xs text-indigo-800">{L("Agent briefing", "إحاطة الوكيل")}</span>{L("Good morning. Here is your day.", "صباح الخير. هذا يومكم.")}</div>
             <span className="text-xs text-muted">{L(`Agents did ${brief.agents.actions} things on your projects in the last 24 h (≈ ${brief.agents.hours} h of work), ${brief.agents.escalated} handed to people.`, `نفذ الوكلاء ${brief.agents.actions} إجراء خلال 24 ساعة (≈ ${brief.agents.hours} ساعة عمل)، وأحالوا ${brief.agents.escalated} لأشخاص.`)} <Link href="/agents" className="text-brand">{L("See all", "عرض الكل")}</Link></span>
           </div>
           <p className="mt-2 text-sm">{ar ? brief.headlineAr : brief.headlineEn}</p>
           <div className="mt-3 grid gap-3 md:grid-cols-3">
-            {([["before", L("Before the work", "قبل العمل"), brief.before], ["during", L("During the work", "أثناء العمل"), brief.during], ["after", L("After — handover", "بعد — التسليم"), brief.after]] as const).map(([k, label, items]) => (
+            {([["before", L("Before the work", "قبل العمل"), brief.before], ["during", L("During the work", "أثناء العمل"), brief.during], ["after", L("After the work: handover", "بعد العمل: التسليم"), brief.after]] as const).map(([k, label, items]) => (
               <div key={k} className="rounded-lg bg-surface p-3">
-                <div className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-muted">{label}</div>
+                <div className="mb-1.5 text-xs font-semibold text-muted">{label}</div>
                 <ul className="space-y-1.5 text-sm">
                   {items.length ? items.map((it, i) => <li key={i} className="flex gap-2"><span className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${toneCls[it.tone]}`} /><Link href={it.href} className="hover:text-brand">{ar ? it.ar : it.en}</Link></li>) : <li className="text-muted">—</li>}
                 </ul>
@@ -74,8 +74,8 @@ export default async function ClientHome() {
         <Kpi label={L("RGS waiting on you", "RGS بانتظاركم")} value={String(deps.length)} sub={`${deps.filter((d) => d.status === "MISSED" || d.dueAt < new Date()).length} ${L("late", "متأخر")}`} tone={deps.some((d) => d.status === "MISSED") ? "bad" : deps.length ? "warn" : "good"} href="/dependencies" />
         <Kpi label={L("People on site now", "في الموقع الآن")} value={String(tot("inside"))} sub={`${tot("crewToday")} ${L("rostered today", "مجدول اليوم")}`} href="/access" />
         <Kpi label={L("Scaffolds / red tags", "السقالات / بطاقات حمراء")} value={`${tot("tags")} / ${tot("redTags")}`} tone={tot("redTags") ? "bad" : "good"} href="/scaffolds" />
-        <Kpi label={L("Open NCRs · QA holds", "عدم مطابقة · إيقاف جودة")} value={`${tot("openNcr")} · ${tot("qaHolds")}`} tone={tot("openNcr") ? "warn" : "good"} href="/findings" />
-        <Kpi label={L("Tag scans (24 h)", "مسح البطاقات (24 ساعة)")} value={String(scans)} sub={L("RFID · barcode · QR · OCR", "RFID · باركود · QR · OCR")} href="/tags" />
+        <Kpi label={L("Open NCRs / QA holds", "عدم مطابقة / إيقاف جودة")} value={`${tot("openNcr")} / ${tot("qaHolds")}`} tone={tot("openNcr") ? "warn" : "good"} href="/findings" />
+        <Kpi label={L("Tag scans (24 h)", "مسح البطاقات (24 ساعة)")} value={String(scans)} sub={L("RFID, barcode, QR and OCR", "RFID وباركود وQR وOCR")} href="/tags" />
       </div>
 
       <div className="grid gap-6 lg:grid-cols-3">
@@ -88,8 +88,8 @@ export default async function ClientHome() {
                 <div className="space-y-2 p-4">
                   <div className="flex items-start justify-between gap-2">
                     <div>
-                      <div className="font-semibold group-hover:text-brand">{h.code} · {ar ? h.nameAr : h.name}</div>
-                      <div className="text-xs text-muted">{h.client} · {ar ? PHASE[h.phase]?.ar : PHASE[h.phase]?.en}{h.offshore ? L(" · offshore", " · بحري") : ""}</div>
+                      <div className="font-semibold group-hover:text-brand">{h.code}: {ar ? h.nameAr : h.name}</div>
+                      <Meta className="text-xs text-muted" items={[h.client, ar ? PHASE[h.phase]?.ar : PHASE[h.phase]?.en, h.offshore && L("Offshore", "بحري")]} />
                     </div>
                     <RagPill rag={h.overall} lang={s.lang} />
                   </div>
@@ -117,8 +117,8 @@ export default async function ClientHome() {
                   <Link href={x.href} className="flex items-start gap-2 rounded-md p-1.5 hover:bg-surface">
                     <PenLine className={`mt-0.5 h-4 w-4 shrink-0 ${x.urgent ? "text-tred" : "text-muted"}`} />
                     <span className="flex-1">
-                      <span className="block font-medium">{ar ? x.ar : x.en} · {x.ref}</span>
-                      <span className="block text-xs text-muted">{x.title}{x.amountSar ? ` · ${sar(x.amountSar)}` : ""}</span>
+                      <span className="block font-medium">{ar ? x.ar : x.en}: {x.ref}</span>
+                      <span className="block text-xs text-muted">{x.title}{x.amountSar ? `, ${sar(x.amountSar)}` : ""}</span>
                     </span>
                     <span className="text-[11px] text-muted">{fmtDate(x.since, s.lang)}</span>
                   </Link>

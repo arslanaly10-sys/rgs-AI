@@ -45,11 +45,11 @@ export default async function Lifecycle({ searchParams }: { searchParams: Promis
       <Card title={L("All projects by phase", "كل المشاريع حسب المرحلة")}>
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
-            <thead><tr className="text-xs text-slate-500"><th className="p-2 text-start">{L("Project", "المشروع")}</th>{PHASES.map((p) => <th key={p.id} className="p-2 text-start">{p.short[ar ? 1 : 0]}</th>)}</tr></thead>
+            <thead><tr className="text-xs text-muted"><th className="p-2 text-start">{L("Project", "المشروع")}</th>{PHASES.map((p) => <th key={p.id} className="p-2 text-start">{p.short[ar ? 1 : 0]}</th>)}</tr></thead>
             <tbody>
               {sites.map((site) => (
                 <tr key={site.id} className={`border-t border-line ${site.id === cur?.id ? "bg-brand/5" : ""}`}>
-                  <td className="p-2"><Link href={`/lifecycle?site=${site.id}`} className="font-mono text-xs text-brand">{site.code}</Link><div className="text-xs text-slate-500">{ar ? site.nameAr : site.name}</div></td>
+                  <td className="p-2"><Link href={`/lifecycle?site=${site.id}`} className="font-mono text-xs text-brand">{site.code}</Link><div className="text-xs text-muted">{ar ? site.nameAr : site.name}</div></td>
                   {PHASES.map((p) => {
                     const list = all.filter((m) => m.siteId === site.id && m.phase === p.id);
                     const v = pctOf(list);
@@ -60,7 +60,7 @@ export default async function Lifecycle({ searchParams }: { searchParams: Promis
                         <div className="h-2 w-full min-w-16 overflow-hidden rounded bg-slate-100" title={`${v} %`}>
                           <div className={`h-full ${bad ? "bg-tred" : v === 100 ? "bg-tgreen" : "bg-brand"}`} style={{ width: `${list.length ? v : 0}%` }} />
                         </div>
-                        <div className="mt-0.5 text-[11px] text-slate-500">{list.length ? `${v} %` : "—"}{cur && <span className="ms-1 font-semibold text-brand">● {L("now", "الآن")}</span>}</div>
+                        <div className="mt-0.5 text-[11px] text-muted">{list.length ? `${v} %` : "—"}{cur && <span className="ms-1 font-semibold text-brand">● {L("now", "الآن")}</span>}</div>
                       </td>
                     );
                   })}
@@ -79,14 +79,14 @@ export default async function Lifecycle({ searchParams }: { searchParams: Promis
               if (!list.length) return null;
               return (
                 <Card key={p.id} title={`${ar ? p.ar : p.en} · ${pctOf(list)} %`}>
-                  <p className="mb-2 text-xs text-slate-500">{p.hint[ar ? 1 : 0]}</p>
+                  <p className="mb-2 text-xs text-muted">{p.hint[ar ? 1 : 0]}</p>
                   <ul className="divide-y divide-line">
                     {list.map((m) => (
                       <li key={m.id} className="flex flex-wrap items-center gap-2 py-1.5 text-sm">
-                        <span className="w-12 font-mono text-[11px] text-slate-400">{m.code}</span>
+                        <span className="w-12 font-mono text-[11px] text-muted">{m.code}</span>
                         <div className="min-w-0 flex-1">
                           <div>{ar && m.titleAr ? m.titleAr : m.title}</div>
-                          <div className="text-xs text-slate-500">
+                          <div className="text-xs text-muted">
                             {OWNER_LABEL[m.owner]?.[ar ? 1 : 0]}
                             {m.dueAt && m.status !== "DONE" && <> · {L("due", "الموعد")} {fmtDate(m.dueAt, s.lang)}</>}
                             {m.doneAt && <> · {fmtDate(m.doneAt, s.lang)}</>}

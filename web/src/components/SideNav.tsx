@@ -50,7 +50,7 @@ export function SideNav({ groups, lang, badges, rail = false, onNavigate }: { gr
             {rail ? (
               gi > 0 && <div className="mx-2 my-2 h-px bg-white/10" role="separator" />
             ) : (
-              <button type="button" onClick={() => toggle(g.id)} aria-expanded={!isClosed} className="flex w-full items-center justify-between rounded px-2 py-1.5 text-[11px] font-semibold uppercase tracking-wide text-white/50 hover:text-white/80">
+              <button type="button" onClick={() => toggle(g.id)} aria-expanded={!isClosed} className="flex w-full items-center justify-between rounded px-2 py-1.5 text-[11px] font-semibold text-white/50 hover:text-white/80">
                 {lang === "ar" ? g.ar : g.en}
                 <ChevronDown className={`h-3.5 w-3.5 transition ${isClosed ? "-rotate-90 rtl:rotate-90" : ""}`} />
               </button>
@@ -66,13 +66,13 @@ export function SideNav({ groups, lang, badges, rail = false, onNavigate }: { gr
                     onMouseEnter={(e) => showTip(e, text)} onMouseLeave={() => setTip(null)} onFocus={(e) => showTip(e, text)} onBlur={() => setTip(null)}
                     className={`group relative mx-auto my-0.5 grid h-9 w-9 place-items-center rounded-md ${on ? "bg-white/15 text-white" : "text-white/75 hover:bg-white/10 hover:text-white"}`}>
                     <Icon className="h-[18px] w-[18px]" />
-                    {b > 0 && <span className="absolute -end-1 -top-1 min-w-4 rounded-full bg-accent px-1 text-center text-[10px] font-semibold leading-4 text-white">{b > 99 ? "99+" : b}</span>}
+                    {b > 0 && <span className="absolute -end-1 -top-1 min-w-4 rounded-full bg-accent-strong px-1 text-center text-[11px] font-semibold leading-4 text-white">{b > 99 ? "99+" : b}</span>}
                   </Link>
                 ) : (
                   <Link key={n.href} href={n.href} onClick={onNavigate} aria-current={on ? "page" : undefined} className={`relative flex items-center gap-2.5 rounded-md px-3 py-1.5 text-[13px] ${on ? "bg-white/15 font-medium text-white before:absolute before:inset-y-1.5 before:start-0 before:w-0.5 before:rounded-full before:bg-accent" : "text-white/80 hover:bg-white/10 hover:text-white"}`}>
                     <Icon className="h-4 w-4 shrink-0" />
                     <span className="flex-1 leading-tight">{text}</span>
-                    {b > 0 && <span className="rounded-full bg-accent px-1.5 text-[11px] font-semibold text-white">{b}</span>}
+                    {b > 0 && <span className="rounded-full bg-accent-strong px-1.5 text-[11px] font-semibold text-white">{b}</span>}
                   </Link>
                 );
               })}
@@ -120,9 +120,9 @@ function CommandPalette({ groups, lang, badges, open, onClose }: { groups: NavGr
             aria-controls="palette-list"
             aria-activedescendant={hits[at] ? `palette-${at}` : undefined}
             placeholder={lang === "ar" ? "اكتب اسم صفحة…" : "Type a page name…"}
-            className="h-12 w-full bg-transparent text-sm focus:outline-none"
+            className="h-12 w-full bg-transparent text-sm"
           />
-          <kbd className="rounded border border-line px-1.5 py-0.5 text-[10px] text-muted">Esc</kbd>
+          <kbd className="rounded border border-line px-1.5 py-0.5 text-[11px] text-muted">Esc</kbd>
         </div>
         <ul id="palette-list" role="listbox" className="max-h-[50vh] overflow-y-auto p-1.5">
           {hits.length === 0 && <li className="px-3 py-6 text-center text-sm text-muted">{lang === "ar" ? "لا توجد صفحة بهذا الاسم" : "No page by that name"}</li>}
@@ -134,7 +134,7 @@ function CommandPalette({ groups, lang, badges, open, onClose }: { groups: NavGr
                 <button type="button" onMouseMove={() => setAt(i)} onClick={() => go(h.href)} className={`flex w-full items-center gap-3 rounded-lg px-3 py-2 text-start text-sm ${i === at ? "bg-surface" : ""}`}>
                   <Icon className="h-4 w-4 shrink-0 text-muted" />
                   <span className="flex-1">{lang === "ar" ? h.ar : h.en}</span>
-                  {b > 0 && <span className="rounded-full bg-accent px-1.5 text-[11px] font-semibold text-white">{b}</span>}
+                  {b > 0 && <span className="rounded-full bg-accent-strong px-1.5 text-[11px] font-semibold text-white">{b}</span>}
                   <span className="text-xs text-muted">{h.group}</span>
                   {i === at && <CornerDownLeft className="h-3.5 w-3.5 text-muted rtl:-scale-x-100" />}
                 </button>
@@ -189,18 +189,18 @@ export function Sidebar({
     <button type="button" onClick={openPalette} aria-label={ar ? "ابحث عن صفحة" : "Find a page"} aria-keyshortcuts="Control+K Meta+K" title={compact ? (ar ? "ابحث عن صفحة (⌘K)" : "Find a page (⌘K)") : undefined}
       className={compact ? "group relative mx-auto grid h-9 w-9 place-items-center rounded-md text-white/75 hover:bg-white/10 hover:text-white" : "mx-2 mb-1 flex w-[calc(100%-1rem)] items-center gap-2 rounded-md bg-white/10 px-2.5 py-1.5 text-sm text-white/60 hover:bg-white/15 hover:text-white/80"}>
       <Search className={compact ? "h-[18px] w-[18px]" : "h-3.5 w-3.5"} />
-      {!compact && <><span className="flex-1 text-start">{ar ? "ابحث عن صفحة…" : "Find a page…"}</span><kbd className="rounded border border-white/20 px-1 text-[10px] text-white/60">⌘K</kbd></>}
+      {!compact && <><span className="flex-1 text-start">{ar ? "ابحث عن صفحة…" : "Find a page…"}</span><kbd className="rounded border border-white/20 px-1 text-[11px] text-white/60">⌘K</kbd></>}
     </button>
   );
   const accountCard = (compact: boolean) => (
     <div className={`border-t border-white/10 ${compact ? "flex flex-col items-center gap-2 py-3" : "p-3"}`}>
       <div className={`flex items-center gap-2.5 ${compact ? "" : "rounded-lg bg-white/5 p-2"}`} title={compact ? `${account.name} · ${account.role}` : undefined}>
-        <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-accent text-xs font-semibold text-white" aria-hidden>{initials}</span>
+        <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-accent-strong text-xs font-semibold text-white" aria-hidden>{initials}</span>
         {!compact && (
           <div className="min-w-0 flex-1 text-xs">
             <div className="truncate font-medium text-white">{account.name}</div>
             <div className="truncate text-white/60">{account.role} · {account.org}</div>
-            <div className="truncate font-mono text-[10px] text-white/45">{account.ids}</div>
+            <div className="truncate font-mono text-[11px] text-white/45">{account.ids}</div>
           </div>
         )}
         {!compact && (
@@ -219,10 +219,10 @@ export function Sidebar({
 
   return (
     <>
-      <aside className={`no-print sticky top-0 hidden h-screen shrink-0 flex-col bg-brand text-brand-ink transition-[width] duration-200 md:flex ${rail ? "w-16" : "w-64"}`}>
+      <aside data-band="dark" className={`no-print sticky top-0 hidden h-screen shrink-0 flex-col bg-brand text-brand-ink md:flex ${rail ? "w-16" : "w-64"}`}>
         <div className={`flex items-center border-b border-white/10 ${rail ? "flex-col gap-2 px-2 py-3" : "gap-2 px-4 py-4"}`}>
           <Link href={brand.home} className="flex min-w-0 flex-1 items-center gap-2" aria-label={brand.name}>
-            <div className="grid h-8 w-8 shrink-0 place-items-center rounded bg-accent text-sm font-bold">RGS</div>
+            <div className="grid h-8 w-8 shrink-0 place-items-center rounded bg-accent-strong text-sm font-bold text-white">RGS</div>
             {!rail && <div className="min-w-0"><div className="truncate text-sm font-semibold">{brand.name}</div><div className="truncate text-[11px] text-white/60">{brand.sub}</div></div>}
           </Link>
           <button type="button" onClick={toggleRail} aria-pressed={rail} aria-label={rail ? (ar ? "توسيع القائمة" : "Expand sidebar") : (ar ? "طي القائمة" : "Collapse sidebar")} title={rail ? (ar ? "توسيع القائمة" : "Expand sidebar") : (ar ? "طي القائمة" : "Collapse sidebar")}
@@ -237,9 +237,9 @@ export function Sidebar({
       </aside>
 
       {drawer && (
-        <div className="no-print fixed inset-0 z-50 flex flex-col bg-brand text-brand-ink md:hidden" role="dialog" aria-modal="true" aria-label={ar ? "القائمة" : "Menu"}>
+        <div data-band="dark" className="no-print fixed inset-0 z-50 flex flex-col bg-brand text-brand-ink md:hidden" role="dialog" aria-modal="true" aria-label={ar ? "القائمة" : "Menu"}>
           <div className="flex items-center gap-2 border-b border-white/10 px-4 py-3">
-            <div className="grid h-8 w-8 place-items-center rounded bg-accent text-sm font-bold">RGS</div>
+            <div className="grid h-8 w-8 place-items-center rounded bg-accent-strong text-sm font-bold text-white">RGS</div>
             <div className="flex-1 text-sm font-semibold">{brand.name}</div>
             <button type="button" onClick={() => setDrawer(false)} aria-label={ar ? "إغلاق القائمة" : "Close menu"} className="grid h-9 w-9 place-items-center rounded-md hover:bg-white/10"><X className="h-5 w-5" /></button>
           </div>
@@ -268,10 +268,10 @@ export function MobileMenuButton({ label }: { label: string }) {
 export function ProjectSwitcher({ sites, current, lang, action }: { sites: { id: string; code: string; name: string }[]; current: string; lang: "en" | "ar"; action: (form: FormData) => Promise<void> }) {
   return (
     <form action={action} className="px-3 pb-3">
-      <label className="mb-1 block text-[11px] uppercase tracking-wide text-white/50">{lang === "ar" ? "المشروع" : "Project"}</label>
-      <select name="site" defaultValue={current} onChange={(e) => e.currentTarget.form?.requestSubmit()} className="w-full rounded-md border border-white/20 bg-white/10 px-2 py-1.5 text-sm text-white [&>option]:text-ink">
+      <label className="mb-1 block text-[11px] text-white/50">{lang === "ar" ? "المشروع" : "Project"}</label>
+      <select name="site" defaultValue={current} onChange={(e) => e.currentTarget.form?.requestSubmit()} className="w-full rounded-md border border-white/50 bg-white/10 px-2 py-1.5 text-sm text-white [&>option]:text-ink">
         <option value="">{lang === "ar" ? "كل مشاريعي" : "All my projects"}</option>
-        {sites.map((s) => <option key={s.id} value={s.id}>{s.code} · {s.name}</option>)}
+        {sites.map((s) => <option key={s.id} value={s.id}>{s.code}: {s.name}</option>)}
       </select>
     </form>
   );

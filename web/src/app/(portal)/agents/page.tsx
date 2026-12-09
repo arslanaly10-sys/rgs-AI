@@ -5,6 +5,8 @@ import { GROUPS, agentsPaused, type AgentGroup } from "@/lib/agents";
 import { AgentFeed } from "@/components/AgentFeed";
 import { Btn, Card, Kpi, PageHeader, Pill } from "@/components/ui";
 import { toggleAgent, toggleAllAgents } from "@/app/actions/agents";
+import { KindIcon } from "@/components/icons";
+import { User } from "lucide-react";
 
 const DAY = 86400000;
 
@@ -45,8 +47,8 @@ export default async function Agents() {
         title={client ? L("Agents working on your projects", "الوكلاء العاملون على مشاريعكم") : L("AI agents — the digital workforce", "الوكلاء الأذكياء — القوى العاملة الرقمية")}
         sub={L("Agents act on their own, around the clock. Each one has a named RGS owner, every action is sealed in the audit chain, and anything can be undone for 24 hours.", "يعمل الوكلاء تلقائياً على مدار الساعة. لكل وكيل مسؤول مسمى، وكل إجراء مختوم في سجل التدقيق، ويمكن التراجع عن أي إجراء خلال 24 ساعة.")}
         actions={<>
-          <Btn variant="secondary" href="/agents/photo">📷 {L("Photo inspector", "فاحص الصور")}</Btn>
-          <Btn variant="secondary" href="/channels">💬 {L("WhatsApp · Teams · Email", "واتساب · تيمز · البريد")}</Btn>
+          <Btn variant="secondary" href="/agents/photo"><KindIcon kind="PHOTO" /> {L("Photo inspector", "فاحص الصور")}</Btn>
+          <Btn variant="secondary" href="/channels"><KindIcon kind="WHATSAPP" /> {L("WhatsApp, Teams and email", "واتساب وتيمز والبريد")}</Btn>
           {manager && <form action={toggleAllAgents}><Btn variant={paused ? "primary" : "danger"}>{paused ? L("Resume all agents", "استئناف كل الوكلاء") : L("⏻ Pause all agents", "⏻ إيقاف كل الوكلاء")}</Btn></form>}
         </>}
       />
@@ -64,12 +66,12 @@ export default async function Agents() {
         <div className="flex h-28 items-end gap-1.5" role="img" aria-label="Agent actions per day">
           {perDay.map((n, i) => (
             <div key={i} className="group flex flex-1 flex-col items-center justify-end" title={`${days[i].toLocaleDateString("en-GB", { day: "2-digit", month: "short" })}: ${n}`}>
-              <span className="mb-0.5 text-[10px] text-muted opacity-0 group-hover:opacity-100">{n}</span>
+              <span className="mb-0.5 text-[11px] text-muted opacity-0 group-hover:opacity-100">{n}</span>
               <div className="w-full rounded-t-[4px] bg-brand/80 group-hover:bg-brand" style={{ height: `${(n / max) * 92}px` }} />
             </div>
           ))}
         </div>
-        <div className="mt-1 flex justify-between text-[10px] text-muted"><span>{days[0].toLocaleDateString("en-GB", { day: "2-digit", month: "short" })}</span><span>{L("today", "اليوم")}</span></div>
+        <div className="mt-1 flex justify-between text-[11px] text-muted"><span>{days[0].toLocaleDateString("en-GB", { day: "2-digit", month: "short" })}</span><span>{L("today", "اليوم")}</span></div>
       </Card>
 
       <div className="grid gap-6 xl:grid-cols-[1fr_420px]">
@@ -89,7 +91,7 @@ export default async function Agents() {
                       </div>
                       <p className="mt-1 line-clamp-2 text-xs text-muted">{ar ? a.purposeAr : a.purpose}</p>
                       <div className="mt-2 flex flex-wrap items-center gap-x-3 text-xs">
-                        <span>👤 {a.ownerName}</span>
+                        <span className="inline-flex items-center gap-1"><User className="h-3.5 w-3.5" aria-hidden />{a.ownerName}</span>
                         <span>{count7.get(a.id) ?? 0} {L("actions / 7 d", "إجراء / 7 أيام")}</span>
                         <span className="text-muted">{L("last", "آخر")} {last.get(a.id) ? last.get(a.id)!.toLocaleString(ar ? "ar-SA-u-nu-latn" : "en-GB", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" }) : "—"}</span>
                       </div>

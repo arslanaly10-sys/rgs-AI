@@ -64,7 +64,7 @@ export default async function Compliance() {
               </tr>
             ))}
           </Table>
-          <h4 className="mb-1 mt-4 text-xs font-semibold uppercase text-muted">{ar ? "مدد الاحتفاظ" : "Retention schedule"}</h4>
+          <h4 className="mb-1 mt-4 text-xs font-semibold text-muted">{ar ? "مدد الاحتفاظ" : "Retention schedule"}</h4>
           <ul className="space-y-1 text-xs">{RETENTION.map((r) => <li key={r[0]} className="flex justify-between gap-2"><span>{ar ? r[1] : r[0]}</span><span className="text-muted">{ar ? r[3] : r[2]} · {r[4]}</span></li>)}</ul>
         </Card>
       </div>

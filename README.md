@@ -107,9 +107,9 @@ Keys are entered only in the Vercel dashboard — never in the code, the chat or
   and print always shows everything.
 - Login hero (`web/src/components/Hero.tsx` + `HeroFx.tsx`): original design with live numbers from the database (same
   tag-compliance rule as the dashboard), product cards over a credited site photo, SplitText word reveal, pointer parallax.
-- Three components from [React Bits](https://github.com/DavidHDev/react-bits) in `web/src/components/bits/` (MIT +
-  Commons Clause, licence alongside): SpotlightCard on the sign-in cards, Magnet on the hero buttons, ShinyText on the
-  hero label. All three respect reduced motion; Magnet ignores touch.
+- Components from [React Bits](https://github.com/DavidHDev/react-bits) in `web/src/components/bits/` (MIT +
+  Commons Clause, licence alongside): SpotlightCard on the sign-in cards and Magnet on the hero buttons. Both respect
+  reduced motion; Magnet ignores touch. (ShinyText was removed with the hero label after the Hallmark audit.)
 - Dashboard headers (`PageHeader backdrop=…`, `web/src/components/HeaderBackdrop.tsx`): React Bits WebGL backgrounds,
   one per dashboard: contour lines (main dashboard), radar (command centre, war room), waves (management, client,
   owner), dot grid (board value case). Low opacity, faded out under the title, mirrored in Arabic, hidden in print,
@@ -154,6 +154,25 @@ Hand it to a designer or an agent building a new screen so it matches.
   node .claude/skills/design-dna/scripts/measure-colors.mjs login.png > web/design/measurements/login.json
   node .claude/skills/design-dna/scripts/verify.mjs login.png web/design/rgs-design-dna.json
   ```
+
+## Hallmark audit
+
+[Hallmark](https://github.com/nutlope/hallmark) (MIT, vendored in `.claude/skills/hallmark/`) is a design
+skill with a browser linter, `sloplint`. It was run on the sign-in page and five signed-in screens, and its
+findings were fixed at polish depth: floor failures went from 9 to 1 on `/login` and from 184 to 28 on the app
+screens, the remaining ones waived with reasons. The full report, with what was fixed, waived and left, is
+`web/design/hallmark-audit.md`.
+
+To run it again (with the dev server on port 3000; the linter needs `puppeteer-core` and a Chrome):
+
+```bash
+npm install --prefix /tmp/hallmark puppeteer-core
+HALLMARK_PUPPETEER=/tmp/hallmark/node_modules/puppeteer-core CHROME_PATH=/path/to/chrome \
+  node .claude/skills/hallmark/scripts/sloplint.mjs --url http://localhost:3000/login --genre modern-minimal
+```
+
+When Chrome runs as root, point `CHROME_PATH` at a small wrapper that adds `--no-sandbox`. The skill's image
+generator and hook installer are not used here.
 
 ## Build status
 

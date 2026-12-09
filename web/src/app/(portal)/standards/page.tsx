@@ -24,13 +24,13 @@ export default async function Standards() {
                 <Td className="text-sm">{ar ? x.topicAr : x.topic}</Td>
                 <Td className="text-sm text-slate-600">{ar ? x.howAr : x.how}</Td>
                 <Td><Pill tone={ST[x.status][0]}>{ST[x.status][1]}</Pill></Td>
-                <Td><Link href={x.href} className="text-xs text-brand">{L("Evidence", "الدليل")} →</Link></Td>
+                <Td><Link href={x.href} className="text-xs text-brand">{L("Evidence", "الدليل")}</Link></Td>
               </tr>
             ))}
           </Table>
         </Card>
       ))}
-      <p className="text-xs text-slate-500">{L("Indicative mapping for the demo. Clause references are to be confirmed by RGS QA against the current editions in your contract. Certification is by the accredited bodies, not by this portal.", "ربط إرشادي للعرض. تؤكد الجودة في RGS المراجع مقابل الإصدارات في عقدكم. الشهادات تصدرها الجهات المعتمدة وليس البوابة.")}</p>
+      <p className="text-xs text-muted">{L("Indicative mapping for the demo. Clause references are to be confirmed by RGS QA against the current editions in your contract. Certification is by the accredited bodies, not by this portal.", "ربط إرشادي للعرض. تؤكد الجودة في RGS المراجع مقابل الإصدارات في عقدكم. الشهادات تصدرها الجهات المعتمدة وليس البوابة.")}</p>
     </div>
   );
 }

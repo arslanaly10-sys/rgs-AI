@@ -51,7 +51,7 @@ export default async function Statement() {
         <Kpi label={L("Retention held", "المحتجزات")} value={sar(tot("retention"))} sub={L("released at handover / DLP end", "تفرج عند التسليم / نهاية فترة الضمان")} />
       </div>
       {stmts.map((x) => (
-        <Card key={x.c.id} title={`${x.c.code} · ${ar ? x.c.titleAr : x.c.title}`} actions={!client ? <span className="text-xs text-slate-500">{x.c.client.name}</span> : undefined}>
+        <Card key={x.c.id} title={`${x.c.code} · ${ar ? x.c.titleAr : x.c.title}`} actions={!client ? <span className="text-xs text-muted">{x.c.client.name}</span> : undefined}>
           <div className="grid gap-6 lg:grid-cols-2">
             <dl className="space-y-1 text-sm">
               {([
@@ -67,14 +67,14 @@ export default async function Statement() {
               ] as [string, number][]).map(([k, v], i) => (
                 <div key={k} className={`flex justify-between ${i === 3 || i === 8 ? "border-t border-line pt-1 font-semibold" : ""}`}><dt className="text-slate-600">{k}</dt><dd className="tabular-nums">{sar(v)}</dd></div>
               ))}
-              <div className="pt-2 text-xs text-slate-500">{L("Burn", "المنصرف")}: {x.c.valueSar + x.voApproved ? Math.round((x.certified / (x.c.valueSar + x.voApproved)) * 100) : 0}% {L("of revised value certified", "من القيمة المعدلة معتمد")} · {L("terms", "شروط الدفع")} {x.c.paymentTermsDays} {L("days", "يوم")}</div>
+              <div className="pt-2 text-xs text-muted">{L("Burn", "المنصرف")}: {x.c.valueSar + x.voApproved ? Math.round((x.certified / (x.c.valueSar + x.voApproved)) * 100) : 0}% {L("of revised value certified", "من القيمة المعدلة معتمد")} · {L("terms", "شروط الدفع")} {x.c.paymentTermsDays} {L("days", "يوم")}</div>
             </dl>
             <div>
-              <div className="mb-1 text-xs font-semibold uppercase text-slate-500">{L("Aging of open invoices", "أعمار الفواتير المفتوحة")}</div>
+              <div className="mb-1 text-xs font-semibold text-muted">{L("Aging of open invoices", "أعمار الفواتير المفتوحة")}</div>
               <div className="grid grid-cols-5 gap-1 text-center text-xs">
                 {BUCKETS.map((b, i) => (
                   <div key={b} className={`rounded border p-2 ${x.aging[b] && i >= 2 ? "border-red-200 bg-red-50" : x.aging[b] && i === 1 ? "border-amber-200 bg-amber-50" : "border-line"}`}>
-                    <div className="text-slate-500">{b === "CURRENT" ? L("Not due", "غير مستحق") : `${b} ${L("d", "يوم")}`}</div>
+                    <div className="text-muted">{b === "CURRENT" ? L("Not due", "غير مستحق") : `${b} ${L("d", "يوم")}`}</div>
                     <div className="font-medium tabular-nums">{x.aging[b] ? Math.round(x.aging[b] / 1000).toLocaleString("en-US") + "k" : "—"}</div>
                   </div>
                 ))}
@@ -84,7 +84,7 @@ export default async function Statement() {
                   {x.ledger.map((e, i) => (
                     <tr key={i} className="border-t border-line text-xs">
                       <Td>{fmtDate(e.at, s.lang)}</Td>
-                      <Td><Link href={`/billing/${e.id}`} className="font-mono text-brand">{e.ref}</Link><div className="text-slate-500">{e.text}</div></Td>
+                      <Td><Link href={`/billing/${e.id}`} className="font-mono text-brand">{e.ref}</Link><div className="text-muted">{e.text}</div></Td>
                       <Td className="text-end tabular-nums">{e.dr ? Math.round(e.dr).toLocaleString("en-US") : ""}</Td>
                       <Td className="text-end tabular-nums text-emerald-700">{e.cr ? Math.round(e.cr).toLocaleString("en-US") : ""}</Td>
                       <Td className="text-end font-medium tabular-nums">{Math.round(e.bal).toLocaleString("en-US")}</Td>

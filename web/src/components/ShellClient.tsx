@@ -21,17 +21,17 @@ export function LangToggle({ lang, labelText, className }: { lang: "en" | "ar"; 
 export function RoleSwitcher({ users, current, tier, label }: { users: { id: string; name: string; role: string; org: string }[]; current: string; tier: "COMMERCIAL" | "RESTRICTED"; label: string }) {
   const [pending, start] = useTransition();
   return (
-    <label className="inline-flex items-center gap-1 rounded-md border border-line px-2 py-1 text-xs">
+    <label className="inline-flex items-center gap-1 rounded-md border border-[color:var(--field-edge)] px-2 py-1 text-xs has-[select:focus-visible]:outline-2 has-[select:focus-visible]:outline-offset-2 has-[select:focus-visible]:outline-[color:var(--focus)]">
       <UserRound className="h-3.5 w-3.5" />
       <span className="sr-only">{label}</span>
       <select
         disabled={pending}
         value={current}
         onChange={(e) => start(() => switchUser(e.target.value, tier))}
-        className="max-w-48 bg-transparent outline-none"
+        className="max-w-48 bg-transparent focus-visible:outline-none"
       >
         {users.map((u) => (
-          <option key={u.id} value={u.id}>{u.name} — {u.role} ({u.org})</option>
+          <option key={u.id} value={u.id}>{u.name}, {u.role} ({u.org})</option>
         ))}
       </select>
     </label>

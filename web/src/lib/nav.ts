@@ -20,7 +20,7 @@ export const CLIENT_NAV: NavGroup[] = [
   { id: "agents", en: "AI agents", ar: "الوكلاء الأذكياء", items: [
     { href: "/agents", en: "Agents on my projects", ar: "الوكلاء على مشاريعي", icon: "bot" },
     { href: "/agents/photo", en: "Photo inspector", ar: "فاحص الصور", icon: "camera" },
-    { href: "/channels", en: "WhatsApp · Teams · Email", ar: "واتساب · تيمز · البريد", icon: "message" },
+    { href: "/channels", en: "WhatsApp, Teams and email", ar: "واتساب وتيمز والبريد", icon: "message" },
     { href: "/assistant", en: "Ask the assistant", ar: "اسأل المساعد", icon: "sparkles" },
   ] },
   { id: "projects", en: "Projects", ar: "المشاريع", items: [
@@ -41,7 +41,7 @@ export const CLIENT_NAV: NavGroup[] = [
   { id: "field", en: "Field & assets", ar: "الميدان والأصول", items: [
     { href: "/scaffolds", en: "Scaffold tags", ar: "بطاقات السقالات", icon: "layers" },
     { href: "/services", en: "Insulation · PFP · waterproofing", ar: "العزل · الحماية من الحريق · العزل المائي", icon: "wrench" },
-    { href: "/tags", en: "Asset tags (RFID · barcode · QR)", ar: "بطاقات الأصول (RFID · باركود · QR)", icon: "tag" },
+    { href: "/tags", en: "Asset tags (RFID, barcode, QR)", ar: "بطاقات الأصول (RFID، باركود، QR)", icon: "tag" },
     { href: "/scan", en: "Scan a tag", ar: "مسح بطاقة", icon: "scan" },
     { href: "/inspections", en: "Inspections & tests", ar: "الفحوصات والاختبارات", icon: "clipboard" },
     { href: "/equipment", en: "Access equipment & rental meter", ar: "معدات الوصول وعداد الإيجار", icon: "truck" },
@@ -94,7 +94,7 @@ export const RGS_NAV: NavGroup[] = [
   { id: "agents", en: "AI agents", ar: "الوكلاء الأذكياء", items: [
     { href: "/agents", en: "Agent oversight", ar: "الإشراف على الوكلاء", icon: "bot" },
     { href: "/agents/photo", en: "Photo inspector", ar: "فاحص الصور", icon: "camera" },
-    { href: "/channels", en: "WhatsApp · Teams · Email", ar: "واتساب · تيمز · البريد", icon: "message" },
+    { href: "/channels", en: "WhatsApp, Teams and email", ar: "واتساب وتيمز والبريد", icon: "message" },
     { href: "/assistant", en: "AI assistant", ar: "المساعد الذكي", icon: "sparkles" },
   ] },
   { id: "projects", en: "Projects & clients", ar: "المشاريع والعملاء", items: [

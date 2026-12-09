@@ -73,7 +73,7 @@ export default async function Trust() {
       <div className="grid gap-3 md:grid-cols-4">
         {LEVELS.map((lv) => (
           <div key={lv.n} className="rounded-xl border border-line bg-white p-3">
-            <div className="text-xs text-slate-500">{L("Level", "المستوى")} {lv.n}</div>
+            <div className="text-xs text-muted">{L("Level", "المستوى")} {lv.n}</div>
             <div className="font-semibold">{ar ? lv.ar : lv.en}</div>
             <ul className="mt-2 list-disc space-y-1 ps-4 text-xs text-slate-600">{(ar ? lv.unlockAr : lv.unlock).map((u) => <li key={u}>{u}</li>)}</ul>
           </div>
@@ -89,7 +89,7 @@ export default async function Trust() {
               <li key={c.en} className="flex items-center gap-2 text-sm">
                 {c.ok ? <Check className="h-4 w-4 text-tgreen" aria-label="met" /> : <X className="h-4 w-4 text-tred" aria-label="not met" />}
                 <span className="flex-1">{ar ? c.ar : c.en}</span>
-                <span className="font-mono text-xs text-slate-500">{c.val}</span>
+                <span className="font-mono text-xs text-muted">{c.val}</span>
               </li>
             ))}
           </ul>

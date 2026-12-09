@@ -52,7 +52,7 @@ export default async function Tags({ searchParams }: { searchParams: Promise<{ s
         <Table head={[L("Tag", "البطاقة"), L("Service", "الخدمة"), L("Fixed to", "مثبتة على"), L("Site", "الموقع"), L("Status", "الحالة"), L("Last read", "آخر قراءة"), L("Reads", "القراءات")]}>
           {tags.map((t) => (
             <tr key={t.id} className="border-t border-line">
-              <Td><Link href={`/tags/${t.tagNo}`} className="font-mono text-sm font-medium text-brand hover:underline">{t.tagNo}</Link><div className="font-mono text-[10px] text-muted">EPC {t.epc}</div></Td>
+              <Td><Link href={`/tags/${t.tagNo}`} className="font-mono text-sm font-medium text-brand hover:underline">{t.tagNo}</Link><div className="font-mono text-[11px] text-muted">EPC {t.epc}</div></Td>
               <Td><span className="inline-flex items-center gap-1.5 text-xs"><span className="inline-block h-2.5 w-2.5 rounded-sm" style={{ background: SERVICES[t.service].color }} />{ar ? SERVICES[t.service].ar : SERVICES[t.service].en}</span></Td>
               <Td>{ar ? t.itemAr : t.item}<div className="text-xs text-muted">{t.detail}</div></Td>
               <Td>{t.site.code}</Td>

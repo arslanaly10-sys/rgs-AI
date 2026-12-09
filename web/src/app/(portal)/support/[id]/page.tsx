@@ -6,6 +6,7 @@ import { Btn, Card, PageHeader, Pill, fmtDateTime } from "@/components/ui";
 import { label } from "@/lib/i18n";
 import { CATEGORY_LABEL, PRIORITY_LABEL, slaLeft, type TicketMsg } from "@/lib/support";
 import { closeTicket, replyTicket, resolveTicket } from "@/app/actions/support";
+import { Bot } from "lucide-react";
 
 const SIDE: Record<string, string> = { CLIENT: "bg-slate-100", RGS: "bg-blue-50 border-blue-100", AGENT: "bg-violet-50 border-violet-100" };
 
@@ -35,7 +36,7 @@ export default async function Ticket({ params }: { params: Promise<{ id: string 
         <ol className="space-y-3">
           {msgs.map((m, i) => (
             <li key={i} className={`max-w-3xl rounded-lg border border-transparent p-3 text-sm ${SIDE[m.side]} ${m.side === "CLIENT" ? "" : "ms-auto"}`}>
-              <div className="mb-1 text-xs text-slate-500">{m.side === "AGENT" ? "🤖 " : ""}<b>{m.from}</b> · {fmtDateTime(new Date(m.at), s.lang)}</div>
+              <div className="mb-1 text-xs text-muted">{m.side === "AGENT" && <Bot className="me-1 inline-block h-3.5 w-3.5 align-[-2px]" aria-hidden />}<b>{m.from}</b> · {fmtDateTime(new Date(m.at), s.lang)}</div>
               <div className="whitespace-pre-line">{m.text}</div>
             </li>
           ))}
@@ -60,7 +61,7 @@ export default async function Ticket({ params }: { params: Promise<{ id: string 
             <span>{L("RGS says this is fixed. How did we do?", "تقول RGS إن المشكلة حُلت. ما تقييمكم؟")}</span>
             <select name="rating" defaultValue="5" className="rounded border border-line px-2 py-1" aria-label={L("Rating", "التقييم")}>{[5, 4, 3, 2, 1].map((n) => <option key={n} value={n}>{"★".repeat(n)}</option>)}</select>
             <Btn>{L("Confirm & close", "تأكيد وإغلاق")}</Btn>
-            <span className="text-xs text-slate-500">{L("Not fixed? Just reply above — it reopens.", "لم تُحل؟ رد أعلاه وستعاد فتحها.")}</span>
+            <span className="text-xs text-muted">{L("Not fixed? Just reply above — it reopens.", "لم تُحل؟ رد أعلاه وستعاد فتحها.")}</span>
           </form>
         )}
       </Card>

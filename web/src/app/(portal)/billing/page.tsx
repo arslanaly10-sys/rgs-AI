@@ -42,21 +42,21 @@ export default async function Billing() {
           <Table head={[L("Invoice", "الفاتورة"), L("Contract", "العقد"), L("Period", "الفترة"), L("Amount excl. VAT", "المبلغ قبل الضريبة"), L("VAT 15 %", "ضريبة 15٪"), L("Total", "الإجمالي"), L("Due", "الاستحقاق"), L("Procurement portal", "بوابة المشتريات"), ""]}>
             {rows.map(({ v, x }) => (
               <tr key={v.id} className="border-t border-line">
-                <Td><Link href={`/billing/${v.id}`} className="font-mono text-xs text-brand">{v.invoiceNo}</Link><div className="text-[11px] text-slate-500">{fmtDate(v.invoicedAt, s.lang)}</div></Td>
-                <Td className="text-xs">{v.contract.code}{!client && <div className="text-slate-500">{v.contract.client.name}</div>}</Td>
+                <Td><Link href={`/billing/${v.id}`} className="font-mono text-xs text-brand">{v.invoiceNo}</Link><div className="text-[11px] text-muted">{fmtDate(v.invoicedAt, s.lang)}</div></Td>
+                <Td className="text-xs">{v.contract.code}{!client && <div className="text-muted">{v.contract.client.name}</div>}</Td>
                 <Td className="text-xs">{v.number.endsWith("OPENING") ? L("opening balance", "رصيد افتتاحي") : v.periodStart.toISOString().slice(0, 7)}</Td>
                 <Td className="text-end tabular-nums">{sar(x.taxable)}</Td>
-                <Td className="text-end tabular-nums text-slate-500">{sar(x.vat)}</Td>
+                <Td className="text-end tabular-nums text-muted">{sar(x.vat)}</Td>
                 <Td className="text-end font-medium tabular-nums">{sar(x.total)}</Td>
                 <Td className={`text-xs ${x.daysPastDue > 0 ? "font-semibold text-tred" : ""}`}>{x.paid ? <>{L("paid", "مدفوعة")} {fmtDate(v.paidAt, s.lang)}</> : <>{fmtDate(x.due, s.lang)}{x.daysPastDue > 0 && <div>{x.daysPastDue} {L("days late", "يوم تأخير")}</div>}</>}</Td>
-                <Td><Pill tone={x.tone}>{x.portalStatus}</Pill><div className="text-[11px] text-slate-500">{x.portal}</div></Td>
+                <Td><Pill tone={x.tone}>{x.portalStatus}</Pill><div className="text-[11px] text-muted">{x.portal}</div></Td>
                 <Td><Link href={`/billing/${v.id}`} className="text-xs text-brand">{L("View", "عرض")}</Link></Td>
               </tr>
             ))}
           </Table>
         )}
       </Card>
-      <p className="text-xs text-slate-500">{L("Demo: seller and buyer VAT numbers are fictional test values; ZATCA clearance, cryptographic stamp and Ariba / Oracle postings are simulated.", "عرض تجريبي: أرقام الضريبة وهمية؛ والتخليص مع هيئة الزكاة والترحيل إلى أريبا وأوراكل محاكاة.")}</p>
+      <p className="text-xs text-muted">{L("Demo: seller and buyer VAT numbers are fictional test values; ZATCA clearance, cryptographic stamp and Ariba / Oracle postings are simulated.", "عرض تجريبي: أرقام الضريبة وهمية؛ والتخليص مع هيئة الزكاة والترحيل إلى أريبا وأوراكل محاكاة.")}</p>
     </div>
   );
 }

@@ -5,19 +5,19 @@ import type { ServiceLine } from "@prisma/client";
 
 export const SERVICES: Record<ServiceLine, { en: string; ar: string; short: string; color: string; photo: string; blurb: { en: string; ar: string }; unit: string }> = {
   SCAFFOLDING: {
-    en: "Scaffolding & access", ar: "السقالات والوصول", short: "SCF", color: "#257de0", photo: "/img/svc-scaffolding.jpg", unit: "m³",
+    en: "Scaffolding & access", ar: "السقالات والوصول", short: "SCF", color: "var(--series-1)", photo: "/img/svc-scaffolding.jpg", unit: "m³",
     blurb: { en: "System and tube-and-coupler scaffolds, mobile towers and underhung access, with tagging and inspections.", ar: "سقالات نظامية وأنبوب ووصلة وأبراج متنقلة وسقالات معلقة، مع البطاقات والفحوصات." },
   },
   INSULATION: {
-    en: "Thermal insulation", ar: "العزل الحراري", short: "INS", color: "#00b894", photo: "/img/svc-insulation.jpg", unit: "m²",
+    en: "Thermal insulation", ar: "العزل الحراري", short: "INS", color: "var(--series-3)", photo: "/img/svc-insulation.jpg", unit: "m²",
     blurb: { en: "Hot, cold, acoustic and personnel-protection insulation with metal jacketing on pipes, vessels and equipment.", ar: "عزل ساخن وبارد وصوتي وعزل لحماية الأفراد مع تغليف معدني للأنابيب والأوعية والمعدات." },
   },
   FIREPROOFING: {
-    en: "Heat & fire proofing", ar: "مقاومة الحرارة والحريق", short: "PFP", color: "#f47230", photo: "/img/svc-fireproofing.jpg", unit: "m²",
+    en: "Heat & fire proofing", ar: "مقاومة الحرارة والحريق", short: "PFP", color: "var(--series-2)", photo: "/img/svc-fireproofing.jpg", unit: "m²",
     blurb: { en: "Passive fire protection: cementitious and intumescent epoxy coatings on structural steel, pipe racks and vessel skirts.", ar: "الحماية السلبية من الحريق: طلاءات أسمنتية وإيبوكسي منتفخ على الهياكل الفولاذية ورفوف الأنابيب وقواعد الأوعية." },
   },
   WATERPROOFING: {
-    en: "Waterproofing", ar: "العزل المائي", short: "WPF", color: "#6a4ce2", photo: "/img/svc-waterproofing.jpg", unit: "m²",
+    en: "Waterproofing", ar: "العزل المائي", short: "WPF", color: "var(--series-7)", photo: "/img/svc-waterproofing.jpg", unit: "m²",
     blurb: { en: "Torch-on bituminous and liquid PU membranes for roofs, basements, tanks and utility buildings, flood-tested.", ar: "أغشية بيتومينية بالحرارة وأغشية بولي يوريثان سائلة للأسطح والأقبية والخزانات ومباني المرافق مع اختبار الغمر." },
   },
 };

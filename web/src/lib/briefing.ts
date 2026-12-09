@@ -35,7 +35,7 @@ export async function buildBriefing(prisma: PrismaClient, siteIds: string[], hea
 
   // during: safety, quality, progress
   const during: BriefItem[] = [];
-  if (sum("redTags")) during.push({ en: `${sum("redTags")} scaffold(s) on RED tag — do not use until re-inspected`, ar: `${sum("redTags")} سقالة ببطاقة حمراء — لا تستخدم`, href: "/scaffolds", tone: "bad" });
+  if (sum("redTags")) during.push({ en: `${sum("redTags")} scaffold(s) on RED tag: do not use until re-inspected`, ar: `${sum("redTags")} سقالة ببطاقة حمراء: لا تستخدم`, href: "/scaffolds", tone: "bad" });
   if (sum("inspDue")) during.push({ en: `${sum("inspDue")} scaffold inspection(s) due — booked by the agent`, ar: `${sum("inspDue")} فحوصات سقالات مستحقة — حجزها الوكيل`, href: "/inspections", tone: "warn" });
   if (sum("openNcr")) during.push({ en: `${sum("openNcr")} open NCR(s), ${sum("qaHolds")} QA hold(s)`, ar: `${sum("openNcr")} عدم مطابقة مفتوح، ${sum("qaHolds")} إيقاف جودة`, href: "/findings", tone: "warn" });
   if (cuiRisk) during.push({ en: `${cuiRisk} insulated item(s) with CUI conditions — inspection requested`, ar: `${cuiRisk} بنود عزل بظروف تآكل — طُلب الفحص`, href: "/cui", tone: "bad" });

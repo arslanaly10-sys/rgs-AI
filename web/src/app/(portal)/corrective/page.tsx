@@ -40,7 +40,7 @@ export default async function Corrective() {
           <Td className="max-w-md">{r.action}</Td>
           <Td className="text-xs">{r.owner}</Td>
           <Td className={`text-xs ${r.status !== "DONE" && r.due && r.due.getTime() < now ? "font-semibold text-tred" : ""}`}>{r.due ? fmtDate(r.due, s.lang) : "—"}</Td>
-          <Td><Pill tone={r.status === "DONE" ? "good" : r.status === "VERIFY" ? "info" : "warn"}>{r.status === "DONE" ? L("done", "منجز") : r.status === "VERIFY" ? L("to verify", "للتحقق") : L("open", "مفتوح")}</Pill>{r.doneAt && r.status === "DONE" && <div className="text-[11px] text-slate-500">{fmtDate(r.doneAt, s.lang)}</div>}</Td>
+          <Td><Pill tone={r.status === "DONE" ? "good" : r.status === "VERIFY" ? "info" : "warn"}>{r.status === "DONE" ? L("done", "منجز") : r.status === "VERIFY" ? L("to verify", "للتحقق") : L("open", "مفتوح")}</Pill>{r.doneAt && r.status === "DONE" && <div className="text-[11px] text-muted">{fmtDate(r.doneAt, s.lang)}</div>}</Td>
           <Td>{actions && r.capaId && canClose && r.status === "OPEN" && <form action={closeCapa.bind(null, r.capaId)}><Btn variant="secondary">{L("Close", "إغلاق")}</Btn></form>}</Td>
         </tr>
       ))}

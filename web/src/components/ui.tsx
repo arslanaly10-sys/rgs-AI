@@ -40,7 +40,7 @@ export function Kpi({ label, value, sub, tone = "neutral", href }: { label: stri
   const body = (
     <div data-anim="item" className="rounded-lg border border-line bg-white p-4 transition-colors hover:border-brand/40">
       <div className="text-xs font-medium text-muted">{label}</div>
-      <div data-count className={clsx("tabular mt-1 text-2xl font-semibold", { "text-ink": tone === "neutral", "text-tgreen": tone === "good", "text-tyellow": tone === "warn", "text-tred": tone === "bad" })}>{value}</div>
+      <div data-count className={clsx("tabular mt-1 text-2xl font-semibold", { "text-ink": tone === "neutral", "text-tgreen": tone === "good", "text-tyellow-ink": tone === "warn", "text-tred": tone === "bad" })}>{value}</div>
       {sub && <div className="mt-0.5 text-xs text-muted">{sub}</div>}
     </div>
   );
@@ -48,13 +48,19 @@ export function Kpi({ label, value, sub, tone = "neutral", href }: { label: stri
 }
 
 const TAG_STYLE: Record<string, string> = {
-  GREEN: "bg-tgreen text-white",
+  GREEN: "bg-tgreen-strong text-white",
   YELLOW: "bg-tyellow text-ink",
   RED: "bg-tred text-white",
-  NONE: "bg-gray-200 text-muted",
+  NONE: "bg-gray-200 text-ink",
 };
 export function TagPill({ color, text }: { color: string; text: string }) {
   return <span className={clsx("inline-flex items-center rounded px-2 py-0.5 text-xs font-semibold", TAG_STYLE[color] ?? TAG_STYLE.NONE)}>{text}</span>;
+}
+
+/** Facts about one thing, laid out in a wrapping row with space between them (no "·" joins). */
+export function Meta({ items, className = "" }: { items: ReactNode[]; className?: string }) {
+  const shown = items.filter((x) => x !== null && x !== undefined && x !== false && x !== "");
+  return <ul className={`flex flex-wrap gap-x-3 gap-y-0.5 ${className}`}>{shown.map((x, i) => <li key={i}>{x}</li>)}</ul>;
 }
 
 export function Pill({ children, tone = "neutral" }: { children: ReactNode; tone?: "neutral" | "good" | "warn" | "bad" | "info" | "ai" | "restricted" }) {

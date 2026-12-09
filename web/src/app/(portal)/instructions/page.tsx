@@ -66,14 +66,14 @@ export default async function Instructions() {
                 <span className="mt-1 h-3 w-3 shrink-0 rounded-full" style={{ background: SERVICES[r.service].color }} aria-hidden />
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-mono text-xs text-slate-500">{r.number}</span>
+                    <span className="font-mono text-xs text-muted">{r.number}</span>
                     <span className="font-medium">{r.title}</span>
                     <Pill tone={TONE[r.status as keyof typeof TONE] ?? "neutral"}>{LBL[r.status]?.[ar ? 1 : 0] ?? r.status}</Pill>
                     {r.costImpact && <Pill tone="warn">{L("cost impact", "أثر مالي")}</Pill>}
                     {r.timeImpact && <Pill tone="warn">{L("time impact", "أثر زمني")}</Pill>}
                   </div>
                   {r.body && <p className="mt-1 text-sm text-slate-600">{r.body}</p>}
-                  <div className="mt-1 text-xs text-slate-500">
+                  <div className="mt-1 text-xs text-muted">
                     <a className="text-brand" href={`/projects/${r.siteId}`}>{r.site.code}</a> · {L("issued by", "أصدرها")} {r.issuedBy} · {fmtDateTime(r.issuedAt, s.lang)}
                     {r.ackAt && <> · {L("acknowledged by", "استلمها")} {r.ackBy} {L("after", "بعد")} {Math.max(1, Math.round((r.ackAt.getTime() - r.issuedAt.getTime()) / 60000))} min</>}
                   </div>

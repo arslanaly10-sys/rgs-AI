@@ -18,7 +18,7 @@ export function DueCell({ due, done, lang }: { due: Date; done: boolean; lang: s
   return (
     <span>
       {fmtDate(due, lang)}
-      {txt && <span className={`ms-1 text-xs ${n < 0 ? "text-tred" : n <= 1 ? "text-amber-600" : "text-slate-500"}`}>({txt})</span>}
+      {txt && <span className={`ms-1 text-xs ${n < 0 ? "text-tred" : n <= 1 ? "text-amber-600" : "text-muted"}`}>({txt})</span>}
     </span>
   );
 }
@@ -33,11 +33,11 @@ export function CommitmentTable({ rows, lang, canAct }: { rows: (Commitment & { 
           <Td><a href={`/projects/${c.siteId}`} className="font-mono text-xs text-brand">{c.site.code}</a></Td>
           <Td>
             <div className="font-medium">{c.title}</div>
-            {c.ref && <div className="font-mono text-xs text-slate-500">{c.ref}</div>}
+            {c.ref && <div className="font-mono text-xs text-muted">{c.ref}</div>}
           </Td>
-          <Td>{c.owner}<div className="text-xs text-slate-500">{PARTY[c.party]?.[ar ? 1 : 0]}</div></Td>
+          <Td>{c.owner}<div className="text-xs text-muted">{PARTY[c.party]?.[ar ? 1 : 0]}</div></Td>
           <Td><DueCell due={c.dueAt} done={c.status === "DONE"} lang={lang} /></Td>
-          <Td><Pill tone={C_TONE[c.status as keyof typeof C_TONE] ?? "neutral"}>{C_LABEL[c.status]?.[ar ? 1 : 0] ?? c.status}</Pill>{c.doneAt && <div className="text-xs text-slate-500">{fmtDate(c.doneAt, lang)}</div>}</Td>
+          <Td><Pill tone={C_TONE[c.status as keyof typeof C_TONE] ?? "neutral"}>{C_LABEL[c.status]?.[ar ? 1 : 0] ?? c.status}</Pill>{c.doneAt && <div className="text-xs text-muted">{fmtDate(c.doneAt, lang)}</div>}</Td>
           <Td className="max-w-xs text-xs text-slate-600">{c.impact}</Td>
           <Td>
             {canAct(c) && c.status !== "DONE" && (
