@@ -6,6 +6,7 @@ import { getLang } from "@/lib/session";
 import { tr, label } from "@/lib/i18n";
 import { webLogin } from "@/app/actions/auth";
 import { Hero } from "@/components/Hero";
+import SpotlightCard from "@/components/bits/SpotlightCard";
 
 export default async function Login() {
   const lang = await getLang();
@@ -31,7 +32,7 @@ export default async function Login() {
           <p className="mt-1 text-sm text-muted">{lang === "ar" ? "كل الأسماء والبيانات وهمية. اختر أي شخص لترى البوابة من منظوره." : "Every name and number is fictional. Pick anyone to see the portal through their eyes."}</p>
         </div>
         <div className="grid gap-6 md:grid-cols-2">
-          <section data-anim="card" className="rounded-xl border border-line bg-white p-5">
+          <SpotlightCard data-anim="card" theme="light" spotlightColor="var(--brand)" intensity={0.35} spotlightSize={320} className="rounded-xl p-5">
             <h2 className="flex items-center gap-2 text-sm font-semibold"><Cloud className="h-4 w-4 text-brand" />{t("loginWeb")}</h2>
             <p className="mt-1 text-xs text-muted">{lang === "ar" ? "للعملاء وموظفي المكتب. يُعرض المستوى التجاري فقط مع إخفاء البيانات الشخصية." : "For clients and office staff. Commercial tier only; personal data is masked."}</p>
             <h3 className="mt-4 mb-2 text-xs font-medium text-muted">RGS</h3>
@@ -41,8 +42,8 @@ export default async function Login() {
             <button disabled className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-lg border border-dashed border-line px-3 py-2 text-xs text-muted" title="Simulated: federates with each client's identity provider in the real build">
               <KeyRound className="h-3.5 w-3.5" />{t("ssoButton")} ({lang === "ar" ? "محاكاة" : "simulated"})
             </button>
-          </section>
-          <section data-anim="card" className="rounded-xl border border-line bg-white p-5">
+          </SpotlightCard>
+          <SpotlightCard data-anim="card" theme="light" spotlightColor="var(--brand)" intensity={0.35} spotlightSize={320} className="rounded-xl p-5">
             <h2 className="flex items-center gap-2 text-sm font-semibold"><Lock className="h-4 w-4 text-restricted" />{t("loginKiosk")}</h2>
             <p className="mt-1 text-xs text-muted">{lang === "ar" ? "أجهزة ثابتة وأجهزة لوحية معتمدة للمنطقة 1 فقط. لا أجهزة شخصية. البطاقة + الرقم السري." : "Fixed terminals and registered Zone 1 tablets only. No personal devices. Badge + PIN."}</p>
             <Link href="/kiosk" className="mt-4 inline-flex w-full items-center justify-center rounded-lg bg-restricted px-4 py-3 text-sm font-semibold text-white hover:opacity-90">
@@ -56,7 +57,7 @@ export default async function Login() {
                 ))}
               </ul>
             </div>
-          </section>
+          </SpotlightCard>
         </div>
       </Motion>
     </div>

@@ -107,6 +107,9 @@ Keys are entered only in the Vercel dashboard — never in the code, the chat or
   and print always shows everything.
 - Login hero (`web/src/components/Hero.tsx` + `HeroFx.tsx`): original design with live numbers from the database (same
   tag-compliance rule as the dashboard), product cards over a credited site photo, SplitText word reveal, pointer parallax.
+- Three components from [React Bits](https://github.com/DavidHDev/react-bits) in `web/src/components/bits/` (MIT +
+  Commons Clause, licence alongside): SpotlightCard on the sign-in cards, Magnet on the hero buttons, ShinyText on the
+  hero label. All three respect reduced motion; Magnet ignores touch.
 - Claude API via the official `@anthropic-ai/sdk`, structured JSON outputs, server-side model fallback.
 - **The "local model" is a label.** The proposal routes restricted/PII data to an on-premises model. In this
   demo Claude serves both routes; the route is recorded on every AI action so the governance story is visible.

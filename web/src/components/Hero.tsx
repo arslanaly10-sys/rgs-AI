@@ -1,5 +1,7 @@
 // Login hero: headline, live numbers from the demo database, and product cards floating over a site photo.
 // Original design; motion in HeroFx. Photo: Wikimedia Commons, CC BY-SA 3.0 (credited on the image).
+import Magnet from "@/components/bits/Magnet";
+import ShinyText from "@/components/bits/ShinyText";
 import Link from "next/link";
 import { ArrowDown, Bot, MonitorSmartphone, ShieldCheck, Undo2 } from "lucide-react";
 import { prisma } from "@/lib/db";
@@ -64,7 +66,7 @@ export async function Hero({ lang, appName, appSub, langLabel }: { lang: "en" | 
           <div>
             <span data-hero="eyebrow" className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs ring-1 ring-white/15">
               <span className="relative flex h-2 w-2"><span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent opacity-60 motion-reduce:hidden" /><span className="relative inline-flex h-2 w-2 rounded-full bg-accent" /></span>
-              {L("Client portal · Eastern Province demo", "بوابة العملاء · عرض المنطقة الشرقية")}
+              <ShinyText color="rgba(255,255,255,0.8)" shineColor="#ffffff" speed={3} delay={2}>{L("Client portal · Eastern Province demo", "بوابة العملاء · عرض المنطقة الشرقية")}</ShinyText>
             </span>
             <h1 data-split className="mt-5 text-4xl font-semibold leading-[1.08] tracking-tight md:text-6xl">
               {L("Every scaffold, crew and permit.", "كل سقالة وطاقم وتصريح.")} <span className="text-accent">{L("Live.", "مباشرة.")}</span>
@@ -78,14 +80,18 @@ export async function Hero({ lang, appName, appSub, langLabel }: { lang: "en" | 
             <div className="mt-7 flex flex-wrap gap-3">
               {/* GSAP animates the wrappers, never the buttons: the buttons keep their own CSS hover transitions. */}
               <span data-hero="cta" className="inline-flex">
+                <Magnet padding={40} magnetStrength={6} maxOffset={6} exclusive>
                 <a href="#signin" className="inline-flex items-center gap-2 rounded-lg bg-accent px-5 py-3 text-sm font-semibold text-ink shadow-lg shadow-black/20 transition-transform hover:-translate-y-0.5">
                   {L("Choose a demo user", "اختر مستخدمًا تجريبيًا")}<ArrowDown className="h-4 w-4" />
                 </a>
+              </Magnet>
               </span>
               <span data-hero="cta" className="inline-flex">
+                <Magnet padding={40} magnetStrength={6} maxOffset={6} exclusive>
                 <Link href="/kiosk" className="inline-flex items-center gap-2 rounded-lg px-5 py-3 text-sm font-semibold ring-1 ring-white/30 transition-colors hover:bg-white/10">
                   <MonitorSmartphone className="h-4 w-4" />{L("Open site terminal", "افتح جهاز الموقع")}
                 </Link>
+              </Magnet>
               </span>
             </div>
             <dl className="mt-10 grid grid-cols-2 gap-x-6 gap-y-5 border-t border-white/10 pt-6 sm:grid-cols-4">
