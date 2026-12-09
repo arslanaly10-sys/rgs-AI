@@ -7,6 +7,12 @@ if [ -z "${DATABASE_URL:-}" ]; then
   exit 1
 fi
 DIRECT="${DATABASE_URL_UNPOOLED:-${POSTGRES_URL_NON_POOLING:-$DATABASE_URL}}"
+# All demo tables live in their own Postgres schema (DB_SCHEMA, default rgs_portal), so a database that already
+# holds another app's tables in "public" is never touched. db push is run WITHOUT --accept-data-loss on purpose:
+# if it would ever drop data, the build stops instead.
+SCHEMA="${DB_SCHEMA:-rgs_portal}"
+case "$DIRECT" in *schema=*) ;; *\?*) DIRECT="$DIRECT&schema=$SCHEMA" ;; *) DIRECT="$DIRECT?schema=$SCHEMA" ;; esac
+echo "Using Postgres schema: $SCHEMA"
 npx prisma generate
 DATABASE_URL="$DIRECT" npx prisma db push --skip-generate
 DATABASE_URL="$DIRECT" npx tsx prisma/seed-if-empty.ts

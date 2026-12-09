@@ -17,7 +17,9 @@ test("revisions step numerically or alphabetically", () => {
 
 import { runtimeDbUrl } from "../src/lib/db";
 test("pooled Neon URLs get pgbouncer flags, others unchanged", () => {
-  assert.equal(runtimeDbUrl("postgresql://u:p@localhost:5432/rgs"), "postgresql://u:p@localhost:5432/rgs");
-  assert.equal(runtimeDbUrl("postgresql://u:p@ep-x-pooler.eu-central-1.aws.neon.tech/db?sslmode=require"), "postgresql://u:p@ep-x-pooler.eu-central-1.aws.neon.tech/db?sslmode=require&pgbouncer=true&connection_limit=1");
-  assert.equal(runtimeDbUrl("postgresql://u:p@ep-x-pooler.neon.tech/db?pgbouncer=true"), "postgresql://u:p@ep-x-pooler.neon.tech/db?pgbouncer=true");
+  assert.equal(runtimeDbUrl("postgresql://u:p@localhost:5432/rgs", ""), "postgresql://u:p@localhost:5432/rgs");
+  assert.equal(runtimeDbUrl("postgresql://u:p@ep-x-pooler.eu-central-1.aws.neon.tech/db?sslmode=require", ""), "postgresql://u:p@ep-x-pooler.eu-central-1.aws.neon.tech/db?sslmode=require&pgbouncer=true&connection_limit=1");
+  assert.equal(runtimeDbUrl("postgresql://u:p@ep-x-pooler.neon.tech/db?pgbouncer=true", ""), "postgresql://u:p@ep-x-pooler.neon.tech/db?pgbouncer=true&connection_limit=1");
+  assert.equal(runtimeDbUrl("postgresql://u:p@ep-x-pooler.neon.tech/db?sslmode=require", "rgs_portal"), "postgresql://u:p@ep-x-pooler.neon.tech/db?sslmode=require&schema=rgs_portal&pgbouncer=true&connection_limit=1");
+  assert.equal(runtimeDbUrl("postgresql://u:p@localhost:5432/rgs", ""), "postgresql://u:p@localhost:5432/rgs");
 });
