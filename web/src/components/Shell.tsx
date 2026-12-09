@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Bell, Building2, ClipboardCheck, FileClock, HardHat, LayoutDashboard, Layers, LogOut, Package, ShieldCheck, Sparkles, TrendingUp, Users, WifiOff, Lock, Cloud, Inbox, Settings, Atom, PieChart } from "lucide-react";
+import { Bell, Building2, ClipboardCheck, FileClock, HardHat, LayoutDashboard, Layers, LogOut, Package, ShieldCheck, Sparkles, TrendingUp, Users, WifiOff, Lock, Cloud, Inbox, Settings, Atom, PieChart, Wrench, Receipt, ShieldPlus, FileCheck2, ScanLine, GraduationCap } from "lucide-react";
 import type { Session } from "@/lib/session";
 import { isClient } from "@/lib/session";
 import { prisma } from "@/lib/db";
@@ -15,8 +15,14 @@ const NAV: NavItem[] = [
   { href: "/", key: "dashboard", icon: LayoutDashboard },
   { href: "/insights", key: "insights", icon: PieChart, roles: ["ADMIN", "RGS_MANAGER", "SUPERVISOR", "CLIENT_ADMIN", "CLIENT_REP"] },
   { href: "/scaffolds", key: "scaffolds", icon: Layers },
+  { href: "/services", key: "services", icon: Wrench },
+  { href: "/commercial", key: "commercial", icon: Receipt, roles: ["ADMIN", "RGS_MANAGER", "CLIENT_ADMIN", "CLIENT_REP"] },
+  { href: "/hse", key: "hse", icon: ShieldPlus },
+  { href: "/permits", key: "permits", icon: FileCheck2, roles: ["ADMIN", "RGS_MANAGER", "SUPERVISOR", "INSPECTOR", "CLIENT_ADMIN", "CLIENT_REP", "CLIENT_INSPECTOR"] },
+  { href: "/access", key: "access", icon: ScanLine, roles: ["ADMIN", "RGS_MANAGER", "SUPERVISOR", "HR", "CLIENT_ADMIN", "CLIENT_REP", "CLIENT_INSPECTOR"] },
   { href: "/workforce", key: "workforce", icon: HardHat, roles: ["ADMIN", "RGS_MANAGER", "SUPERVISOR", "HR", "INSPECTOR", "CLIENT_ADMIN", "CLIENT_REP", "CLIENT_INSPECTOR"] },
   { href: "/progress", key: "progress", icon: TrendingUp, roles: ["ADMIN", "RGS_MANAGER", "SUPERVISOR", "CLIENT_ADMIN", "CLIENT_REP"] },
+  { href: "/workforce/training", key: "training", icon: GraduationCap, roles: ["ADMIN", "RGS_MANAGER", "HR"] },
   { href: "/materials", key: "materials", icon: Package, roles: ["ADMIN", "RGS_MANAGER", "STOREKEEPER", "SUPERVISOR"] },
   { href: "/requests", key: "requests", icon: Inbox },
   { href: "/assistant", key: "assistant", icon: Sparkles },

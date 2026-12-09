@@ -3,6 +3,7 @@
 import { PrismaClient, ScaffoldStatus, TagColor, VariationStatus } from "@prisma/client";
 import { recomputeAlerts } from "./alerts";
 import { DOCUMENTS } from "./sample-docs";
+import { EXTRA_TABLES, seedExtra } from "./seed-extra";
 
 const DAY = 86_400_000;
 const now = () => new Date();
@@ -40,7 +41,7 @@ export async function seed(prisma: PrismaClient) {
     "clientRequest", "erpSync", "transfer", "stock", "location", "materialItem", "variation", "timeEntry", "siteReport", "inspection", "scaffold",
     "crewAssignment", "certification", "worker", "user", "site", "contract", "organization",
   ] as const;
-  for (const t of tables) {
+  for (const t of [...EXTRA_TABLES, ...tables]) {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     await (prisma as any)[t].deleteMany();
   }
@@ -455,6 +456,8 @@ export async function seed(prisma: PrismaClient) {
     // conflict: the second scaffold was ALSO inspected online after the offline signature
     await prisma.inspection.create({ data: { scaffoldId: safSc[1].id, inspectorId: "u-insp", form: "9614", checklist: {}, result: "GREEN", notes: "Re-inspected after crew change (online).", signedAt: new Date(Date.now() - 1 * 3600000), deviceId: "TAB-SAF-01" } });
   }
+
+  await seedExtra(prisma, r);
 
   await recomputeAlerts(prisma);
 }

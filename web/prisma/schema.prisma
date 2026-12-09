@@ -34,7 +34,7 @@ enum Tier {
 }
 
 model Organization {
-  id        String     @id
+  id        String          @id
   name      String
   nameAr    String
   type      OrgType
@@ -45,26 +45,35 @@ model Organization {
 }
 
 model Contract {
-  id         String       @id
-  code       String       @unique
-  title      String
-  titleAr    String
-  clientId   String
-  client     Organization @relation(fields: [clientId], references: [id])
-  sites      Site[]
-  variations Variation[]
+  id               String        @id
+  code             String        @unique
+  title            String
+  titleAr          String
+  clientId         String
+  client           Organization  @relation(fields: [clientId], references: [id])
+  sites            Site[]
+  variations       Variation[]
+  valueSar         Float         @default(0)
+  retentionPct     Float         @default(10)
+  paymentTermsDays Int           @default(60)
+  startDate        DateTime?
+  endDate          DateTime?
+  services         ServiceLine[]
+  rates            RateLine[]
+  valuations       Valuation[]
+  packages         WorkPackage[]
 }
 
 model Site {
-  id            String          @id
-  code          String          @unique
+  id            String           @id
+  code          String           @unique
   name          String
   nameAr        String
   area          String
-  offshore      Boolean         @default(false)
-  online        Boolean         @default(true)
+  offshore      Boolean          @default(false)
+  online        Boolean          @default(true)
   contractId    String
-  contract      Contract        @relation(fields: [contractId], references: [id])
+  contract      Contract         @relation(fields: [contractId], references: [id])
   requiredCerts String[]
   scaffolds     Scaffold[]
   reports       SiteReport[]
@@ -76,43 +85,63 @@ model Site {
   variations    Variation[]
   location      Location?
   offlineQueue  OfflineItem[]
+  packages      WorkPackage[]
+  permits       Permit[]
+  incidents     Incident[]
+  toolbox       ToolboxTalk[]
+  wind          WindReading[]
+  zones         Zone[]
+  windLimitMs   Float            @default(12)
+  photo         String?
 }
 
 model User {
-  id         String       @id
-  name       String
-  nameAr     String
-  email      String       @unique
-  role       Role
-  clientRole String? // viewer | approver | requester | site_inspector (client users)
-  orgId      String
-  org        Organization @relation(fields: [orgId], references: [id])
-  badgeId    String       @unique
-  pin        String
-  siteIds    String[] // sites a client inspector's badge is registered for
-  active     Boolean      @default(true)
-  title      String       @default("")
+  id          String       @id
+  name        String
+  nameAr      String
+  email       String       @unique
+  role        Role
+  clientRole  String? // viewer | approver | requester | site_inspector (client users)
+  orgId       String
+  org         Organization @relation(fields: [orgId], references: [id])
+  badgeId     String       @unique
+  pin         String
+  siteIds     String[] // sites a client inspector's badge is registered for
+  active      Boolean      @default(true)
+  title       String       @default("")
+  loginFails  Int          @default(0)
+  lockedUntil DateTime?
 }
 
 model Worker {
-  id              String           @id
-  empNo           String           @unique
-  name            String
-  nameAr          String
-  nationality     String
-  saudi           Boolean
-  trade           String
-  iqamaNo         String
-  iqamaExpiry     DateTime
-  passportNo      String
-  medicalStatus   String // FIT | UNFIT | PENDING
-  medicalExpiry   DateTime
-  medicalNotes    String           @default("")
-  biometricOptIn  Boolean          @default(false)
-  certifications  Certification[]
-  crew            CrewAssignment[]
-  timeEntries     TimeEntry[]
-  consents        Consent[]
+  id             String           @id
+  empNo          String           @unique
+  name           String
+  nameAr         String
+  nationality    String
+  saudi          Boolean
+  trade          String
+  iqamaNo        String
+  iqamaExpiry    DateTime
+  passportNo     String
+  medicalStatus  String // FIT | UNFIT | PENDING
+  medicalExpiry  DateTime
+  medicalNotes   String           @default("")
+  biometricOptIn Boolean          @default(false)
+  rfidUid        String?          @unique
+  gatePassNo     String?
+  gatePassExpiry DateTime?
+  inductionSites String[]
+  rotation       String           @default("ON") // ON | LEAVE | OFF_ROTATION
+  rotationUntil  DateTime?
+  photo          String?
+  basicSalarySar Float            @default(2500)
+  accessEvents   AccessEvent[]
+  renewals       RenewalTask[]
+  certifications Certification[]
+  crew           CrewAssignment[]
+  timeEntries    TimeEntry[]
+  consents       Consent[]
 }
 
 model Certification {
@@ -179,6 +208,11 @@ model Scaffold {
   inspectionReason String?
   requestedBy      String?
   createdAt        DateTime       @default(now())
+  erectedAt        DateTime?
+  dismantledAt     DateTime?
+  permitNo         String?
+  workOrderNo      String?
+  photo            String?
   inspections      Inspection[]
 }
 
@@ -215,11 +249,11 @@ model SiteReport {
 }
 
 model TimeEntry {
-  id         String   @id @default(cuid())
+  id         String    @id @default(cuid())
   workerId   String
-  worker     Worker   @relation(fields: [workerId], references: [id])
+  worker     Worker    @relation(fields: [workerId], references: [id])
   siteId     String
-  site       Site     @relation(fields: [siteId], references: [id])
+  site       Site      @relation(fields: [siteId], references: [id])
   date       DateTime
   badgeIn    DateTime
   badgeOut   DateTime?
@@ -283,6 +317,8 @@ model Stock {
   expectedQty Int
   countedQty  Int?
   countedAt   DateTime?
+  damagedQty  Int          @default(0)
+  reservedQty Int          @default(0)
 
   @@unique([itemId, locationId])
 }
@@ -323,6 +359,12 @@ model ClientRequest {
   status      String // OPEN | ACCEPTED | CLOSED
   createdById String
   createdAt   DateTime     @default(now())
+  service     ServiceLine  @default(SCAFFOLDING)
+  slaHours    Int          @default(48)
+  acceptedAt  DateTime?
+  closedAt    DateTime?
+  workOrderNo String?
+  comments    Json         @default("[]")
 }
 
 model Alert {
@@ -363,6 +405,8 @@ model AuditLog {
   entityId String
   detail   Json?
   ai       Boolean  @default(false)
+  prevHash String?
+  hash     String?
 }
 
 model Device {
@@ -378,7 +422,7 @@ model Device {
 }
 
 model Document {
-  id         String  @id
+  id         String   @id
   title      String
   titleAr    String
   kind       String // PROCEDURE | METHOD_STATEMENT | CONTRACT | SPEC
@@ -410,13 +454,13 @@ model Consent {
 }
 
 model DataRequest {
-  id        String    @id @default(cuid())
-  number    String    @unique
-  subject   String
-  kind      String // ACCESS | CORRECTION | DELETION
-  status    String
+  id         String   @id @default(cuid())
+  number     String   @unique
+  subject    String
+  kind       String // ACCESS | CORRECTION | DELETION
+  status     String
   receivedAt DateTime
-  dueAt     DateTime
+  dueAt      DateTime
 }
 
 model ComplianceControl {
@@ -447,4 +491,239 @@ model OfflineItem {
   createdAt DateTime  @default(now())
   syncedAt  DateTime?
   conflict  Boolean   @default(false)
+}
+
+// ------------------------------------------------------------------ service lines & commercial
+enum ServiceLine {
+  SCAFFOLDING
+  INSULATION
+  FIREPROOFING
+  WATERPROOFING
+}
+
+model RateLine {
+  id            String      @id
+  contractId    String
+  contract      Contract    @relation(fields: [contractId], references: [id])
+  service       ServiceLine
+  code          String
+  description   String
+  descriptionAr String
+  unit          String // m3 | m3-week | m2 | lm | h
+  rateSar       Float
+}
+
+model WorkPackage {
+  id           String            @id
+  number       String            @unique
+  siteId       String
+  site         Site              @relation(fields: [siteId], references: [id])
+  contractId   String
+  contract     Contract          @relation(fields: [contractId], references: [id])
+  service      ServiceLine
+  title        String
+  titleAr      String
+  location     String
+  system       String
+  spec         Json
+  unit         String
+  plannedQty   Float
+  doneQty      Float             @default(0)
+  rateCode     String?
+  status       String // PLANNED | PERMIT_PENDING | IN_PROGRESS | QA_HOLD | COMPLETED | HANDED_OVER
+  permitNo     String?
+  workOrderNo  String?
+  startDate    DateTime
+  dueDate      DateTime
+  photo        String?
+  holdReason   String?
+  handedOverAt DateTime?
+  handedOverBy String?
+  createdAt    DateTime          @default(now())
+  progress     PackageProgress[]
+  tests        QaTest[]
+}
+
+model PackageProgress {
+  id        String      @id @default(cuid())
+  packageId String
+  package   WorkPackage @relation(fields: [packageId], references: [id], onDelete: Cascade)
+  date      DateTime
+  qty       Float
+  manHours  Float
+  note      String      @default("")
+  byId      String
+}
+
+model QaTest {
+  id            String      @id @default(cuid())
+  packageId     String
+  package       WorkPackage @relation(fields: [packageId], references: [id], onDelete: Cascade)
+  seq           Int
+  kind          String // e.g. SURFACE_PREP | DFT | HOLIDAY | ADHESION | FLOOD_TEST | JACKET_SEAL | THERMOGRAPHY | VISUAL
+  name          String
+  nameAr        String
+  criteria      String
+  value         String?
+  result        String      @default("PENDING") // PENDING | PASS | FAIL
+  holdPoint     Boolean     @default(false)
+  clientWitness Boolean     @default(false)
+  witnessedBy   String?
+  at            DateTime?
+  byId          String?
+}
+
+model Valuation {
+  id            String    @id
+  number        String    @unique
+  contractId    String
+  contract      Contract  @relation(fields: [contractId], references: [id])
+  periodStart   DateTime
+  periodEnd     DateTime
+  status        String // DRAFT | SUBMITTED | CERTIFIED | INVOICED | PAID
+  lines         Json
+  grossSar      Float
+  retentionSar  Float
+  netSar        Float
+  submittedAt   DateTime?
+  certifiedAt   DateTime?
+  certifiedById String?
+  invoiceNo     String?
+  invoicedAt    DateTime?
+  paidAt        DateTime?
+  comment       String?
+  createdAt     DateTime  @default(now())
+}
+
+// ------------------------------------------------------------------ HSE & permits
+model Permit {
+  id              String    @id
+  number          String    @unique
+  siteId          String
+  site            Site      @relation(fields: [siteId], references: [id])
+  type            String // COLD_WORK | HOT_WORK | CONFINED_SPACE | WORK_AT_HEIGHT
+  description     String
+  issuer          String
+  receiverId      String?
+  validFrom       DateTime
+  validTo         DateTime
+  status          String // REQUESTED | ISSUED | SUSPENDED | CLOSED
+  gasTestRequired Boolean   @default(false)
+  gasTestAt       DateTime?
+  gasReading      String?
+  scaffoldId      String?
+  packageId       String?
+  zoneId          String?
+  suspendedReason String?
+  createdAt       DateTime  @default(now())
+}
+
+model Incident {
+  id              String   @id
+  number          String   @unique
+  siteId          String
+  site            Site     @relation(fields: [siteId], references: [id])
+  at              DateTime
+  kind            String // NEAR_MISS | UNSAFE_CONDITION | UNSAFE_ACT | FIRST_AID | MEDICAL_TREATMENT | RESTRICTED_WORK | LTI | PROPERTY_DAMAGE
+  severity        String // LOW | MEDIUM | HIGH
+  title           String
+  description     String
+  reportedById    String
+  workerId        String?
+  immediateAction String   @default("")
+  rootCause       String?
+  status          String // OPEN | INVESTIGATING | CLOSED
+  clientNotified  Boolean  @default(false)
+  createdAt       DateTime @default(now())
+  actions         Capa[]
+}
+
+model Capa {
+  id         String    @id @default(cuid())
+  incidentId String
+  incident   Incident  @relation(fields: [incidentId], references: [id], onDelete: Cascade)
+  action     String
+  owner      String
+  dueAt      DateTime
+  status     String    @default("OPEN") // OPEN | DONE
+  closedAt   DateTime?
+}
+
+model ToolboxTalk {
+  id          String   @id @default(cuid())
+  siteId      String
+  site        Site     @relation(fields: [siteId], references: [id])
+  date        DateTime
+  topic       String
+  topicAr     String
+  conductedBy String
+  attendeeIds String[]
+}
+
+model WindReading {
+  id      String   @id @default(cuid())
+  siteId  String
+  site    Site     @relation(fields: [siteId], references: [id])
+  at      DateTime
+  speedMs Float
+  gustMs  Float
+  source  String   @default("SENSOR") // SENSOR | MANUAL
+  action  String?
+}
+
+// ------------------------------------------------------------------ access control (RFID / barcode / QR)
+model Zone {
+  id             String        @id
+  siteId         String
+  site           Site          @relation(fields: [siteId], references: [id])
+  code           String        @unique
+  name           String
+  nameAr         String
+  level          String // GENERAL | RESTRICTED | HAZARDOUS
+  requiredCerts  String[]
+  requiresPermit Boolean       @default(false)
+  maxOccupancy   Int
+  readerId       String
+  readerKind     String        @default("RFID") // RFID | BARCODE | QR | MIXED
+  photo          String?
+  events         AccessEvent[]
+}
+
+model AccessEvent {
+  id         String   @id @default(cuid())
+  at         DateTime @default(now())
+  zoneId     String
+  zone       Zone     @relation(fields: [zoneId], references: [id])
+  workerId   String?
+  worker     Worker?  @relation(fields: [workerId], references: [id])
+  credential String // RFID | BARCODE | QR | MANUAL
+  raw        String
+  direction  String // IN | OUT
+  result     String // GRANTED | DENIED
+  reasons    String[]
+  deviceId   String
+}
+
+model Muster {
+  id           String    @id @default(cuid())
+  siteId       String
+  startedAt    DateTime  @default(now())
+  endedAt      DateTime?
+  startedBy    String
+  reason       String
+  accountedIds String[]
+}
+
+model RenewalTask {
+  id        String   @id @default(cuid())
+  workerId  String
+  worker    Worker   @relation(fields: [workerId], references: [id])
+  kind      String // IQAMA | MEDICAL | GATE_PASS | CERT
+  certType  String?
+  dueAt     DateTime
+  status    String   @default("OPEN") // OPEN | SUBMITTED | DONE
+  owner     String
+  costSar   Float    @default(0)
+  note      String   @default("")
+  createdAt DateTime @default(now())
 }
