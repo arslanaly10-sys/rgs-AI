@@ -273,6 +273,40 @@ export async function seedClients(prisma: PrismaClient, hashPin: (p: string) => 
     ],
   });
 
+  // ---- a package already handed over, so the handover page shows the end state ----
+  await prisma.workPackage.create({
+    data: {
+      id: "wp-ngh-ins-0", number: "WP-NGH-GOSP2-001", siteId: "ngh", contractId: "c-arc", service: "INSULATION",
+      title: "Hot insulation — crude heater H-101 outlet lines", titleAr: "عزل ساخن — خطوط مخرج السخان H-101", location: "GOSP-2 heater area", system: "Mineral wool 100 mm + aluminium jacket",
+      spec: { material: "Mineral wool", thicknessMm: 100, jacket: "Aluminium 0.8 mm" }, unit: "m²", plannedQty: 210, doneQty: 210, rateCode: "INS-HOT", status: "HANDED_OVER",
+      startDate: days(-62), dueDate: days(-20), photo: "/img/svc-insulation.jpg", handedOverAt: days(-18), handedOverBy: "Sara Al-Ghamdi (Saudi Aramco)",
+      tests: { create: [
+        { seq: 1, kind: "SURFACE_PREP", name: "Surface clean & dry", nameAr: "نظافة وجفاف السطح", criteria: "No rust, oil or moisture", value: "OK", result: "PASS", at: days(-55) },
+        { seq: 2, kind: "VISUAL", name: "Thickness check (pin gauge)", nameAr: "فحص السماكة", criteria: "≥ 100 mm", value: "102 mm avg", result: "PASS", holdPoint: true, clientWitness: true, witnessedBy: "Hassan Al-Zahrani (Saudi Aramco)", at: days(-30) },
+        { seq: 3, kind: "JACKET_SEAL", name: "Jacket laps & sealing", nameAr: "تراكب وإحكام الغلاف", criteria: "Laps shed water, sealed", value: "OK", result: "PASS", clientWitness: true, witnessedBy: "Hassan Al-Zahrani (Saudi Aramco)", at: days(-24) },
+        { seq: 4, kind: "THERMOGRAPHY", name: "Thermographic survey at operating temp", nameAr: "مسح حراري", criteria: "Skin ≤ 60 °C", value: "48 °C max", result: "PASS", at: days(-21) },
+      ] },
+    },
+  });
+
+  // ---- history: commitments kept (and a few kept late) over the past months, so on-time rates mean something ----
+  const kept: [string, string, string, string, number, number][] = [
+    // site, title, owner, kind, due (days), doneOffset (days after due; negative = early)
+    ["abq", "Scaffold design for E-301 bay submitted", "Sameer Khan", "COMMITMENT", -60, -2], ["abq", "Crew of 24 mobilised with H2S cards", "Ahmed Al-Harbi", "COMMITMENT", -55, 0],
+    ["abq", "Asset tags printed and readers registered", "Mariam Al-Shehri", "COMMITMENT", -50, -1], ["abq", "ITP for hot insulation issued", "Hesham Nabil", "COMMITMENT", -45, 1],
+    ["abq", "October valuation submitted with measured quantities", "Tariq Mahmood", "COMMITMENT", -38, 0], ["abq", "Laydown area handed over", "Aramco operations", "DEPENDENCY", -58, 2],
+    ["ngh", "Separator V-220 access scaffold erected", "Ahmed Al-Harbi", "COMMITMENT", -30, -1], ["ngh", "Inspection of 18 scaffolds after sandstorm", "Ramesh Kumar", "COMMITMENT", -21, 0],
+    ["ngh", "Isolation of V-220 for insulation strip-out", "Aramco operations", "DEPENDENCY", -25, 0], ["saf", "BOSIET certificates verified for crew change", "Nasser Al-Qahtani", "COMMITMENT", -18, -1],
+    ["saf", "Helideck slot for scaffold inspector", "Aramco aviation", "DEPENDENCY", -16, 1], ["jub", "TA scaffold scope priced in 48 h", "Tariq Mahmood", "COMMITMENT", -40, 0],
+    ["jub", "Tower crane hire certificates submitted", "Sameer Khan", "COMMITMENT", -33, 2], ["jub", "Laydown at TA area 3 allocated", "Sadara construction", "DEPENDENCY", -35, 3],
+    ["jsb", "Flood test of SS-3 roof witnessed", "SABIC QA", "DEPENDENCY", -20, 0], ["jsb", "Membrane MTCs and warranty draft submitted", "Mariam Al-Shehri", "COMMITMENT", -24, -1],
+    ["dmp", "PFP mock-up on test column for Saipem approval", "Hesham Nabil", "COMMITMENT", -44, 0], ["dmp", "DFT gauge calibration certificates", "Hesham Nabil", "COMMITMENT", -42, -3],
+    ["dmp", "Steel released for PR-1 columns", "Saipem construction", "DEPENDENCY", -36, 4], ["khb", "Podium roof primer applied ahead of rain", "Ahmed Al-Harbi", "COMMITMENT", -12, -1],
+  ];
+  await prisma.commitment.createMany({
+    data: kept.map(([siteId, title, owner, kind, due, off]) => ({ siteId, kind, title, owner, party: kind === "COMMITMENT" ? "RGS" : "CLIENT", dueAt: days(due), status: "DONE", impact: "", ref: "", doneAt: days(due + off), createdAt: days(due - 14) })),
+  });
+
   // ---- site instructions (client → RGS), some turned into variation orders ----
   await prisma.instruction.createMany({
     data: [
@@ -281,6 +315,10 @@ export async function seedClients(prisma: PrismaClient, hashPin: (p: string) => 
       { number: "SI-JUB-0012", siteId: "jub", issuedBy: "Yousef Al-Otaibi (Sadara)", title: "Prioritise C-102 platform 4 over K-201", body: "Re-sequence crews; C-102 is on the TA critical path.", service: "INSULATION", status: "ACKNOWLEDGED", timeImpact: true, issuedAt: days(-1), ackAt: days(-1), ackBy: "Sameer Khan" },
       { number: "SI-JUB-0013", siteId: "jub", issuedBy: "Yousef Al-Otaibi (Sadara)", title: "Additional hanging scaffold under pipe bridge PB-4", body: "Access for TA valve work, approx. 120 m³.", service: "SCAFFOLDING", status: "ISSUED", costImpact: true, timeImpact: true, issuedAt: days(-0.2) },
       { number: "SI-KHB-0004", siteId: "khb", issuedBy: "Faris Al-Ghamdi (KWD)", title: "Change roof colour to light grey (RAL 7035)", body: "Architect instruction; topcoat colour change.", service: "WATERPROOFING", status: "IN_PROGRESS", costImpact: false, issuedAt: days(-3), ackAt: days(-3), ackBy: "Sameer Khan" },
+      { number: "SI-ABQ-0029", siteId: "abq", issuedBy: "Sara Al-Ghamdi (Aramco)", title: "Night-shift lighting on all access scaffolds", body: "Add 2 x LED floodlights per access scaffold at E-301 bay.", service: "SCAFFOLDING", status: "DONE", issuedAt: days(-21), ackAt: days(-20.98), ackBy: "Instruction-intake agent" },
+      { number: "SI-ABQ-0030", siteId: "abq", issuedBy: "Hassan Al-Zahrani (Aramco LP)", title: "Re-tag scaffolds with Arabic/English tags", body: "Bilingual tags on all scaffolds in Unit 3 by end of week.", service: "SCAFFOLDING", status: "DONE", issuedAt: days(-14), ackAt: days(-13.99), ackBy: "Instruction-intake agent" },
+      { number: "SI-NGH-0007", siteId: "ngh", issuedBy: "Sara Al-Ghamdi (Aramco)", title: "Inspection windows on V-220 insulation (6 no.)", body: "Removable plugs for UT thickness checks at 6 marked points.", service: "INSULATION", status: "IN_PROGRESS", costImpact: true, variationNo: "VO-ARC-014-001", issuedAt: days(-9), ackAt: days(-8.99), ackBy: "Instruction-intake agent" },
+      { number: "SI-JSB-0005", siteId: "jsb", issuedBy: "SABIC engineer", title: "Extra upstand at roof hatch", body: "150 mm upstand membrane detail at hatch H-2.", service: "WATERPROOFING", status: "DONE", issuedAt: days(-11), ackAt: days(-10.95), ackBy: "Mariam Al-Shehri" },
       { number: "SI-DMP-0009", siteId: "dmp", issuedBy: "Marco Rossi (Saipem)", title: "Increase PFP rating on PR-2 tier-1 to 2.5 h", body: "Revised fire study; ~18% thicker coat on tier-1 beams.", service: "FIREPROOFING", status: "ISSUED", costImpact: true, timeImpact: true, issuedAt: days(-1) },
     ],
   });

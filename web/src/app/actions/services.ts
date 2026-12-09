@@ -78,6 +78,8 @@ export async function acceptHandover(id: string) {
   const { s, p } = await pkgFor(id);
   if (!isClient(s) || !(s.user.role === "CLIENT_ADMIN" || s.user.clientRole === "approver")) throw new Error("Client approver accepts handover");
   if (p.status !== "COMPLETED") throw new Error("Package is not complete");
+  const catA = await prisma.punchItem.count({ where: { packageId: id, category: "A", status: { not: "VERIFIED" } } });
+  if (catA) throw new Error(`${catA} category A punch item(s) must be verified before handover`);
   await prisma.workPackage.update({ where: { id }, data: { status: "HANDED_OVER", handedOverAt: new Date(), handedOverBy: `${s.user.name} (${s.user.org.name})` } });
   await prisma.outboxMessage.create({ data: { channel: "EMAIL", to: "Omar Al-Qahtani (RGS operations)", subject: `${p.number} handed over`, body: `${s.user.name} accepted handover of ${p.title}.` } });
   await audit(s, "PACKAGE_HANDED_OVER", "WorkPackage", id);

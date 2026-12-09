@@ -89,5 +89,15 @@ export const STATUS_LABEL: Record<string, { en: string; ar: string }> = {
   CLIENT_ADMIN: { en: "Client admin", ar: "مسؤول العميل" },
   CLIENT_REP: { en: "Client representative", ar: "ممثل العميل" },
   CLIENT_INSPECTOR: { en: "Client inspector", ar: "مفتش العميل" },
+  ISSUED: { en: "Awaiting RGS", ar: "بانتظار RGS" },
+  ACKNOWLEDGED: { en: "Acknowledged", ar: "تم الاستلام" },
+  IN_PROGRESS: { en: "In progress", ar: "قيد التنفيذ" },
+  DONE: { en: "Done", ar: "منجز" },
+  VO_RAISED: { en: "Variation raised", ar: "صدر أمر تغيير" },
+  PLANNED: { en: "Planned", ar: "مخطط" },
+  PERMIT_PENDING: { en: "Permit pending", ar: "بانتظار التصريح" },
+  QA_HOLD: { en: "QA hold", ar: "إيقاف جودة" },
+  COMPLETED: { en: "Completed", ar: "مكتمل" },
+  HANDED_OVER: { en: "Handed over", ar: "تم التسليم" },
 };
 export const label = (key: string, lang: Lang) => STATUS_LABEL[key]?.[lang] ?? key.replaceAll("_", " ").toLowerCase();
