@@ -125,7 +125,7 @@ export async function seedAgents(prisma: PrismaClient) {
     [7.49, "RGS Agent", "agent", "OUT", "تم. حُجزت المعاينة يوم الخميس 9:00 صباحاً مع مهندس الجودة هشام نبيل، وأُرسلت دعوة Teams. 📅"],
   ]);
   thread("WHATSAPP", "wa:u-spm-rep", "Marco Rossi · Saipem", "dmp", [
-    [30, "Marco Rossi", "client", "IN", "Found this on column C-14, berth 4", "/img/photos/pfp-damaged.jpg"],
+    [30, "Marco Rossi", "client", "IN", "Found damaged fireproofing on column C-14, berth 4 — photo in the site album"],
     [29.97, "RGS Agent", "agent", "OUT", "Thanks Marco. Photo inspector found: (1) fireproofing delaminated with bare steel at the flange — MAJOR, NCR-DMP-A0001 raised, repair due in 5 days; (2) hairline cracking on the web — punch item added. QA (Hesham Nabil) is notified and will confirm the repair method today."],
   ]);
   thread("TEAMS", "teams:u-sdr-rep", "Sadara × RGS · QA channel", "jub", [

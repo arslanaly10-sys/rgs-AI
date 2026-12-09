@@ -102,7 +102,7 @@ export async function Shell({ s, children }: { s: Session; children: React.React
         <AgentDock lang={s.lang} />
         <footer className="no-print border-t border-line px-6 py-3 text-[11px] text-muted">
           <ClipboardCheck className="me-1 inline h-3 w-3" />
-          Demo build · data is fictional · agents act automatically: every action signed, owned and undoable for 24 h · {s.tier === "RESTRICTED" ? "restricted tier: no internet egress (simulated)" : "commercial tier: in-Kingdom hosting (simulated)"}
+          Demo build · data is fictional · agents act automatically: every action signed, owned and undoable for 24 h · {s.tier === "RESTRICTED" ? "restricted tier: no internet egress (simulated)" : "commercial tier: in-Kingdom hosting (simulated)"} · <a href="/img/CREDITS.md" className="hover:underline">photo credits</a>
           <Users className="ms-2 me-1 inline h-3 w-3" />{s.user.email}
         </footer>
       </div>

@@ -54,15 +54,17 @@ export function PhotoInspector({ demos, sites, lang, live, restricted }: { demos
       <div className="space-y-4">
         {!img && <div className="flex h-72 items-center justify-center rounded-xl border border-line bg-white text-sm text-muted">{L("The photo and what the agent finds will appear here.", "ستظهر الصورة والنتائج هنا.")}</div>}
         {img && (
-          <div className="relative overflow-hidden rounded-xl border border-line bg-black">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={img} alt="" className="mx-auto block max-h-[520px] w-auto" />
-            {pending && <div className="absolute inset-0 flex items-center justify-center bg-black/40 text-white"><span className="animate-pulse">{L("Agent is looking…", "الوكيل يفحص…")}</span></div>}
-            {res?.detections?.map((d, i) => d.box && (
-              <div key={i} className="absolute rounded border-2" style={{ left: `${d.box[0] * 100}%`, top: `${d.box[1] * 100}%`, width: `${d.box[2] * 100}%`, height: `${d.box[3] * 100}%`, borderColor: SEV[d.severity] }}>
-                <span className="absolute -top-5 left-0 whitespace-nowrap rounded px-1 text-[11px] font-semibold text-white" style={{ background: SEV[d.severity] }}>{i + 1} · {KIND[d.kind]?.[ar ? 1 : 0]}</span>
-              </div>
-            ))}
+          <div className="flex justify-center overflow-hidden rounded-xl border border-line bg-black">
+            <div className="relative inline-block">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={img} alt="" className="block max-h-[520px] w-auto" />
+              {pending && <div className="absolute inset-0 flex items-center justify-center bg-black/40 text-white"><span className="animate-pulse">{L("Agent is looking…", "الوكيل يفحص…")}</span></div>}
+              {res?.detections?.map((d, i) => d.box && (
+                <div key={i} className="absolute rounded border-2" style={{ left: `${d.box[0] * 100}%`, top: `${d.box[1] * 100}%`, width: `${d.box[2] * 100}%`, height: `${d.box[3] * 100}%`, borderColor: SEV[d.severity] }}>
+                  <span className={`absolute left-0 whitespace-nowrap rounded px-1 text-[11px] font-semibold text-white ${d.box[1] < 0.06 ? "top-0" : "-top-5"}`} style={{ background: SEV[d.severity] }}>{i + 1} · {KIND[d.kind]?.[ar ? 1 : 0]}</span>
+                </div>
+              ))}
+            </div>
           </div>
         )}
         {res && (

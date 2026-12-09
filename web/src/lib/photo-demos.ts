@@ -21,18 +21,21 @@ export const PHOTO_DEMOS: PhotoDemo[] = [
       { kind: "FIREPROOFING", label: "Spray fireproofing delaminated — bare steel exposed at flange", severity: "MAJOR", confidence: 0.89, box: [0.3, 0.25, 0.4, 0.45], tagNo: "DMP-B4-PFP-0001", suggestion: "Remove loose material to sound edge, prime, re-apply to specified thickness, DFT check and client witness." },
       { kind: "FIREPROOFING", label: "Hairline cracking in the coating on the web", severity: "MINOR", confidence: 0.7, box: [0.05, 0.55, 0.3, 0.3], suggestion: "Seal cracks with top coat." },
     ] },
-  { id: "membrane", file: "/img/photos/wpf-pu.jpg", title: "Roof membrane", titleAr: "غشاء السطح", site: "khb",
+  { id: "membrane", file: "/img/photos/wpf-flat.jpg", title: "Roof membrane at the parapet", titleAr: "غشاء السطح عند الجدار", site: "khb", credit: "KVDP · public domain",
     detections: [
-      { kind: "WATERPROOFING", label: "Membrane not turned up 150 mm at upstand — unsealed lap", severity: "MINOR", confidence: 0.81, box: [0.1, 0.55, 0.45, 0.3], suggestion: "Turn up and seal with PU flashing; flood test 48 h." },
-      { kind: "WATERPROOFING", label: "Coverage uniform, no pinholes visible", severity: "INFO", confidence: 0.77, box: [0.45, 0.2, 0.5, 0.5] },
+      { kind: "WATERPROOFING", label: "Membrane upstand at parapet looks under 150 mm with an open lap at the corner", severity: "MINOR", confidence: 0.79, box: [0.08, 0.3, 0.62, 0.22], tagNo: "KHB-T1-WPF-0001", suggestion: "Turn up to 150 mm and seal with PU flashing; flood test 48 h before handover." },
+      { kind: "WATERPROOFING", label: "Ponding marks on the field membrane near the drain", severity: "MINOR", confidence: 0.64, box: [0.05, 0.62, 0.55, 0.35], suggestion: "Check falls to outlet; add tapered insulation if ponding stays > 48 h." },
     ] },
   { id: "insulation", file: "/img/photos/ins-pipes.jpg", title: "Insulated pipework", titleAr: "أنابيب معزولة", site: "ngh",
     detections: [
       { kind: "INSULATION", label: "Cladding lap facing upward — water can enter (CUI risk)", severity: "MAJOR", confidence: 0.78, box: [0.35, 0.3, 0.3, 0.3], tagNo: "NGH-GOSP2-INS-0001", suggestion: "Re-lap cladding shingle-fashion (upper over lower) and seal; CUI monitor watching moisture." },
       { kind: "INSULATION", label: "Missing band at 300 mm spacing", severity: "MINOR", confidence: 0.66, box: [0.6, 0.45, 0.2, 0.25] },
     ] },
-  { id: "ppe", file: "/img/photos/ppe.jpg", title: "Crew at the work front", titleAr: "الطاقم في موقع العمل", site: "abq",
-    detections: [{ kind: "PPE", label: "Worker without safety glasses near grinding", severity: "MAJOR", confidence: 0.74, box: [0.3, 0.15, 0.35, 0.6], suggestion: "Stop, issue glasses, toolbox talk on eye protection." }] },
+  { id: "ppe", file: "/img/photos/ppe.jpg", title: "Mobile tower at a wall", titleAr: "برج متحرك عند جدار", site: "abq", credit: "brian lee · CC BY-SA 2.0",
+    detections: [
+      { kind: "SCAFFOLD", label: "Person on mobile tower platform with no guardrails or toe boards", severity: "CRITICAL", confidence: 0.86, box: [0.66, 0.0, 0.3, 0.45], suggestion: "Get down, fit guardrails and toe boards, lock castors and fit outriggers; tower must be inspected and tagged before use." },
+      { kind: "PPE", label: "Ground worker: helmet and hi-vis worn — no gloves while handling the board", severity: "MINOR", confidence: 0.7, box: [0.12, 0.3, 0.42, 0.7], suggestion: "Gloves for manual handling." },
+    ] },
 ];
 
 /** Only offer photos that are actually present in /public. */
