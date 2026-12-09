@@ -151,13 +151,14 @@ export async function seedExtra(prisma: PrismaClient, r: () => number) {
       const lines = c.services.map((sv, i) => ({ code: `${sv.slice(0, 3)}-SUM`, description: `${sv === "SCAFFOLDING" ? "Scaffolding erect / dismantle / hire" : sv === "INSULATION" ? "Insulation works" : sv === "FIREPROOFING" ? "Fireproofing works" : "Waterproofing works"} — summary`, service: sv, unit: "lot", qty: 1, rate: Math.round(gross * share[i]), amount: Math.round(gross * share[i]) }));
       const ret = Math.round((gross * c.ret) / 100);
       const status = k === 3 ? "PAID" : k === 2 ? (cid === "c-spm" ? "INVOICED" : "PAID") : cid === "c-sbc" ? "INVOICED" : "CERTIFIED";
-      const certifiedAt = new Date(to.getTime() + 9 * DAY);
-      const invoicedAt = status === "INVOICED" || status === "PAID" ? new Date(to.getTime() + 12 * DAY) : null;
+      const past = (d: Date) => new Date(Math.min(d.getTime(), Date.now() - 2 * DAY)); // never in the future
+      const certifiedAt = past(new Date(to.getTime() + 9 * DAY));
+      const invoicedAt = status === "INVOICED" || status === "PAID" ? past(new Date(to.getTime() + 12 * DAY)) : null;
       await prisma.valuation.create({
         data: {
           id: `val-${cid}-${k}`, number: `VAL-${cid.slice(2).toUpperCase()}-${from.getFullYear()}${String(from.getMonth() + 1).padStart(2, "0")}`, contractId: cid, periodStart: from, periodEnd: to,
-          status, lines, grossSar: gross, retentionSar: ret, netSar: gross - ret, submittedAt: new Date(to.getTime() + 3 * DAY), certifiedAt, certifiedById: "client",
-          invoiceNo: invoicedAt ? `INV-RGS-${26000 + vn}` : null, invoicedAt: cid === "c-spm" && k === 2 ? days(-58) : invoicedAt, paidAt: status === "PAID" ? new Date(to.getTime() + 55 * DAY) : null,
+          status, lines, grossSar: gross, retentionSar: ret, netSar: gross - ret, submittedAt: past(new Date(to.getTime() + 3 * DAY)), certifiedAt, certifiedById: "client",
+          invoiceNo: invoicedAt ? `INV-RGS-${26000 + vn}` : null, invoicedAt: cid === "c-spm" && k === 2 ? days(-58) : invoicedAt, paidAt: status === "PAID" ? new Date(Math.max(past(new Date(to.getTime() + 55 * DAY)).getTime(), (invoicedAt ?? to).getTime() + DAY)) : null,
         },
       });
       vn++;
@@ -190,7 +191,7 @@ export async function seedExtra(prisma: PrismaClient, r: () => number) {
       data: {
         id: p.id, number: `PTW-${site.code.slice(0, 3)}-${Math.floor(60000 + r() * 9999)}`, siteId: p.site, type: p.type, description: p.desc, issuer: p.issuer, receiverId: "u-sup",
         validFrom: today, validTo: new Date(today.getTime() + 24 * 3600000 - 60000), status: p.st, // day + night shift
-        gasTestRequired: p.gas, gasTestAt: p.gas && p.st === "ISSUED" ? new Date(today.getTime() + 6.2 * 3600000) : null, gasReading: p.gas && p.st === "ISSUED" ? "O₂ 20.9 % · LEL 0 % · H₂S 0 ppm" : null,
+        gasTestRequired: p.gas, gasTestAt: p.gas && p.st === "ISSUED" ? new Date(Math.max(today.getTime() + 5 * 60000, Math.min(today.getTime() + 6.2 * 3600000, Date.now() - 30 * 60000))) : null, gasReading: p.gas && p.st === "ISSUED" ? "O₂ 20.9 % · LEL 0 % · H₂S 0 ppm" : null,
         zoneId: p.zone, suspendedReason: p.why ?? null,
       },
     });
@@ -301,6 +302,9 @@ export async function seedExtra(prisma: PrismaClient, r: () => number) {
   }
 
   // ---------- access events today ----------
+  // entries in the last ~2.5 h (but today), exits shortly before now — so "inside now" is true whenever the seed runs
+  const entryBase = Math.max(today.getTime() + 10 * 60000, Date.now() - 2.6 * 3600000);
+  const H = (h: number) => new Date(Math.min(entryBase + (h - 6.3) * 3600000, Date.now() - 60000));
   const zoneSite: Record<string, string> = Object.fromEntries(ZONES.map((z) => [z.id, z.site]));
   const evs: { zoneId: string; workerId: string | null; credential: string; raw: string; direction: string; result: string; reasons: string[]; at: Date; deviceId: string }[] = [];
   const crewOf = (s: string) => crews.filter((c) => c.siteId === s).map((c) => c.workerId);
@@ -313,19 +317,19 @@ export async function seedExtra(prisma: PrismaClient, r: () => number) {
       if (wid === noGp) continue; // expired gate pass: the reader would never have let them in
       const kind = z.reader === "MIXED" ? "RFID" : z.reader;
       const raw = kind === "RFID" ? w.rfidUid ?? "" : kind === "QR" ? `rgs-badge://w/${w.empNo}` : w.empNo;
-      const at = new Date(today.getTime() + (6.4 + i * 0.05) * 3600000);
+      const at = H(6.4 + i * 0.05);
       if (z.id === "z-saf-deck") {
         evs.push({ zoneId: z.id, workerId: wid, credential: kind, raw, direction: "IN", result: "GRANTED", reasons: [], at, deviceId: `RDR-${z.code}` });
-        if (i < 10) evs.push({ zoneId: z.id, workerId: wid, credential: kind, raw, direction: "OUT", result: "GRANTED", reasons: [], at: new Date(today.getTime() + 9.6 * 3600000), deviceId: `RDR-${z.code}` });
+        if (i < 10) evs.push({ zoneId: z.id, workerId: wid, credential: kind, raw, direction: "OUT", result: "GRANTED", reasons: [], at: H(9.6), deviceId: `RDR-${z.code}` });
         continue;
       }
       evs.push({ zoneId: z.id, workerId: wid, credential: kind, raw, direction: "IN", result: "GRANTED", reasons: [], at, deviceId: `RDR-${z.code}` });
-      if (i % 6 === 5) evs.push({ zoneId: z.id, workerId: wid, credential: kind, raw, direction: "OUT", result: "GRANTED", reasons: [], at: new Date(at.getTime() + 2.5 * 3600000), deviceId: `RDR-${z.code}` });
+      if (i % 6 === 5) evs.push({ zoneId: z.id, workerId: wid, credential: kind, raw, direction: "OUT", result: "GRANTED", reasons: [], at: new Date(Math.min(at.getTime() + 2.5 * 3600000, Date.now() - 120000)), deviceId: `RDR-${z.code}` });
     }
   }
-  if (noGp) evs.push({ zoneId: "z-abq-unit3", workerId: noGp, credential: "RFID", raw: "04BADC0DE00001", direction: "IN", result: "DENIED", reasons: ["Gate pass GP-259930 expired"], at: new Date(today.getTime() + 6.55 * 3600000), deviceId: "RDR-ABQ-P3-RZ3" });
-  evs.push({ zoneId: "z-abq-unit3", workerId: null, credential: "RFID", raw: "04FFFF00AA11", direction: "IN", result: "DENIED", reasons: ["Card not registered to any worker"], at: new Date(today.getTime() + 7.1 * 3600000), deviceId: "RDR-ABQ-P3-RZ3" });
-  evs.push({ zoneId: "z-saf-deck", workerId: "W-0007", credential: "RFID", raw: "04A1B2C3D4E5F6", direction: "IN", result: "DENIED", reasons: ["BOSIET (offshore) expired", "Not on today's crew for this site"], at: new Date(today.getTime() + 6.3 * 3600000), deviceId: "RDR-SAF-OP7-HZ1" });
+  if (noGp) evs.push({ zoneId: "z-abq-unit3", workerId: noGp, credential: "RFID", raw: "04BADC0DE00001", direction: "IN", result: "DENIED", reasons: ["Gate pass GP-259930 expired"], at: H(6.55), deviceId: "RDR-ABQ-P3-RZ3" });
+  evs.push({ zoneId: "z-abq-unit3", workerId: null, credential: "RFID", raw: "04FFFF00AA11", direction: "IN", result: "DENIED", reasons: ["Card not registered to any worker"], at: H(7.1), deviceId: "RDR-ABQ-P3-RZ3" });
+  evs.push({ zoneId: "z-saf-deck", workerId: "W-0007", credential: "RFID", raw: "04A1B2C3D4E5F6", direction: "IN", result: "DENIED", reasons: ["BOSIET (offshore) expired", "Not on today's crew for this site"], at: H(6.3), deviceId: "RDR-SAF-OP7-HZ1" });
   await prisma.accessEvent.createMany({ data: evs });
 
   // ---------- renewal tasks ----------

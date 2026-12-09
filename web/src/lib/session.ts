@@ -56,15 +56,34 @@ export async function requireSession(): Promise<Session> {
   return s;
 }
 
-/** Site ids the session may see. RGS staff see all; client users only their organization's contracts. */
+/** Site ids the session may see. RGS staff see all; client users their organization's contracts, plus sites
+ *  where their organization is the asset owner (owner view: progress, HSE and quality only, never commercials). */
 export async function visibleSiteIds(s: Session): Promise<string[]> {
   const sites = await prisma.site.findMany({
-    where: isClient(s) ? { contract: { clientId: s.user.orgId } } : {},
+    where: isClient(s) ? { OR: [{ contract: { clientId: s.user.orgId } }, { ownerId: s.user.orgId }] } : {},
     select: { id: true },
   });
   return sites.map((x) => x.id);
 }
 
+/** Sites the user may see commercially (contract party), i.e. excluding owner-only sites. */
+export async function commercialSiteIds(s: Session): Promise<string[]> {
+  if (!isClient(s)) return (await prisma.site.findMany({ select: { id: true } })).map((x) => x.id);
+  if (s.user.clientRole === "owner_viewer") return [];
+  return (await prisma.site.findMany({ where: { contract: { clientId: s.user.orgId } }, select: { id: true } })).map((x) => x.id);
+}
+
+/** Visible sites narrowed by the project switcher (cookie rgs_site). */
+export async function scopedSiteIds(s: Session): Promise<string[]> {
+  const all = await visibleSiteIds(s);
+  const pick = (await cookies()).get("rgs_site")?.value;
+  return pick && all.includes(pick) ? [pick] : all;
+}
+export async function selectedSite(): Promise<string> {
+  return (await cookies()).get("rgs_site")?.value ?? "";
+}
+
 export function homeFor(role: Role) {
-  return role === "CLIENT_INSPECTOR" ? "/scaffolds" : "/";
+  if (role === "CLIENT_INSPECTOR") return "/scaffolds";
+  return CLIENT_ROLES.includes(role) ? "/client" : "/";
 }

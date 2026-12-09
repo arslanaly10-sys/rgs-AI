@@ -97,3 +97,14 @@ export async function goToStep(i: number) {
   await setSessionCookies(st.user, st.tier as "COMMERCIAL" | "RESTRICTED", st.device);
   redirect(st.href);
 }
+
+/** Project switcher. */
+export async function setSite(form: FormData) {
+  const s = await getSession();
+  if (!s) return;
+  const site = String(form.get("site") ?? "");
+  const { visibleSiteIds } = await import("@/lib/session");
+  const c = await cookies();
+  if (site && (await visibleSiteIds(s)).includes(site)) c.set("rgs_site", site, { ...opts, httpOnly: false });
+  else c.delete("rgs_site");
+}
