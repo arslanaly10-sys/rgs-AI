@@ -3,7 +3,9 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { audit } from "@/lib/audit";
-import { getSession, homeFor } from "@/lib/session";
+import { getSession, homeFor, setSessionCookies } from "@/lib/session";
+import { appendAudit } from "@/lib/audit";
+import { verifyPin, afterFailure } from "@/lib/security";
 
 const opts = { httpOnly: true, sameSite: "lax" as const, path: "/" };
 
@@ -11,9 +13,7 @@ export async function webLogin(userId: string) {
   const user = await prisma.user.findUnique({ where: { id: userId }, include: { org: true } });
   if (!user || !user.active) return;
   const c = await cookies();
-  c.set("rgs_user", user.id, opts);
-  c.set("rgs_tier", "COMMERCIAL", opts);
-  c.set("rgs_device", user.org.type === "RGS" ? "LAP-OFF-14" : "WEB-BROWSER", opts);
+  await setSessionCookies(user.id, "COMMERCIAL", user.org.type === "RGS" ? "LAP-OFF-14" : "WEB-BROWSER");
   await audit(await getSession(), "SIGN_IN_WEB", "User", user.id);
   redirect(homeFor(user.role));
 }
@@ -26,24 +26,30 @@ export async function kioskLogin(_: KioskResult | null, form: FormData): Promise
   const deviceId = String(form.get("device") ?? "");
   const device = await prisma.device.findUnique({ where: { id: deviceId } });
   if (!device || !device.registered || !device.mdm) {
-    await prisma.auditLog.create({ data: { userName: "System", badgeId: badge || null, deviceId, tier: "RESTRICTED", action: "DEVICE_BLOCKED", entity: "Device", entityId: deviceId, detail: { reason: "Not in device registry" } } });
+    await appendAudit({ userName: "System", badgeId: badge || null, deviceId, tier: "RESTRICTED", action: "DEVICE_BLOCKED", entity: "Device", entityId: deviceId, detail: { reason: "Not in device registry" } });
     return { ok: false, error: "This device is not registered. Access refused at network and application layers." };
   }
+  // rate limit per terminal: 10 failed sign-ins in 10 minutes blocks the terminal for the rest of that window
+  const recentFails = await prisma.auditLog.count({ where: { deviceId, action: "SIGN_IN_FAILED", at: { gte: new Date(Date.now() - 10 * 60_000) } } });
+  if (recentFails >= 10) return { ok: false, error: "Too many failed sign-ins on this terminal. Try again in 10 minutes or call the site supervisor." };
   const user = await prisma.user.findUnique({ where: { badgeId: badge } });
-  if (!user || user.pin !== pin || !user.active) {
-    await prisma.auditLog.create({ data: { userName: "Unknown", badgeId: badge, deviceId, tier: "RESTRICTED", action: "SIGN_IN_FAILED", entity: "Device", entityId: deviceId } });
+  if (user?.lockedUntil && user.lockedUntil > new Date()) {
+    await appendAudit({ userId: user.id, userName: user.name, badgeId: badge, deviceId, tier: "RESTRICTED", action: "SIGN_IN_LOCKED", entity: "User", entityId: user.id });
+    return { ok: false, error: `Badge locked after repeated wrong PINs until ${user.lockedUntil.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}.` };
+  }
+  if (!user || !user.active || !verifyPin(pin, user.pin)) {
+    if (user) await prisma.user.update({ where: { id: user.id }, data: afterFailure(user.loginFails) });
+    await appendAudit({ userName: "Unknown", badgeId: badge, deviceId, tier: "RESTRICTED", action: "SIGN_IN_FAILED", entity: "Device", entityId: deviceId });
     return { ok: false, error: "Badge or PIN not recognised." };
   }
+  if (user.loginFails) await prisma.user.update({ where: { id: user.id }, data: { loginFails: 0, lockedUntil: null } });
   if (user.role === "CLIENT_REP" || user.role === "CLIENT_ADMIN") {
     return { ok: false, error: "Client representatives use the web portal. Site terminals are for RGS staff and registered client inspectors." };
   }
   if (user.role === "CLIENT_INSPECTOR" && (!device.siteId || !user.siteIds.includes(device.siteId))) {
     return { ok: false, error: "Badge is not registered for this site." };
   }
-  const c = await cookies();
-  c.set("rgs_user", user.id, opts);
-  c.set("rgs_tier", "RESTRICTED", opts);
-  c.set("rgs_device", device.id, opts);
+  await setSessionCookies(user.id, "RESTRICTED", device.id);
   await prisma.device.update({ where: { id: device.id }, data: { lastSeen: new Date() } });
   await audit(await getSession(), "SIGN_IN_BADGE", "Device", device.id);
   redirect(device.kind === "TERMINAL" ? "/kiosk/home" : homeFor(user.role));
@@ -53,13 +59,10 @@ export async function kioskLogin(_: KioskResult | null, form: FormData): Promise
 export async function switchUser(userId: string, tier: "COMMERCIAL" | "RESTRICTED") {
   const user = await prisma.user.findUnique({ where: { id: userId } });
   if (!user) return;
-  const c = await cookies();
   const restrictedAllowed = !["CLIENT_REP", "CLIENT_ADMIN"].includes(user.role);
   const t = tier === "RESTRICTED" && restrictedAllowed ? "RESTRICTED" : "COMMERCIAL";
-  c.set("rgs_user", user.id, opts);
-  c.set("rgs_tier", t, opts);
   const dev = t === "RESTRICTED" ? (user.role === "CLIENT_INSPECTOR" ? "TERM-ABQ-01" : user.role === "INSPECTOR" ? "TAB-ABQ-01" : "TERM-ABQ-01") : user.orgId === "rgs" ? "LAP-OFF-14" : "WEB-BROWSER";
-  c.set("rgs_device", dev, opts);
+  await setSessionCookies(user.id, t, dev);
   await audit(await getSession(), "ROLE_SWITCH_DEMO", "User", user.id, { tier: t });
   redirect(homeFor(user.role));
 }
@@ -91,8 +94,6 @@ export async function goToStep(i: number) {
   }
   const st = GUIDE[i];
   c.set("rgs_guide", String(i), { ...opts, httpOnly: false });
-  c.set("rgs_user", st.user, opts);
-  c.set("rgs_tier", st.tier, opts);
-  c.set("rgs_device", st.device, opts);
+  await setSessionCookies(st.user, st.tier as "COMMERCIAL" | "RESTRICTED", st.device);
   redirect(st.href);
 }

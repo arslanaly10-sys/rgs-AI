@@ -86,6 +86,16 @@ model Site {
   location      Location?
   offlineQueue  OfflineItem[]
   packages      WorkPackage[]
+  assetTags     AssetTag[]
+  mobilisation  MobilisationItem[]
+  ncrs          Ncr[]
+  punch         PunchItem[]
+  feedback      ClientFeedback[]
+  commitments   Commitment[]
+  instructions  Instruction[]
+  docs          DocRecord[]
+  equipment     Equipment[]
+  milestones    TaMilestone[]
   permits       Permit[]
   incidents     Incident[]
   toolbox       ToolboxTalk[]
@@ -93,6 +103,10 @@ model Site {
   zones         Zone[]
   windLimitMs   Float            @default(12)
   photo         String?
+  ownerId       String? // asset owner when RGS works for an EPC contractor (owner sees progress/HSE/quality, never commercials)
+  lat           Float?
+  lng           Float?
+  phase         String           @default("EXECUTE") // PRE_MOB | MOBILISE | EXECUTE | CLOSE_OUT | DEMOB
 }
 
 model User {
@@ -100,6 +114,9 @@ model User {
   name        String
   nameAr      String
   email       String       @unique
+  phone       String       @default("")
+  escalation  Int          @default(0) // 1 = first contact, 2 = manager, 3 = executive
+  invitedBy   String?
   role        Role
   clientRole  String? // viewer | approver | requester | site_inspector (client users)
   orgId       String
@@ -726,4 +743,206 @@ model RenewalTask {
   costSar   Float    @default(0)
   note      String   @default("")
   createdAt DateTime @default(now())
+}
+
+// ---------- physical asset tags (scaffold, insulation, fireproofing, waterproofing) ----------
+// One tag = one physical item in the field: a scaffold, an insulated line/vessel section, a fireproofed
+// steel member group, a waterproofed roof/bay. Every tag carries the same number four ways:
+// printed text (OCR fallback), Code 128, QR, and an on-metal UHF RFID inlay (EPC) / NFC chip.
+model AssetTag {
+  id          String      @id
+  tagNo       String      @unique // e.g. JUB-U12-INS-0003 — printed, barcoded and QR-encoded
+  epc         String      @unique // UHF RFID EPC (96-bit hex) of the on-metal inlay
+  service     ServiceLine
+  siteId      String
+  site        Site        @relation(fields: [siteId], references: [id])
+  zoneId      String?
+  scaffoldId  String?     @unique
+  packageId   String?
+  item        String // what the tag is fixed to: line number, equipment tag, steel grid, roof bay
+  itemAr      String
+  detail      String      @default("") // e.g. 75 mm mineral wool + 0.8 mm aluminium cladding
+  status      String      @default("ACTIVE") // ACTIVE | QA_HOLD | ACCEPTED | REMOVED | LOST
+  installedAt DateTime    @default(now())
+  lastScanAt  DateTime?
+  scans       TagScan[]
+}
+
+model TagScan {
+  id       String    @id @default(cuid())
+  tagId    String?
+  tag      AssetTag? @relation(fields: [tagId], references: [id])
+  raw      String
+  method   String // RFID | NFC | BARCODE | QR | OCR | MANUAL
+  userId   String?
+  userName String
+  deviceId String?
+  tier     Tier
+  purpose  String    @default("LOOKUP") // LOOKUP | INSPECTION | PROGRESS | HANDOVER | AUDIT
+  result   String // FOUND | UNKNOWN | BLOCKED
+  note     String    @default("")
+  at       DateTime  @default(now())
+}
+
+// ---------- project lifecycle (before / during / after) ----------
+model MobilisationItem {
+  id       String    @id @default(cuid())
+  siteId   String
+  site     Site      @relation(fields: [siteId], references: [id])
+  phase    String // PRE_MOB | MOBILISE | EXECUTE | CLOSE_OUT | DEMOB
+  code     String
+  title    String
+  titleAr  String
+  owner    String // RGS | CLIENT | JOINT
+  status   String    @default("OPEN") // OPEN | IN_PROGRESS | DONE | BLOCKED | NA
+  dueAt    DateTime?
+  doneAt   DateTime?
+  evidence String    @default("")
+  sort     Int       @default(0)
+}
+
+model Ncr {
+  id          String    @id @default(cuid())
+  number      String    @unique
+  siteId      String
+  site        Site      @relation(fields: [siteId], references: [id])
+  service     ServiceLine
+  raisedBy    String // CLIENT | RGS | THIRD_PARTY
+  raisedName  String
+  title       String
+  description String
+  severity    String // MINOR | MAJOR | CRITICAL
+  status      String    @default("OPEN") // OPEN | ROOT_CAUSE | CORRECTIVE | VERIFY | CLOSED
+  rootCause   String    @default("")
+  correction  String    @default("")
+  ref         String    @default("") // tag / scaffold / package reference
+  costSar     Float     @default(0)
+  raisedAt    DateTime  @default(now())
+  dueAt       DateTime
+  closedAt    DateTime?
+}
+
+model PunchItem {
+  id        String      @id @default(cuid())
+  siteId    String
+  site      Site        @relation(fields: [siteId], references: [id])
+  packageId String?
+  service   ServiceLine
+  ref       String      @default("")
+  text      String
+  category  String // A (before handover) | B (after handover allowed)
+  status    String      @default("OPEN") // OPEN | DONE | VERIFIED
+  raisedBy  String
+  raisedAt  DateTime    @default(now())
+  doneAt    DateTime?
+}
+
+model ClientFeedback {
+  id        String   @id @default(cuid())
+  siteId    String
+  site      Site     @relation(fields: [siteId], references: [id])
+  period    String // e.g. 2026-11
+  safety    Int
+  quality   Int
+  schedule  Int
+  comms     Int
+  nps       Int // 0-10
+  comment   String   @default("")
+  byName    String
+  at        DateTime @default(now())
+}
+
+// Commitments RGS made to the client, and dependencies RGS needs from the client (permits, isolations, access…)
+model Commitment {
+  id        String    @id @default(cuid())
+  siteId    String
+  site      Site      @relation(fields: [siteId], references: [id])
+  kind      String // COMMITMENT (RGS → client) | DEPENDENCY (client → RGS)
+  title     String
+  owner     String // person / party responsible
+  party     String // RGS | CLIENT | THIRD_PARTY
+  dueAt     DateTime
+  status    String    @default("OPEN") // OPEN | AT_RISK | DONE | MISSED
+  impact    String    @default("") // what slips if it is late
+  ref       String    @default("")
+  createdAt DateTime  @default(now())
+  doneAt    DateTime?
+}
+
+// Client site instructions (written, numbered). Instructions with cost/time impact become variation orders.
+model Instruction {
+  id          String    @id @default(cuid())
+  number      String    @unique
+  siteId      String
+  site        Site      @relation(fields: [siteId], references: [id])
+  issuedBy    String
+  title       String
+  body        String
+  service     ServiceLine
+  status      String    @default("ISSUED") // ISSUED | ACKNOWLEDGED | IN_PROGRESS | DONE | VO_RAISED
+  costImpact  Boolean   @default(false)
+  timeImpact  Boolean   @default(false)
+  variationNo String?
+  issuedAt    DateTime  @default(now())
+  ackAt       DateTime?
+  ackBy       String?
+}
+
+// Document control: drawings, method statements, ITPs, certificates, reports, photos and videos, with revisions.
+model DocRecord {
+  id        String    @id @default(cuid())
+  number    String // e.g. RGS-ABQ-MS-0003
+  rev       String
+  siteId    String
+  site      Site      @relation(fields: [siteId], references: [id])
+  service   ServiceLine?
+  kind      String // DRAWING | METHOD_STATEMENT | RISK_ASSESSMENT | ITP | CERTIFICATE | REPORT | PHOTO | VIDEO | TRANSMITTAL | HANDOVER
+  title     String
+  status    String // DRAFT | IFR (for review) | APPROVED | APPROVED_COMMENTS | REJECTED | SUPERSEDED
+  code      String    @default("") // client review code A/B/C
+  url       String    @default("")
+  sizeKb    Int       @default(0)
+  ref       String    @default("") // tag / package / scaffold
+  author    String
+  reviewer  String    @default("")
+  issuedAt  DateTime  @default(now())
+  reviewedAt DateTime?
+  dueAt     DateTime?
+}
+
+// Access equipment (MEWPs, hoists, mast climbers, cranes, gondolas) and rental tracking.
+model Equipment {
+  id          String    @id
+  siteId      String?
+  site        Site?     @relation(fields: [siteId], references: [id])
+  kind        String // MEWP_BOOM | MEWP_SCISSOR | HOIST | MAST_CLIMBER | GONDOLA | CRANE | ROPE_ACCESS_KIT
+  make        String
+  regNo       String    @unique
+  owned       Boolean // RGS-owned vs rented in
+  supplier    String    @default("")
+  dayRateSar  Float
+  onHireFrom  DateTime?
+  offHireAt   DateTime?
+  tpiNo       String // third-party inspection certificate
+  tpiExpiry   DateTime
+  operator    String    @default("")
+  status      String // ON_HIRE | STANDBY | BREAKDOWN | OFF_HIRE | IN_YARD
+  chargeable  Boolean   @default(true) // recharged to client
+  hoursToday  Float     @default(0)
+}
+
+// Turnaround (shutdown) war room milestones.
+model TaMilestone {
+  id        String    @id @default(cuid())
+  siteId    String
+  site      Site      @relation(fields: [siteId], references: [id])
+  code      String
+  title     String
+  titleAr   String
+  plannedAt DateTime
+  forecastAt DateTime
+  actualAt  DateTime?
+  critical  Boolean   @default(false)
+  owner     String
+  sort      Int       @default(0)
 }

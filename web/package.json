@@ -3,10 +3,11 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
+    "dev": "TZ=Asia/Riyadh next dev",
     "build": "next build",
-    "start": "next start",
+    "start": "TZ=Asia/Riyadh next start",
     "lint": "eslint",
+    "test": "tsx --test tests/*.test.ts",
     "db:push": "prisma db push",
     "db:seed": "prisma db seed",
     "setup": "prisma db push && prisma db seed"

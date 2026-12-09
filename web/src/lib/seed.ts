@@ -1,9 +1,13 @@
 /* Demo seed. All people, numbers and records are fictional demo data.
    Dates are relative to the moment the seed runs, so alerts are always "live". */
 import { PrismaClient, ScaffoldStatus, TagColor, VariationStatus } from "@prisma/client";
+import { hashPin } from "./security";
+import { rechainAudit } from "./audit";
+const DEMO_PIN_HASH = hashPin("1234"); // demo PIN for every badge; stored only as a scrypt hash
 import { recomputeAlerts } from "./alerts";
 import { DOCUMENTS } from "./sample-docs";
 import { EXTRA_TABLES, seedExtra } from "./seed-extra";
+import { LIFECYCLE_TABLES, CLIENT_TABLES, seedLifecycle, seedClients } from "./seed-lifecycle";
 
 const DAY = 86_400_000;
 const now = () => new Date();
@@ -41,7 +45,7 @@ export async function seed(prisma: PrismaClient) {
     "clientRequest", "erpSync", "transfer", "stock", "location", "materialItem", "variation", "timeEntry", "siteReport", "inspection", "scaffold",
     "crewAssignment", "certification", "worker", "user", "site", "contract", "organization",
   ] as const;
-  for (const t of [...EXTRA_TABLES, ...tables]) {
+  for (const t of [...LIFECYCLE_TABLES, ...CLIENT_TABLES, ...EXTRA_TABLES, ...tables]) {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     await (prisma as any)[t].deleteMany();
   }
@@ -78,7 +82,7 @@ export async function seed(prisma: PrismaClient) {
 
   // ---------- users (fictional) ----------
   const U = (id: string, name: string, nameAr: string, role: string, orgId: string, badgeId: string, title: string, extra: object = {}) => ({
-    id, name, nameAr, role, orgId, badgeId, pin: "1234", title, email: `${id}@demo.local`, ...extra,
+    id, name, nameAr, role, orgId, badgeId, pin: DEMO_PIN_HASH, title, email: `${id}@demo.local`, ...extra,
   });
   const users = [
     U("u-admin", "Faisal Al-Dossary", "فيصل الدوسري", "ADMIN", "rgs", "RGS-0001", "Portal administrator"),
@@ -457,7 +461,10 @@ export async function seed(prisma: PrismaClient) {
     await prisma.inspection.create({ data: { scaffoldId: safSc[1].id, inspectorId: "u-insp", form: "9614", checklist: {}, result: "GREEN", notes: "Re-inspected after crew change (online).", signedAt: new Date(Date.now() - 1 * 3600000), deviceId: "TAB-SAF-01" } });
   }
 
+  await seedClients(prisma, hashPin);
   await seedExtra(prisma, r);
+  await seedLifecycle(prisma);
 
   await recomputeAlerts(prisma);
+  await rechainAudit(prisma);
 }

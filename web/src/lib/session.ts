@@ -2,9 +2,20 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import type { Organization, Role, Tier, User } from "@prisma/client";
 import { prisma } from "./db";
+import { signValue, unsignValue } from "./security";
 
-// DEMO ONLY: the session is an unsigned cookie holding a user id. The real build uses
-// badge + PIN / PKI / FIDO2 authentication with server-side sessions (see proposal §Security).
+// Session = three HMAC-signed, httpOnly cookies (user, tier, device). A tampered or unsigned value is
+// rejected. Production adds server-side session records, PKI/FIDO2 and idle timeout (see proposal §Security).
+export const SESSION_COOKIES = ["rgs_user", "rgs_tier", "rgs_device"] as const;
+const COOKIE_OPTS = { httpOnly: true, sameSite: "lax" as const, path: "/", secure: process.env.NODE_ENV === "production", maxAge: 12 * 3600 };
+
+/** Set the signed session cookies (call from server actions / route handlers only). */
+export async function setSessionCookies(userId: string, tier: Tier, deviceId: string) {
+  const c = await cookies();
+  c.set("rgs_user", signValue("rgs_user", userId), COOKIE_OPTS);
+  c.set("rgs_tier", signValue("rgs_tier", tier), COOKIE_OPTS);
+  c.set("rgs_device", signValue("rgs_device", deviceId), COOKIE_OPTS);
+}
 
 export type Session = {
   user: User & { org: Organization };
@@ -25,15 +36,15 @@ export async function getLang(): Promise<"en" | "ar"> {
 
 export async function getSession(): Promise<Session | null> {
   const c = await cookies();
-  const id = c.get("rgs_user")?.value;
+  const id = unsignValue("rgs_user", c.get("rgs_user")?.value);
   if (!id) return null;
   const user = await prisma.user.findUnique({ where: { id }, include: { org: true } });
   if (!user || !user.active) return null;
-  const tier = (c.get("rgs_tier")?.value === "RESTRICTED" ? "RESTRICTED" : "COMMERCIAL") as Tier;
+  const tier = (unsignValue("rgs_tier", c.get("rgs_tier")?.value) === "RESTRICTED" ? "RESTRICTED" : "COMMERCIAL") as Tier;
   return {
     user,
     tier,
-    deviceId: c.get("rgs_device")?.value ?? null,
+    deviceId: unsignValue("rgs_device", c.get("rgs_device")?.value),
     lang: c.get("rgs_lang")?.value === "ar" ? "ar" : "en",
     offline: c.get("rgs_offline")?.value === "1",
   };
