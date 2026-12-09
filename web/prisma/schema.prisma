@@ -609,6 +609,10 @@ model Valuation {
   invoicedAt    DateTime?
   paidAt        DateTime?
   comment       String?
+  payApprovedAt DateTime? // client finance approved the invoice for payment (Ariba / iSupplier)
+  payApprovedBy String?
+  queryNote     String? // open invoice query from the client
+  queryAt       DateTime?
   createdAt     DateTime  @default(now())
 }
 

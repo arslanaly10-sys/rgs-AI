@@ -76,7 +76,7 @@ export async function agentCanRun(agentId: string, db: PrismaClient = prisma) {
   return (await db.agent.findUnique({ where: { id: agentId } }))?.enabled ?? false;
 }
 
-export type UndoStep = { model: "ncr" | "punchItem" | "docRecord" | "alert" | "incident" | "instruction" | "commitment" | "scaffold" | "tagScan" | "channelMessage" | "variation" | "mobilisationItem" | "outboxMessage"; id: string; op: "delete" | "update"; data?: Record<string, unknown> };
+export type UndoStep = { model: "ncr" | "punchItem" | "docRecord" | "alert" | "incident" | "instruction" | "commitment" | "scaffold" | "tagScan" | "channelMessage" | "variation" | "mobilisationItem" | "outboxMessage" | "equipment" | "valuation" | "taMilestone"; id: string; op: "delete" | "update"; data?: Record<string, unknown> };
 
 /** Record what an agent did: audit-sealed, client-visible where allowed, undoable for 24 h. */
 export async function recordAction(a: {

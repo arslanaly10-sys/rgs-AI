@@ -4,6 +4,8 @@ import { prisma } from "@/lib/db";
 import { requireSession, isClient } from "@/lib/session";
 import { audit } from "@/lib/audit";
 import { buildValuation, monthStart, monthEnd } from "@/lib/commercial";
+import { agentCanRun, recordAction } from "@/lib/agents";
+import { invoiceAmounts } from "@/lib/zatca";
 
 const RGS_COMM = ["ADMIN", "RGS_MANAGER"];
 
@@ -13,7 +15,7 @@ async function valFor(id: string) {
   if (isClient(s) && v.contract.clientId !== s.user.orgId) throw new Error("Not your contract");
   return { s, v };
 }
-const done = (id?: string) => { revalidatePath("/commercial"); if (id) revalidatePath(`/commercial/valuations/${id}`); };
+const done = (id?: string) => { revalidatePath("/commercial"); revalidatePath("/billing"); revalidatePath("/statement"); if (id) revalidatePath(`/commercial/valuations/${id}`); };
 
 /** Create or refresh this month's draft valuation from live data. */
 export async function refreshDraft(contractId: string) {
@@ -60,6 +62,17 @@ export async function invoiceValuation(id: string) {
   await prisma.valuation.update({ where: { id }, data: { status: "INVOICED", invoiceNo, invoicedAt: new Date() } });
   await prisma.erpSync.create({ data: { direction: "OUTBOUND", entity: `Invoice ${invoiceNo} (ZATCA e-invoice, simulated)`, records: 1, status: "OK" } });
   await audit(s, "INVOICE_ISSUED", "Valuation", id, { invoiceNo });
+  if (await agentCanRun("zatca-invoicer")) {
+    const amt = invoiceAmounts(v.netSar);
+    const site = await prisma.site.findFirst({ where: { contractId: v.contractId }, select: { id: true } });
+    await recordAction({
+      agentId: "zatca-invoicer", siteId: site?.id, trigger: "EVENT", live: true,
+      title: `${invoiceNo} issued — SAR ${amt.total.toLocaleString("en-US")} incl. VAT, QR generated, posted to Oracle AR and the client's procurement portal`,
+      titleAr: `صدرت الفاتورة ${invoiceNo} مع رمز QR`,
+      detail: "Built from the certified valuation only; amounts are never changed by the agent. Clearance with ZATCA Fatoora is simulated in the demo.",
+      entity: "Valuation", entityRef: v.id, href: `/billing/${v.id}`,
+    });
+  }
   done(id);
 }
 

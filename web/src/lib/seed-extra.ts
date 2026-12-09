@@ -150,7 +150,7 @@ export async function seedExtra(prisma: PrismaClient, r: () => number) {
       const share = c.services.length === 2 ? [0.62, 0.38] : [1];
       const lines = c.services.map((sv, i) => ({ code: `${sv.slice(0, 3)}-SUM`, description: `${sv === "SCAFFOLDING" ? "Scaffolding erect / dismantle / hire" : sv === "INSULATION" ? "Insulation works" : sv === "FIREPROOFING" ? "Fireproofing works" : "Waterproofing works"} — summary`, service: sv, unit: "lot", qty: 1, rate: Math.round(gross * share[i]), amount: Math.round(gross * share[i]) }));
       const ret = Math.round((gross * c.ret) / 100);
-      const status = k === 3 ? "PAID" : k === 2 ? (cid === "c-spm" ? "INVOICED" : "PAID") : cid === "c-sbc" ? "INVOICED" : "CERTIFIED";
+      const status = k === 3 ? "PAID" : k === 2 ? (cid === "c-spm" || cid === "c-arc" ? "INVOICED" : "PAID") : cid === "c-sbc" ? "INVOICED" : "CERTIFIED";
       const past = (d: Date) => new Date(Math.min(d.getTime(), Date.now() - 2 * DAY)); // never in the future
       const certifiedAt = past(new Date(to.getTime() + 9 * DAY));
       const invoicedAt = status === "INVOICED" || status === "PAID" ? past(new Date(to.getTime() + 12 * DAY)) : null;
