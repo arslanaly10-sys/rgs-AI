@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { prisma } from "@/lib/db";
 import { requireSession, scopedSiteIds, isClient } from "@/lib/session";
-import { siteHealth } from "@/lib/health";
+import { siteHealth, dimText } from "@/lib/health";
 import { cuiFor } from "@/lib/cui";
 import { Card, Kpi, PageHeader, Table, Td, Pill, fmtDate } from "@/components/ui";
 import { RagPill } from "@/components/blocks";
@@ -70,7 +70,7 @@ export default async function OwnerView() {
             <tr key={r.id} className="border-t border-line">
               <Td><Link href={`/projects/${r.id}`} className="font-medium text-brand">{r.code}</Link><div className="text-xs text-muted">{ar ? r.nameAr : r.name}</div></Td>
               <Td>{r.progressPct} %</Td>
-              {(["safety", "quality", "schedule", "scaffolds"] as const).map((k) => <Td key={k}><RagPill rag={r[k].rag} lang={s.lang} text={r[k].value} /></Td>)}
+              {(["safety", "quality", "schedule", "scaffolds"] as const).map((k) => <Td key={k}><RagPill rag={r[k].rag} lang={s.lang} text={dimText(r[k], s.lang).value} /></Td>)}
             </tr>
           ))}
         </Table>

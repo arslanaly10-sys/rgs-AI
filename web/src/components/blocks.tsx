@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Mail, Phone, MessageCircle } from "lucide-react";
-import { RAG_STYLE, type Rag, type SiteHealth } from "@/lib/health";
+import { RAG_STYLE, dimText, type Dim, type Rag, type SiteHealth } from "@/lib/health";
 import { none } from "@/lib/i18n";
 
 export function RagPill({ rag, lang, text }: { rag: Rag; lang: string; text?: string }) {
@@ -46,12 +46,12 @@ export function HealthMatrix({ rows, lang }: { rows: SiteHealth[]; lang: string 
               </td>
               <td className="px-3 py-2"><RagPill rag={r.overall} lang={lang} /><div className="mt-1 text-xs text-muted">{r.progressPct}% {ar ? "منجز" : "complete"}</div></td>
               {dims.map((d) => {
-                const v = r[d.k as keyof SiteHealth] as { rag: Rag; value: string; why: string } | null;
+                const v = r[d.k as keyof SiteHealth] as Dim | null;
                 if (!v) return <td key={d.k} className="px-3 py-2 text-xs text-muted">{none(lang)}</td>;
                 return (
                   <td key={d.k} className="px-3 py-2">
-                    <RagPill rag={v.rag} lang={lang} text={v.value} />
-                    <div className="mt-1 max-w-48 text-[11px] leading-snug text-muted">{v.why}</div>
+                    <RagPill rag={v.rag} lang={lang} text={dimText(v, lang).value} />
+                    <div className="mt-1 max-w-48 text-[11px] leading-snug text-muted">{dimText(v, lang).why}</div>
                   </td>
                 );
               })}

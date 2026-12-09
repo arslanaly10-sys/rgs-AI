@@ -5,7 +5,9 @@ import { insideNow } from "./access-db";
 
 const DAY = 86_400_000;
 export type Rag = "RED" | "AMBER" | "GREEN";
-export type Dim = { rag: Rag; value: string; why: string };
+export type Dim = { rag: Rag; value: string; why: string; valueAr: string; whyAr: string };
+/** The cell text in the reader's language. */
+export const dimText = (d: Dim, lang: string) => (lang === "ar" ? { value: d.valueAr, why: d.whyAr } : { value: d.value, why: d.why });
 export type SiteHealth = {
   id: string; code: string; name: string; nameAr: string; client: string; area: string; offshore: boolean; phase: string; lat: number | null; lng: number | null; photo: string | null;
   progressPct: number; overall: Rag;
@@ -13,6 +15,8 @@ export type SiteHealth = {
   counts: { tags: number; redTags: number; inspDue: number; openNcr: number; qaHolds: number; depsLate: number; inside: number; deniedToday: number; incidents30: number; openCapa: number; pendingClaims: number; overdueInvoicesSar: number; crewToday: number; permitsLive: number };
 };
 
+/** "1 report" / "3 reports" in place of "report(s)". */
+const n = (count: number, one: string, many = `${one}s`) => `${count} ${count === 1 ? one : many}`;
 const worst = (...r: Rag[]): Rag => (r.includes("RED") ? "RED" : r.includes("AMBER") ? "AMBER" : "GREEN");
 
 export async function siteHealth(prisma: PrismaClient, siteIds: string[], opts: { commercial: boolean } = { commercial: true }): Promise<SiteHealth[]> {
@@ -51,12 +55,12 @@ export async function siteHealth(prisma: PrismaClient, siteIds: string[], opts: 
     const overdue = vals.filter((v) => v.status === "INVOICED" && v.invoicedAt && now.getTime() - v.invoicedAt.getTime() > s.contract.paymentTermsDays * DAY).reduce((a, v) => a + v.netSar, 0);
     const suspended = permits.filter((p) => p.status === "SUSPENDED").length;
 
-    const safety: Dim = { rag: lti || capa > 2 ? "RED" : recordable || capa ? "AMBER" : "GREEN", value: `${inc.length} rpt`, why: `${inc.length} reports in 30 days, ${capa} overdue CAPA${lti ? ", LTI" : ""}` };
-    const quality: Dim = { rag: majorNcr && lateNcr ? "RED" : majorNcr || holds || lateNcr ? "AMBER" : "GREEN", value: `${ncr.length} NCR`, why: `${ncr.length} open NCR (${majorNcr} major), ${holds} QA hold` };
-    const schedule: Dim = { rag: depsLate > 1 || slipDays > 2 ? "RED" : depsLate || atRisk || slipDays > 0 ? "AMBER" : "GREEN", value: `${progressPct}%`, why: `${depsLate} late dependency, ${atRisk} at risk${slipDays ? `, critical path +${Math.round(slipDays)} d` : ""}` };
-    const access: Dim = { rag: suspended && !permits.some((p) => p.status === "ISSUED") ? "RED" : denied > 3 || suspended ? "AMBER" : "GREEN", value: `${inside} in`, why: `${inside} inside, ${denied} denied today, ${permits.length - suspended}/${permits.length} permits live` };
-    const scaffolds: Dim = { rag: redTags ? "RED" : inspDue ? "AMBER" : "GREEN", value: `${redTags}/${scaff.length} red`, why: `${redTags} red/expired, ${inspDue} inspection due` };
-    const commercial: Dim | null = opts.commercial ? { rag: overdue > 0 ? "AMBER" : "GREEN", value: `${pendingClaims} claim`, why: `${pendingClaims} claim(s) in approval, SAR ${Math.round(overdue).toLocaleString("en-US")} overdue` } : null;
+    const safety: Dim = { rag: lti || capa > 2 ? "RED" : recordable || capa ? "AMBER" : "GREEN", value: `${inc.length} ${inc.length === 1 ? "report" : "reports"}`, why: `${n(inc.length, "report")} in 30 days, ${capa} overdue CAPA${lti ? ", LTI" : ""}`, valueAr: `${inc.length} بلاغ`, whyAr: `${inc.length} بلاغ خلال 30 يوماً، ${capa} إجراء تصحيحي متأخر${lti ? "، إصابة مضيعة للوقت" : ""}` };
+    const quality: Dim = { rag: majorNcr && lateNcr ? "RED" : majorNcr || holds || lateNcr ? "AMBER" : "GREEN", value: `${ncr.length} NCR`, why: `${ncr.length} open NCR (${majorNcr} major), ${n(holds, "QA hold")}`, valueAr: `${ncr.length} عدم مطابقة`, whyAr: `${ncr.length} عدم مطابقة مفتوح (${majorNcr} جسيم)، ${holds} إيقاف جودة` };
+    const schedule: Dim = { rag: depsLate > 1 || slipDays > 2 ? "RED" : depsLate || atRisk || slipDays > 0 ? "AMBER" : "GREEN", value: `${progressPct}%`, why: `${n(depsLate, "late dependency", "late dependencies")}, ${atRisk} at risk${slipDays ? `, critical path +${Math.round(slipDays)} d` : ""}`, valueAr: `${progressPct}%`, whyAr: `${depsLate} اعتمادية متأخرة، ${atRisk} معرضة للخطر${slipDays ? `، المسار الحرج +${Math.round(slipDays)} يوم` : ""}` };
+    const access: Dim = { rag: suspended && !permits.some((p) => p.status === "ISSUED") ? "RED" : denied > 3 || suspended ? "AMBER" : "GREEN", value: `${inside} in`, why: `${inside} inside, ${denied} denied today, ${permits.length - suspended} of ${permits.length} permits live`, valueAr: `${inside} بالداخل`, whyAr: `${inside} بالداخل، ${denied} رُفض اليوم، ${permits.length - suspended} من ${permits.length} تصاريح سارية` };
+    const scaffolds: Dim = { rag: redTags ? "RED" : inspDue ? "AMBER" : "GREEN", value: `${redTags} of ${scaff.length} red`, why: `${redTags} red or expired, ${n(inspDue, "inspection")} due`, valueAr: `${redTags} من ${scaff.length} حمراء`, whyAr: `${redTags} حمراء أو منتهية، ${inspDue} فحص مستحق` };
+    const commercial: Dim | null = opts.commercial ? { rag: overdue > 0 ? "AMBER" : "GREEN", value: `${n(pendingClaims, "claim")}`, why: `${n(pendingClaims, "claim")} in approval, SAR ${Math.round(overdue).toLocaleString("en-US")} overdue`, valueAr: `${pendingClaims} مطالبة`, whyAr: `${pendingClaims} مطالبة قيد الاعتماد، ${Math.round(overdue).toLocaleString("en-US")} ريال متأخرة` } : null;
     out.push({
       id: s.id, code: s.code, name: s.name, nameAr: s.nameAr, client: s.contract.client.name, area: s.area, offshore: s.offshore, phase: s.phase, lat: s.lat, lng: s.lng, photo: s.photo,
       progressPct, overall: worst(safety.rag, quality.rag, schedule.rag, access.rag, scaffolds.rag),

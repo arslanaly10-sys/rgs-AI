@@ -75,7 +75,9 @@ export function Motion({ children, className }: { children: ReactNode; className
         const tl = gsap.timeline({ paused: true });
         if (bars.length) tl.from(bars, { scaleY: 0, transformOrigin: "50% 100%", duration: 0.7, ease: "power3.out", stagger: { amount: 0.35 } }, 0);
         if (lines.length) tl.from(lines, { drawSVG: "0%", duration: 1.1, ease: "power2.inOut", stagger: 0.12 }, 0);
-        if (arcs.length) tl.from(arcs, { opacity: 0, scale: 0.85, rotation: -25, svgOrigin: "90 90", duration: 0.6, ease: "back.out(1.6)", stagger: 0.08 }, 0);
+        // fromTo, not from: the arcs fade on hover with a CSS opacity transition, so the value GSAP would read
+        // as the end state can be mid-transition (0). Clear the inline opacity after so hover dimming still works.
+        if (arcs.length) tl.fromTo(arcs, { opacity: 0, scale: 0.85, rotation: -25, svgOrigin: "90 90" }, { opacity: 1, scale: 1, rotation: 0, svgOrigin: "90 90", duration: 0.6, ease: "back.out(1.6)", stagger: 0.08, clearProps: "opacity" }, 0);
         ScrollTrigger.create({ trigger: svg, start: "top 92%", once: true, onEnter: () => { tl.play(); } });
       });
 

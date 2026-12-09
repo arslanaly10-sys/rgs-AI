@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { requireSession, visibleSiteIds, commercialSiteIds, isClient } from "@/lib/session";
-import { siteHealth, type Dim } from "@/lib/health";
+import { siteHealth, dimText, type Dim } from "@/lib/health";
 import { pendingSignOffs } from "@/lib/signoffs";
 import { Btn, Card, Kpi, PageHeader, Pill, Table, Td, Empty, fmtDate, sar } from "@/components/ui";
 import { RagPill, ContactCard } from "@/components/blocks";
@@ -98,8 +98,8 @@ export default async function Project360({ params }: { params: Promise<{ id: str
           return (
             <div key={k} className="rounded-xl border border-line bg-white p-3">
               <div className="text-xs text-muted">{L(en, a)}</div>
-              <div className="mt-1"><RagPill rag={d.rag} lang={s.lang} text={d.value} /></div>
-              <div className="mt-1 text-[11px] leading-snug text-muted">{d.why}</div>
+              <div className="mt-1"><RagPill rag={d.rag} lang={s.lang} text={dimText(d, s.lang).value} /></div>
+              <div className="mt-1 text-[11px] leading-snug text-muted">{dimText(d, s.lang).why}</div>
             </div>
           );
         })}

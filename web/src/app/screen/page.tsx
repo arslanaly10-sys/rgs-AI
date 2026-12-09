@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { prisma } from "@/lib/db";
 import { requireSession, scopedSiteIds, commercialSiteIds } from "@/lib/session";
-import { siteHealth, RAG_STYLE } from "@/lib/health";
+import { siteHealth, dimText, RAG_STYLE } from "@/lib/health";
 import { activityFeed } from "@/lib/activity";
 
 export const dynamic = "force-dynamic";
@@ -62,7 +62,7 @@ export default async function Screen() {
                   <div key={String(k)} className="rounded bg-white/5 py-1.5"><div className="text-lg font-semibold tabular-nums">{v}</div><div className="text-white/50">{k}</div></div>
                 ))}
               </div>
-              <div className="mt-2 text-xs text-white/60">{r.schedule.why}{w ? `, ${L("wind", "الرياح")} ${w.speedMs} / ${L("gust", "هبات")} ${w.gustMs} m/s` : ""}</div>
+              <div className="mt-2 text-xs text-white/60">{dimText(r.schedule, ar ? "ar" : "en").why}{w ? `, ${L("wind", "الرياح")} ${w.speedMs} / ${L("gust", "هبات")} ${w.gustMs} m/s` : ""}</div>
             </div>
           );
         })}
