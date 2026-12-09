@@ -10,3 +10,19 @@ cd ~/.claude/skills/gstack && ./setup --team
 
 Default install includes the Core-10 skills (such as /review, /qa, and /gstack-ship); your AI coding tool lists installed skills automatically.
 If the optional browser pack is installed (`./setup --pack browser`), use /browse for web browsing (Aside first, the bundled gstack browser as fallback). Use ~/.claude/skills/gstack/... for gstack file paths.
+
+## Superpowers skills (in this repo)
+
+`.claude/skills/` holds the skills from [Superpowers](https://github.com/obra/superpowers)
+(v7.0.2, MIT, © Jesse Vincent; licence in `.claude/SUPERPOWERS-LICENSE`). Claude Code
+loads them for anyone working in this repo, with nothing to install.
+
+- At the start of a task, read `.claude/skills/using-superpowers/SKILL.md` and use the
+  skill that fits: `brainstorming` before building something new, `writing-plans` /
+  `executing-plans` for multi-step work, `systematic-debugging` for bugs,
+  `test-driven-development` for code changes, `verification-before-completion` before
+  calling work done, `requesting-code-review` / `receiving-code-review` for reviews.
+- The skills refer to each other as `superpowers:<name>`; here that is the project
+  skill `<name>` in `.claude/skills/<name>/`.
+- The plugin's SessionStart hook is not installed; this section replaces it.
+- In this project, tests run from `web/` with `npm test`; the app is in `web/`.
