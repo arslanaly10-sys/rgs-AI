@@ -47,7 +47,7 @@ export async function inspectPhoto(form: FormData): Promise<InspectResult> {
     if (file.size > 5_000_000 || !/^image\/(jpeg|png|webp)$/.test(file.type)) return { ok: false, message: "Send a JPEG, PNG or WebP under 5 MB." };
     photo = `upload:${file.name.slice(0, 60)}`;
     if (!aiAvailable()) {
-      await recordAction({ agentId: "photo-inspector", siteId, trigger: "PHOTO", title: `Photo "${file.name.slice(0, 40)}" filed for manual review (live vision not configured)`, status: "ESCALATED" });
+      await recordAction({ agentId: "photo-inspector", siteId, trigger: "PHOTO", title: `Photo "${file.name.slice(0, 40)}" filed for manual review (live vision not configured)`, titleAr: `حُفظت الصورة "${file.name.slice(0, 40)}" للمراجعة اليدوية (الرؤية الحية غير مفعّلة)`, status: "ESCALATED" });
       return { ok: true, photo, live: false, detections: [], outcomes: [], message: "Live vision is switched off on this demo (no API key). The photo was filed and sent to QA for a manual look. Try one of the sample photos to see the full agent flow." };
     }
     try {

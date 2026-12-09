@@ -1,11 +1,19 @@
 // Used by the Vercel build: load the demo data only when the database is empty, so redeploys keep live changes.
 import { PrismaClient } from "@prisma/client";
 import { seed } from "../src/lib/seed";
+import { seededTitleAr } from "../src/lib/seed-agents";
 
 const prisma = new PrismaClient();
 (async () => {
   const users = await prisma.user.count().catch(() => 0);
-  if (users > 0 && process.env.RGS_RESEED !== "1") { console.log(`Database has ${users} users — keeping data (set RGS_RESEED=1 to reload the demo).`); return; }
+  if (users > 0 && process.env.RGS_RESEED !== "1") {
+    console.log(`Database has ${users} users — keeping data (set RGS_RESEED=1 to reload the demo).`);
+    // Backfill Arabic titles on agent actions seeded before they were translated. Only fills empty ones.
+    let filled = 0;
+    for (const [title, titleAr] of seededTitleAr()) filled += (await prisma.agentAction.updateMany({ where: { title, titleAr: "" }, data: { titleAr } })).count;
+    if (filled) console.log(`Filled Arabic titles on ${filled} agent actions.`);
+    return;
+  }
   await seed(prisma);
   console.log("Demo data loaded.");
 })().finally(() => prisma.$disconnect());

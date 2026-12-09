@@ -14,7 +14,7 @@ export async function deliver(channel: string, u: Sender, text: string, attachme
     return thread;
   }
   const r = await conciergeReply(u, text, channel, attachment);
-  const a = ["photo-inspector", "instruction-intake"].includes(r.agentId) ? null : await recordAction({ agentId: r.agentId, siteId, trigger: channel, title: r.actionTitle, href: r.href ?? "/channels" });
+  const a = ["photo-inspector", "instruction-intake"].includes(r.agentId) ? null : await recordAction({ agentId: r.agentId, siteId, trigger: channel, title: r.actionTitle, titleAr: r.actionTitleAr, href: r.href ?? "/channels" });
   await prisma.channelMessage.create({ data: { channel, thread, threadName, fromName: "RGS Agent", fromRole: "agent", direction: "OUT", text: r.text, actionId: a?.id ?? null, siteId } });
   return thread;
 }
