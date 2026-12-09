@@ -1,3 +1,4 @@
+import { Motion } from "@/components/Motion";
 import Link from "next/link";
 import { Bell, Building2, ClipboardCheck, LogOut, Users, WifiOff, Lock, Cloud } from "lucide-react";
 import type { Session } from "@/lib/session";
@@ -98,7 +99,7 @@ export async function Shell({ s, children }: { s: Session; children: React.React
             </Link>
           ))}
         </nav>
-        <main className="mx-auto w-full max-w-7xl flex-1 p-4 md:p-6">{children}</main>
+        <main className="mx-auto w-full max-w-7xl flex-1 p-4 md:p-6"><Motion>{children}</Motion></main>
         <AgentDock lang={s.lang} />
         <footer className="no-print border-t border-line px-6 py-3 text-[11px] text-muted">
           <ClipboardCheck className="me-1 inline h-3 w-3" />

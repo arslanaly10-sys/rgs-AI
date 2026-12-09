@@ -1,3 +1,4 @@
+import { Motion } from "@/components/Motion";
 import Link from "next/link";
 import { Cloud, Lock, KeyRound } from "lucide-react";
 import { prisma } from "@/lib/db";
@@ -13,7 +14,7 @@ export default async function Login() {
   const rgs = users.filter((u) => u.org.type === "RGS");
   const clients = users.filter((u) => u.org.type === "CLIENT");
   const UserBtn = ({ u }: { u: (typeof users)[number] }) => (
-    <form action={webLogin.bind(null, u.id)}>
+    <form data-anim="item" action={webLogin.bind(null, u.id)}>
       <button className="w-full rounded-lg border border-line bg-white px-3 py-2.5 text-start hover:border-brand hover:bg-surface">
         <div className="text-sm font-medium">{lang === "ar" ? u.nameAr : u.name}</div>
         <div className="text-xs text-muted">{label(u.role, lang)} · {lang === "ar" ? u.org.nameAr : u.org.name}</div>
@@ -23,8 +24,8 @@ export default async function Login() {
   return (
     <div className="min-h-screen bg-surface">
       <div className="bg-amber-100 px-4 py-1 text-center text-[11px] text-amber-900">{t("internalDemo")}</div>
-      <div className="mx-auto max-w-5xl px-4 py-10">
-        <div className="mb-8 flex items-center justify-between">
+      <Motion className="mx-auto max-w-5xl px-4 py-10">
+        <div data-anim="head" className="mb-8 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="grid h-11 w-11 place-items-center rounded-lg bg-brand text-sm font-bold text-white">RGS</div>
             <div>
@@ -35,7 +36,7 @@ export default async function Login() {
           <LangToggle lang={lang} labelText={t("language")} />
         </div>
         <div className="grid gap-6 md:grid-cols-2">
-          <section className="rounded-xl border border-line bg-white p-5">
+          <section data-anim="card" className="rounded-xl border border-line bg-white p-5">
             <h2 className="flex items-center gap-2 text-sm font-semibold"><Cloud className="h-4 w-4 text-brand" />{t("loginWeb")}</h2>
             <p className="mt-1 text-xs text-muted">{lang === "ar" ? "للعملاء وموظفي المكتب. يُعرض المستوى التجاري فقط مع إخفاء البيانات الشخصية." : "For clients and office staff. Commercial tier only; personal data is masked."}</p>
             <h3 className="mt-4 mb-2 text-xs font-medium text-muted">RGS</h3>
@@ -46,7 +47,7 @@ export default async function Login() {
               <KeyRound className="h-3.5 w-3.5" />{t("ssoButton")} ({lang === "ar" ? "محاكاة" : "simulated"})
             </button>
           </section>
-          <section className="rounded-xl border border-line bg-white p-5">
+          <section data-anim="card" className="rounded-xl border border-line bg-white p-5">
             <h2 className="flex items-center gap-2 text-sm font-semibold"><Lock className="h-4 w-4 text-restricted" />{t("loginKiosk")}</h2>
             <p className="mt-1 text-xs text-muted">{lang === "ar" ? "أجهزة ثابتة وأجهزة لوحية معتمدة للمنطقة 1 فقط. لا أجهزة شخصية. البطاقة + الرقم السري." : "Fixed terminals and registered Zone 1 tablets only. No personal devices. Badge + PIN."}</p>
             <Link href="/kiosk" className="mt-4 inline-flex w-full items-center justify-center rounded-lg bg-restricted px-4 py-3 text-sm font-semibold text-white hover:opacity-90">
@@ -62,7 +63,7 @@ export default async function Login() {
             </div>
           </section>
         </div>
-      </div>
+      </Motion>
     </div>
   );
 }

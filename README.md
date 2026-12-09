@@ -101,6 +101,10 @@ Keys are entered only in the Vercel dashboard — never in the code, the chat or
 ## How it is built
 
 - Next.js 15 (App Router, server actions), React 19, Tailwind 4, Prisma 6, PostgreSQL 16.
+- Motion with [GSAP](https://gsap.com) (free, including plugins) in `web/src/components/Motion.tsx`: cards cascade in as they
+  scroll into view, KPIs count up to their real value, chart columns grow, lines draw and donut slices sweep. Pages only
+  add `data-anim` / `data-count` / `data-bar` / `data-line` / `data-arc` / `data-fill`; with reduced motion nothing moves,
+  and print always shows everything.
 - Claude API via the official `@anthropic-ai/sdk`, structured JSON outputs, server-side model fallback.
 - **The "local model" is a label.** The proposal routes restricted/PII data to an on-premises model. In this
   demo Claude serves both routes; the route is recorded on every AI action so the governance story is visible.

@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 
 export function PageHeader({ title, sub, actions }: { title: string; sub?: string; actions?: ReactNode }) {
   return (
-    <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
+    <div data-anim="head" className="mb-5 flex flex-wrap items-end justify-between gap-3">
       <div>
         <h1 className="text-xl font-semibold text-ink">{title}</h1>
         {sub && <p className="mt-0.5 text-sm text-muted">{sub}</p>}
@@ -16,7 +16,7 @@ export function PageHeader({ title, sub, actions }: { title: string; sub?: strin
 
 export function Card({ title, children, className, actions }: { title?: string; children: ReactNode; className?: string; actions?: ReactNode }) {
   return (
-    <section className={clsx("rounded-lg border border-line bg-white", className)}>
+    <section data-anim="card" className={clsx("rounded-lg border border-line bg-white", className)}>
       {title && (
         <div className="flex items-center justify-between border-b border-line px-4 py-2.5">
           <h2 className="text-sm font-semibold text-ink">{title}</h2>
@@ -30,9 +30,9 @@ export function Card({ title, children, className, actions }: { title?: string; 
 
 export function Kpi({ label, value, sub, tone = "neutral", href }: { label: string; value: string; sub?: string; tone?: "neutral" | "good" | "warn" | "bad"; href?: string }) {
   const body = (
-    <div className="rounded-lg border border-line bg-white p-4 transition hover:border-brand/40">
+    <div data-anim="item" className="rounded-lg border border-line bg-white p-4 transition-colors hover:border-brand/40">
       <div className="text-xs font-medium text-muted">{label}</div>
-      <div className={clsx("tabular mt-1 text-2xl font-semibold", { "text-ink": tone === "neutral", "text-tgreen": tone === "good", "text-tyellow": tone === "warn", "text-tred": tone === "bad" })}>{value}</div>
+      <div data-count className={clsx("tabular mt-1 text-2xl font-semibold", { "text-ink": tone === "neutral", "text-tgreen": tone === "good", "text-tyellow": tone === "warn", "text-tred": tone === "bad" })}>{value}</div>
       {sub && <div className="mt-0.5 text-xs text-muted">{sub}</div>}
     </div>
   );

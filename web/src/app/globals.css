@@ -42,3 +42,8 @@ body {
   .no-print { display: none !important; }
   body { background: white; }
 }
+
+/* GSAP motion (components/Motion.tsx) must never hide content on paper. */
+@media print {
+  [data-anim], [data-bar], [data-line], [data-arc], [data-fill] { opacity: 1 !important; transform: none !important; stroke-dasharray: none !important; }
+}

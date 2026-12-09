@@ -64,7 +64,7 @@ export function Donut({ data, center, sub, unit = "", tableLabel = "View as tabl
     <div>
       <div className="relative mx-auto w-[180px]">
         <svg viewBox="0 0 180 180" className="h-[180px] w-[180px]" role="img" aria-label={data.map((d) => `${d.label} ${d.value}`).join(", ")} onMouseLeave={() => setHover(null)}>
-          {arcs.map((a, i) => a && <path key={i} d={a.path} fill={data[i].color} fillRule="evenodd" opacity={hover == null || hover === i ? 1 : 0.35} onMouseEnter={() => setHover(i)} className="cursor-default transition-opacity" />)}
+          {arcs.map((a, i) => a && <path data-arc key={i} d={a.path} fill={data[i].color} fillRule="evenodd" opacity={hover == null || hover === i ? 1 : 0.35} onMouseEnter={() => setHover(i)} className="cursor-default transition-opacity" />)}
           <text x={C} y={C - 2} textAnchor="middle" className="fill-ink text-[22px] font-semibold">{h ? fmt(h.value) : center}</text>
           <text x={C} y={C + 16} textAnchor="middle" className="fill-muted text-[10px]">{h ? `${h.label} · ${Math.round((h.value / total) * 100)}%` : sub}</text>
         </svg>
@@ -106,7 +106,7 @@ export function Columns({ labels, series, stacked = false, unit = "", height = 1
                   const hgt = stacked ? y(acc) - y(acc + v) : y(0) - y(v);
                   acc += stacked ? v : 0;
                   const top = !stacked || k === series.findLastIndex((ss) => ss.values[i] > 0);
-                  return <path key={s.name} d={roundTop(x, y0, barW, Math.max(0, hgt - (stacked && k > 0 ? 2 : 0)), top ? 3 : 0)} fill={s.color} opacity={hover == null || hover.i === i ? 1 : 0.45} />;
+                  return <path data-bar key={s.name} d={roundTop(x, y0, barW, Math.max(0, hgt - (stacked && k > 0 ? 2 : 0)), top ? 3 : 0)} fill={s.color} opacity={hover == null || hover.i === i ? 1 : 0.45} />;
                 })}
                 {i % every === 0 && <text x={cx} y={H - 6} textAnchor="middle" className="fill-muted text-[10px]">{lab}</text>}
               </g>
@@ -144,7 +144,7 @@ export function Lines({ labels, series, unit = "", height = 180, tableLabel = "V
           {[0, max / 2, max].map((t) => <g key={t}><line x1={L} x2={W - R} y1={y(t)} y2={y(t)} stroke="#e7e7e7" /><text x={L - 6} y={y(t) + 3} textAnchor="end" className="fill-muted text-[10px]">{fmt(t)}</text></g>)}
           {labels.map((l, i) => i % every === 0 && <text key={i} x={x(i)} y={H - 6} textAnchor="middle" className="fill-muted text-[10px]">{l}</text>)}
           {hover != null && <line x1={x(hover)} x2={x(hover)} y1={T} y2={H - B} stroke="#9aa5b1" strokeDasharray="3 3" />}
-          {series.map((s) => <path key={s.name} d={s.values.map((v, i) => `${i ? "L" : "M"} ${x(i)} ${y(v)}`).join(" ")} fill="none" stroke={s.color} strokeWidth={2} strokeLinejoin="round" />)}
+          {series.map((s) => <path data-line key={s.name} d={s.values.map((v, i) => `${i ? "L" : "M"} ${x(i)} ${y(v)}`).join(" ")} fill="none" stroke={s.color} strokeWidth={2} strokeLinejoin="round" />)}
           {hover != null && series.map((s) => <circle key={s.name} cx={x(hover)} cy={y(s.values[hover])} r={4} fill={s.color} stroke="#fff" strokeWidth={2} />)}
         </svg>
         {hover != null && (
@@ -174,7 +174,7 @@ export function Bars({ rows, unit = "", prefix = "", stackNames, colors, tableLa
             <li key={r.label} onMouseEnter={() => setHover(i)} className="relative">
               <div className="mb-0.5 flex justify-between text-xs"><span className="text-ink">{r.label}</span><span className="tabular font-medium">{f(tot)}{r.note && <span className="ms-1 font-normal text-muted">{r.note}</span>}</span></div>
               <div className="flex h-2.5 gap-[2px] overflow-hidden rounded-full bg-surface" style={{ width: "100%" }}>
-                {r.values.map((v, k) => v > 0 && <div key={k} style={{ width: `${(v / max) * 100}%`, background: colors[k] }} className={`h-full ${k === r.values.length - 1 || r.values.slice(k + 1).every((x) => !x) ? "rounded-e-full" : ""} ${hover == null || hover === i ? "" : "opacity-50"}`} />)}
+                {r.values.map((v, k) => v > 0 && <div data-fill key={k} style={{ width: `${(v / max) * 100}%`, background: colors[k] }} className={`h-full ${k === r.values.length - 1 || r.values.slice(k + 1).every((x) => !x) ? "rounded-e-full" : ""} ${hover == null || hover === i ? "" : "opacity-50"}`} />)}
               </div>
               {hover === i && stackNames && (
                 <div className="absolute end-0 top-full z-10 mt-1 rounded-md border border-line bg-white px-2 py-1 text-xs shadow-md">
@@ -198,7 +198,7 @@ export function Meter({ value, target, label, sub, good = true }: { value: numbe
     <div>
       <div className="flex items-baseline justify-between"><span className="text-xs text-muted">{label}</span><span className="text-lg font-semibold tabular">{Math.round(value)}%</span></div>
       <div className="relative mt-1 h-2.5 rounded-full bg-surface">
-        <div className="h-full rounded-full" style={{ width: `${pct}%`, background: good ? STATUS.good : STATUS.serious }} />
+        <div data-fill className="h-full rounded-full" style={{ width: `${pct}%`, background: good ? STATUS.good : STATUS.serious }} />
         {target != null && <div className="absolute -top-1 h-4.5 w-0.5 bg-ink" style={{ insetInlineStart: `${target}%` }} title={`target ${target}%`} />}
       </div>
       {sub && <div className="mt-1 text-xs text-muted">{sub}</div>}
