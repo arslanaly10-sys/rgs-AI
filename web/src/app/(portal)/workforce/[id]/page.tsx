@@ -23,7 +23,7 @@ export default async function WorkerProfile({ params }: { params: Promise<{ id: 
 
   return (
     <>
-      <PageHeader title={ar ? w.nameAr : w.name} sub={`${w.empNo} · ${w.trade.replaceAll("_", " ").toLowerCase()} · ${w.nationality}`} actions={isHR ? <Btn href={`/assistant/extract?worker=${w.id}`} variant="secondary"><ScanLine className="h-4 w-4" />{ar ? "إضافة شهادة من صورة (ذكاء اصطناعي)" : "Add certificate from image (AI)"}</Btn> : undefined} />
+      <PageHeader title={ar ? w.nameAr : w.name} sub={`${w.empNo} · ${w.trade.replaceAll("_", " ").toLowerCase()} · ${w.nationality}`} actions={<>{!isClient(s) && <Btn href={`/workforce/${w.id}/badge`} variant="secondary">{ar ? "طباعة بطاقة الهوية (RFID / باركود / QR)" : "Print ID badge (RFID / barcode / QR)"}</Btn>}{isHR && <Btn href={`/assistant/extract?worker=${w.id}`} variant="secondary"><ScanLine className="h-4 w-4" />{ar ? "إضافة شهادة من صورة (ذكاء اصطناعي)" : "Add certificate from image (AI)"}</Btn>}</>} />
       <div className="grid gap-4 lg:grid-cols-3">
         <div className="space-y-4 lg:col-span-2">
           <Card title={ar ? "الأهلية حسب الموقع (قواعد ثابتة)" : "Eligibility by site (deterministic rules)"}>

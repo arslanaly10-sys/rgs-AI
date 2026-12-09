@@ -189,7 +189,7 @@ export async function seedExtra(prisma: PrismaClient, r: () => number) {
     await prisma.permit.create({
       data: {
         id: p.id, number: `PTW-${site.code.slice(0, 3)}-${Math.floor(60000 + r() * 9999)}`, siteId: p.site, type: p.type, description: p.desc, issuer: p.issuer, receiverId: "u-sup",
-        validFrom: new Date(today.getTime() + 6 * 3600000), validTo: new Date(today.getTime() + 18 * 3600000), status: p.st,
+        validFrom: today, validTo: new Date(today.getTime() + 24 * 3600000 - 60000), status: p.st, // day + night shift
         gasTestRequired: p.gas, gasTestAt: p.gas && p.st === "ISSUED" ? new Date(today.getTime() + 6.2 * 3600000) : null, gasReading: p.gas && p.st === "ISSUED" ? "O₂ 20.9 % · LEL 0 % · H₂S 0 ppm" : null,
         zoneId: p.zone, suspendedReason: p.why ?? null,
       },
@@ -276,8 +276,9 @@ export async function seedExtra(prisma: PrismaClient, r: () => number) {
         gatePassNo: onAramco ? `GP-${Math.floor(200000 + r() * 99999)}` : null,
         gatePassExpiry: onAramco ? gpExp : null,
         inductionSites: sitesWorked.length ? sitesWorked : r() < 0.5 ? ["dmp"] : [],
-        rotation: sitesWorked.length === 0 && r() < 0.25 ? "LEAVE" : "ON",
-        rotationUntil: null,
+        ...(sitesWorked.length === 0 && r() < 0.25
+          ? { rotation: "LEAVE", rotationUntil: days(5 + (Number(w.id.replace(/\D/g, "")) % 24)) } // back from leave in 5–28 days
+          : { rotation: "ON", rotationUntil: null }),
         basicSalarySar: w.saudi ? 6500 + Math.floor(r() * 3500) : 1800 + Math.floor(r() * 1800),
       },
     });
@@ -309,6 +310,7 @@ export async function seedExtra(prisma: PrismaClient, r: () => number) {
     const list = crewOf(zoneSite[z.id]).slice(0, Math.min(z.max - 2, z.id === "z-abq-e301" ? 5 : 14));
     for (const [i, wid] of list.entries()) {
       const w = ws.get(wid)!;
+      if (wid === noGp) continue; // expired gate pass: the reader would never have let them in
       const kind = z.reader === "MIXED" ? "RFID" : z.reader;
       const raw = kind === "RFID" ? w.rfidUid ?? "" : kind === "QR" ? `rgs-badge://w/${w.empNo}` : w.empNo;
       const at = new Date(today.getTime() + (6.4 + i * 0.05) * 3600000);

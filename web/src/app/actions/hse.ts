@@ -119,7 +119,7 @@ export async function requestPermit(form: FormData) {
   const p = await prisma.permit.create({
     data: {
       id: `pt-${Date.now()}`, number: `PTW-${site.code.slice(0, 3)}-${Math.floor(70000 + Math.random() * 9999)}`, siteId, type, description: String(form.get("description") ?? "").slice(0, 300),
-      issuer: `${site.contract.client.name} operations`, receiverId: s.user.id, validFrom: new Date(d.getTime() + 6 * 3600000), validTo: new Date(d.getTime() + 18 * 3600000),
+      issuer: `${site.contract.client.name} operations`, receiverId: s.user.id, validFrom: d, validTo: new Date(d.getTime() + 24 * 3600000 - 60000),
       status: "REQUESTED", gasTestRequired: ["HOT_WORK", "CONFINED_SPACE"].includes(type) || form.get("gas") === "on", zoneId: String(form.get("zoneId") ?? "") || null,
     },
   });
