@@ -1,18 +1,19 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { ArrowRight, PenLine, Link2, TriangleAlert, Eye, Bot, Sparkles, CircleAlert, CircleCheck, Clock } from "lucide-react";
+import { ArrowRight, PenLine, Link2, TriangleAlert, Eye } from "lucide-react";
 import { prisma } from "@/lib/db";
 import { requireSession, isClient, scopedSiteIds, commercialSiteIds } from "@/lib/session";
 import { siteHealth } from "@/lib/health";
 import { pendingSignOffs } from "@/lib/signoffs";
 import { activityFeed } from "@/lib/activity";
 import { buildBriefing } from "@/lib/briefing";
+import { BriefingCard } from "@/components/BriefingCard";
+import { agentWork } from "@/lib/agent-work";
 import { SiteMap } from "@/components/SiteMap";
 import { AgentFeed } from "@/components/AgentFeed";
 import { Card, Kpi, PageHeader, Pill, fmtDate, fmtDateTime, sar, Meta } from "@/components/ui";
 import { RagPill, ContactCard } from "@/components/blocks";
 import { Photo } from "@/components/Photo";
-import { none } from "@/lib/i18n";
 import { imgOr } from "@/lib/img";
 import { Donut, Bars, Columns } from "@/components/charts";
 import { SERIES, STATUS, TAG } from "@/lib/palette";
@@ -39,12 +40,10 @@ export default async function ClientHome() {
   const scans = await prisma.tagScan.count({ where: { tag: { siteId: { in: siteIds } }, at: { gte: new Date(Date.now() - 86_400_000) } } });
   const brief = await buildBriefing(prisma, siteIds, health, signoffs);
   const agentActs = await prisma.agentAction.findMany({ where: { siteId: { in: siteIds }, clientVisible: true }, include: { agent: true }, orderBy: { at: "desc" }, take: 8 });
-  const toneCls = { bad: "bg-tred", warn: "bg-amber-500", good: "bg-tgreen", info: "bg-brand" } as const;
   const DAYS = 14;
-  const since = new Date(Date.now() - DAYS * 86_400_000);
-  const [tagGroups, agentDays] = await Promise.all([
+  const [tagGroups, work] = await Promise.all([
     prisma.scaffold.groupBy({ by: ["tagColor"], where: { siteId: { in: siteIds }, status: { notIn: ["DISMANTLED"] } }, _count: { _all: true } }),
-    prisma.agentAction.findMany({ where: { siteId: { in: siteIds }, clientVisible: true, at: { gte: since } }, select: { at: true, status: true } }),
+    agentWork(prisma, siteIds, { clientVisibleOnly: true, days: DAYS, lang: s.lang }),
   ]);
   const tagCount = (c: string) => tagGroups.find((g) => g.tagColor === c)?._count._all ?? 0;
   const tagData = [
@@ -54,10 +53,6 @@ export default async function ClientHome() {
     { label: L("Not yet tagged", "بدون بطاقة بعد"), value: tagCount("NONE"), color: STATUS.neutral },
   ];
   const tagTotal = tagData.reduce((t, d) => t + d.value, 0);
-  const dayKeys = Array.from({ length: DAYS }, (_, i) => { const d = new Date(Date.now() - (DAYS - 1 - i) * 86_400_000); return d.toISOString().slice(0, 10); });
-  const dayLabels = dayKeys.map((k) => new Date(`${k}T12:00:00Z`).toLocaleDateString(ar ? "ar-SA-u-nu-latn" : "en-GB", { day: "2-digit", month: "short" }));
-  const byDay = (pred: (st: string) => boolean) => dayKeys.map((k) => agentDays.filter((a) => a.at.toISOString().slice(0, 10) === k && pred(a.status)).length);
-  const handled = byDay((st) => st !== "ESCALATED"), escalated = byDay((st) => st === "ESCALATED");
   // a different photo per project card, so no two cards look the same
   const LAND = ["/img/site-petrochem.jpg", "/img/photos/tag-on-cladding.jpg", "/img/svc-waterproofing.jpg"];
   const SEA = ["/img/site-offshore.jpg", "/img/scaffold-offshore.jpg"];
@@ -80,43 +75,7 @@ export default async function ClientHome() {
         sub={L(`${s.user.org.name}: your projects with Resa Gulf Scaffolding. What is happening, what needs you, and who to call.`, `${s.user.org.nameAr}: مشاريعكم مع ريسا الخليج. ما يحدث، وما يحتاجكم، ومن تتصلون به.`)}
       />
 
-      <section data-anim="card" aria-labelledby="brief-title" className="overflow-hidden rounded-xl border border-line bg-white">
-        <div className="grid gap-6 border-b border-line bg-gradient-to-br from-brand/[0.04] to-transparent p-5 lg:grid-cols-[1fr_auto] lg:items-center">
-          <div>
-            <div className="flex flex-wrap items-center gap-2 text-sm text-muted">
-              <span className="inline-flex items-center gap-1.5 rounded-md bg-brand px-2 py-0.5 text-xs font-semibold text-white"><Sparkles className="h-3.5 w-3.5" aria-hidden />{L("Daily briefing", "الإحاطة اليومية")}</span>
-              <span>{new Date().toLocaleDateString(ar ? "ar-SA-u-nu-latn" : "en-GB", { weekday: "long", day: "numeric", month: "long" })}</span>
-            </div>
-            <h2 id="brief-title" className="mt-2 text-xl font-semibold text-ink md:text-2xl">{L("Good morning. Here is your day.", "صباح الخير. هذا يومكم.")}</h2>
-            <p className="mt-1.5 max-w-3xl text-[15px] leading-relaxed text-ink/80">{ar ? brief.headlineAr : brief.headlineEn}</p>
-            <ul className="mt-4 flex flex-wrap gap-2 text-sm">
-              {brief.counts.red > 0 && <li><Link href="/projects" className="inline-flex items-center gap-1.5 rounded-full border border-tred/30 bg-tred/5 px-3 py-1 font-medium text-tred-ink hover:bg-tred/10"><CircleAlert className="h-4 w-4" aria-hidden />{brief.counts.red} {RAG_LABEL.RED}</Link></li>}
-              {brief.counts.amber > 0 && <li><Link href="/projects" className="inline-flex items-center gap-1.5 rounded-full border border-amber-400/40 bg-amber-50 px-3 py-1 font-medium text-tyellow-ink hover:bg-amber-100"><Clock className="h-4 w-4" aria-hidden />{brief.counts.amber} {RAG_LABEL.AMBER}</Link></li>}
-              {brief.counts.green > 0 && <li><Link href="/projects" className="inline-flex items-center gap-1.5 rounded-full border border-tgreen/30 bg-tgreen/5 px-3 py-1 font-medium text-tgreen-strong hover:bg-tgreen/10"><CircleCheck className="h-4 w-4" aria-hidden />{brief.counts.green} {RAG_LABEL.GREEN}</Link></li>}
-              <li><Link href="/signoffs" className="inline-flex items-center gap-1.5 rounded-full border border-line px-3 py-1 font-medium text-ink hover:border-brand/40"><PenLine className="h-4 w-4" aria-hidden />{brief.counts.toSign} {L("to sign", "للتوقيع")}</Link></li>
-              {brief.counts.lateDeps > 0 && <li><Link href="/dependencies" className="inline-flex items-center gap-1.5 rounded-full border border-line px-3 py-1 font-medium text-ink hover:border-brand/40"><Link2 className="h-4 w-4" aria-hidden />{brief.counts.lateDeps} {L("late on your side", "متأخر من جانبكم")}</Link></li>}
-            </ul>
-          </div>
-          <Link href="/agents" className="flex items-center gap-4 rounded-xl border border-line bg-white p-4 hover:border-brand/40 lg:w-72">
-            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-brand/10 text-brand"><Bot className="h-5 w-5" aria-hidden /></span>
-            <span className="min-w-0">
-              <span className="block text-xs text-muted">{L("Agents, last 24 h", "الوكلاء، آخر 24 ساعة")}</span>
-              <span className="block text-lg font-semibold text-ink"><bdi dir="ltr" className="tabular">{brief.agents.actions}</bdi> {L("actions", "إجراء")}</span>
-              <span className="block text-xs text-muted">{L(`about ${brief.agents.hours} h of work, ${brief.agents.escalated} handed to people`, `نحو ${brief.agents.hours} ساعة عمل، ${brief.agents.escalated} أحيلت لأشخاص`)}</span>
-            </span>
-          </Link>
-        </div>
-        <div className="grid divide-y divide-line md:grid-cols-3 md:divide-x md:divide-y-0 rtl:md:divide-x-reverse">
-          {([["before", L("Before the work", "قبل العمل"), brief.before], ["during", L("During the work", "أثناء العمل"), brief.during], ["after", L("After the work: handover", "بعد العمل: التسليم"), brief.after]] as const).map(([k, label, items], idx) => (
-            <div key={k} className="p-5">
-              <div className="mb-3 flex items-center gap-2 text-sm font-semibold text-ink"><span className="grid h-6 w-6 place-items-center rounded-full bg-surface text-xs tabular text-muted">{idx + 1}</span>{label}</div>
-              <ul className="space-y-2.5 text-sm">
-                {items.length ? items.map((it, i) => <li key={i} className="flex gap-2.5"><span className={`mt-[7px] h-2 w-2 shrink-0 rounded-full ${toneCls[it.tone]}`} aria-hidden /><Link href={it.href} className="leading-snug hover:text-brand">{ar ? it.ar : it.en}</Link></li>) : <li className="text-muted">{none(s.lang)}</li>}
-              </ul>
-            </div>
-          ))}
-        </div>
-      </section>
+      <BriefingCard brief={brief} lang={s.lang} audience="client" />
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-6 [&>*]:h-full [&>a>div]:h-full">
         <Kpi label={L("Waiting for your signature", "بانتظار توقيعك")} value={String(signoffs.length)} tone={signoffs.some((x) => x.urgent) ? "bad" : signoffs.length ? "warn" : "good"} href="/signoffs" />
@@ -129,22 +88,16 @@ export default async function ClientHome() {
 
       <div className="grid gap-4 lg:grid-cols-3">
         <Card title={L("Scaffold tags right now", "بطاقات السقالات الآن")} actions={<Link href="/scaffolds" className="text-sm text-brand">{L("Register", "السجل")}</Link>}>
-          <div className="p-4">
-            <Donut data={tagData} center={String(tagTotal)} sub={L("scaffolds", "سقالة")} tableLabel={L("View as table", "عرض كجدول")} />
-          </div>
+          <Donut data={tagData} center={String(tagTotal)} sub={L("scaffolds", "سقالة")} tableLabel={L("View as table", "عرض كجدول")} />
         </Card>
         <Card title={L("Installed progress by project", "نسبة الإنجاز حسب المشروع")} actions={<Link href="/progress" className="text-sm text-brand">{L("Progress", "التقدم")}</Link>}>
-          <div className="p-4">
-            <Bars max={100} unit="%" colors={[SERIES[0]]} tableLabel={L("View as table", "عرض كجدول")}
-              rows={health.map((h) => ({ label: `${h.code}: ${ar ? h.nameAr : h.name}`, values: [h.progressPct], note: `(${RAG_LABEL[h.overall as keyof typeof RAG_LABEL] ?? ""})` }))} />
-            <p className="mt-3 text-xs text-muted">{L("Share of planned scope installed. The note is the project's health colour, from fixed thresholds.", "نسبة النطاق المخطط المنجز. الملاحظة هي لون حالة المشروع وفق حدود ثابتة.")}</p>
-          </div>
+          <Bars max={100} unit="%" colors={[SERIES[0]]} tableLabel={L("View as table", "عرض كجدول")}
+            rows={health.map((h) => ({ label: `${h.code}: ${ar ? h.nameAr : h.name}`, values: [h.progressPct], note: `(${RAG_LABEL[h.overall as keyof typeof RAG_LABEL] ?? ""})` }))} />
+          <p className="mt-3 text-xs text-muted">{L("Share of planned scope installed. The note is the project's health colour, from fixed thresholds.", "نسبة النطاق المخطط المنجز. الملاحظة هي لون حالة المشروع وفق حدود ثابتة.")}</p>
         </Card>
         <Card title={L(`Agent work, last ${DAYS} days`, `عمل الوكلاء، آخر ${DAYS} يوماً`)} actions={<Link href="/agents" className="text-sm text-brand">{L("All", "الكل")}</Link>}>
-          <div className="p-4">
-            <Columns stacked labels={dayLabels} unit="" height={200} width={420} tableLabel={L("View as table", "عرض كجدول")}
-              series={[{ name: L("Done by the agent", "أنجزه الوكيل"), color: SERIES[0], values: handled }, { name: L("Handed to a person", "أُحيل لشخص"), color: SERIES[1], values: escalated }]} />
-          </div>
+          <Columns stacked labels={work.labels} unit="" height={200} width={420} tableLabel={L("View as table", "عرض كجدول")}
+            series={[{ name: L("Done by the agent", "أنجزه الوكيل"), color: SERIES[0], values: work.handled }, { name: L("Handed to a person", "أُحيل لشخص"), color: SERIES[1], values: work.escalated }]} />
         </Card>
       </div>
 

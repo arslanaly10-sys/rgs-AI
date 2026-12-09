@@ -14,7 +14,7 @@ export async function recomputeAlerts(prisma: PrismaClient) {
   for (const s of scaffolds) {
     const exp = s.tagExpiresAt?.getTime();
     if (s.inUse && exp && exp < now) {
-      out.push({ severity: "CRITICAL", kind: "AUTO_TAG_EXPIRED", title: `Expired tag still in use: ${s.tagNo}`, titleAr: `بطاقة منتهية وما زالت قيد الاستخدام: ${s.tagNo}`, body: `Tag expired ${Math.ceil((now - exp) / DAY)} day(s) ago at ${s.location}. Stop work and re-inspect.`, siteId: s.siteId, scaffoldId: s.id, audience: [...FIELD, ...CLIENT] });
+      out.push({ severity: "CRITICAL", kind: "AUTO_TAG_EXPIRED", title: `Expired tag still in use: ${s.tagNo}`, titleAr: `بطاقة منتهية وما زالت قيد الاستخدام: ${s.tagNo}`, body: `Tag expired ${Math.ceil((now - exp) / DAY)} ${Math.ceil((now - exp) / DAY) === 1 ? "day" : "days"} ago at ${s.location}. Stop work and re-inspect.`, siteId: s.siteId, scaffoldId: s.id, audience: [...FIELD, ...CLIENT] });
     } else if (s.inUse && exp && exp - now < 2 * DAY) {
       out.push({ severity: "WARNING", kind: "AUTO_TAG_EXPIRING", title: `Tag expiring within 2 days: ${s.tagNo}`, titleAr: `بطاقة تنتهي خلال يومين: ${s.tagNo}`, body: `Two-week tag limit reached on ${new Date(exp).toLocaleDateString("en-GB")}. Schedule re-inspection.`, siteId: s.siteId, scaffoldId: s.id, audience: [...FIELD, ...CLIENT] });
     }
@@ -58,7 +58,7 @@ export async function recomputeAlerts(prisma: PrismaClient) {
     if (l.sar > 20_000) out.push({ severity: "WARNING", kind: "AUTO_MATERIAL_LOSS", title: `Material loss at ${l.name}: SAR ${Math.round(l.sar).toLocaleString("en-US")}`, titleAr: `فقد مواد في ${l.name}: ${Math.round(l.sar).toLocaleString("en-US")} ريال`, body: "Counted quantities below expected. Reconcile and investigate.", siteId: l.siteId, audience: ["ADMIN", "RGS_MANAGER", "STOREKEEPER"] });
   }
   const conflicts = await prisma.erpSync.count({ where: { status: "CONFLICT" } });
-  if (conflicts) out.push({ severity: "WARNING", kind: "AUTO_ERP_CONFLICT", title: `${conflicts} Oracle ERP sync conflict(s)`, titleAr: `${conflicts} تعارض في مزامنة أوراكل`, body: "Review in Materials › ERP sync.", audience: ["ADMIN", "STOREKEEPER", "RGS_MANAGER"] });
+  if (conflicts) out.push({ severity: "WARNING", kind: "AUTO_ERP_CONFLICT", title: `${conflicts} Oracle ERP sync ${conflicts === 1 ? "conflict" : "conflicts"}`, titleAr: `${conflicts} تعارض في مزامنة أوراكل`, body: "Review in Materials › ERP sync.", audience: ["ADMIN", "STOREKEEPER", "RGS_MANAGER"] });
 
   const rogue = await prisma.device.count({ where: { registered: false } });
   if (rogue) out.push({ severity: "CRITICAL", kind: "AUTO_DEVICE_BLOCKED", title: `${rogue} unregistered device blocked`, titleAr: `تم حظر ${rogue} جهاز غير مسجل`, body: "Connection refused at network and application layers.", audience: ["ADMIN"] });

@@ -1,12 +1,19 @@
 import Link from "next/link";
 import { AlertTriangle, LayoutDashboard, MessageSquarePlus, ScanLine, Sparkles } from "lucide-react";
+import { siteHealth } from "@/lib/health";
+import { pendingSignOffs } from "@/lib/signoffs";
+import { buildBriefing } from "@/lib/briefing";
+import { agentWork } from "@/lib/agent-work";
+import { BriefingCard } from "@/components/BriefingCard";
+import { SiteMap } from "@/components/SiteMap";
+import { Donut, Bars, Columns } from "@/components/charts";
 import { prisma } from "@/lib/db";
 import { requireSession, visibleSiteIds, isClient } from "@/lib/session";
 import { tr, label } from "@/lib/i18n";
 import { kpis } from "@/lib/kpis";
 import { Card, Kpi, PageHeader, Pill, Table, Td, TagPill, fmtDate, fmtDateTime, sar, Empty } from "@/components/ui";
 import { HealthPanel, QuickActions, SectionTitle, SiteTile, TagKey, Triage, greeting, type Segment, type TriageItem } from "@/components/dash";
-import { STATUS, TAG } from "@/lib/palette";
+import { SERIES, STATUS, TAG } from "@/lib/palette";
 
 const DAY = 86_400_000;
 
@@ -183,7 +190,21 @@ export default async function Dashboard() {
   const seesDue = ["INSPECTOR", "SUPERVISOR", "RGS_MANAGER", "ADMIN"].includes(role);
   const manager = ["ADMIN", "RGS_MANAGER", "SUPERVISOR"].includes(role);
   const expiring = await prisma.certification.findMany({ where: { expiresAt: { gt: new Date(), lt: new Date(Date.now() + 14 * DAY) } }, include: { worker: true }, orderBy: { expiresAt: "asc" }, take: 8 });
-  const recent = await prisma.auditLog.findMany({ orderBy: { at: "desc" }, take: 8 });
+  const recent = await prisma.auditLog.findMany({ where: { NOT: { action: { startsWith: "SIGN_IN" } } }, orderBy: { at: "desc" }, take: 10 });
+  const L = (en: string, a: string) => (ar ? a : en);
+  const siteRows = await siteHealth(prisma, siteIds, { commercial: true });
+  const [clientSignoffs, work] = await Promise.all([
+    pendingSignOffs(prisma, siteIds, true),
+    agentWork(prisma, siteIds, { clientVisibleOnly: false, lang: s.lang }),
+  ]);
+  const brief = await buildBriefing(prisma, siteIds, siteRows, clientSignoffs, false, "rgs");
+  const RAG_LABEL = { RED: L("action needed", "يتطلب إجراء"), AMBER: L("watch", "مراقبة"), GREEN: L("on track", "على المسار") } as const;
+  // crew rostered today, by client, in a fixed order (largest first, ties by name)
+  const crewByClient = [...siteRows.reduce((m, h) => m.set(h.client, (m.get(h.client) ?? 0) + h.counts.crewToday), new Map<string, number>())]
+    .sort((x, y) => y[1] - x[1] || x[0].localeCompare(y[0]));
+  const crewData = crewByClient.map(([label, value], i) => ({ label, value, color: SERIES[i % SERIES.length] }));
+  const crewTotal = crewData.reduce((t, d) => t + d.value, 0);
+  const tableLabel = L("View as table", "عرض كجدول");
 
   return (
     <>
@@ -197,6 +218,8 @@ export default async function Dashboard() {
           ...(manager ? [{ href: "/insights", label: ar ? "لوحات المؤشرات" : "Dashboards", icon: <LayoutDashboard className="h-4 w-4" /> }] : []),
         ]} />}
       />
+      <BriefingCard brief={brief} lang={s.lang} audience="rgs" />
+      <div className="mt-4" />
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         <div className="min-w-0 lg:col-span-2">{healthPanel}</div>
         <Triage title={triageTitle} clear={allClear} items={[
@@ -208,6 +231,20 @@ export default async function Dashboard() {
         ] satisfies TriageItem[]} />
       </div>
       <div className="mt-4">{kpiRow}</div>
+      <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-3">
+        <Card title={L("Crew rostered today, by client", "الطاقم المجدول اليوم حسب العميل")} actions={<Link href="/workforce/crew" className="text-xs text-brand">{L("Crews", "الطواقم")}</Link>}>
+          <Donut data={crewData} center={String(crewTotal)} sub={L("workers", "عامل")} tableLabel={tableLabel} />
+        </Card>
+        <Card title={L("Installed progress by site", "نسبة الإنجاز حسب الموقع")} actions={<Link href="/progress" className="text-xs text-brand">{L("Progress", "التقدم")}</Link>}>
+          <Bars max={100} unit="%" colors={[SERIES[0]]} tableLabel={tableLabel}
+            rows={siteRows.map((h) => ({ label: `${h.code}: ${ar ? h.nameAr : h.name}`, values: [h.progressPct], note: `(${RAG_LABEL[h.overall as keyof typeof RAG_LABEL] ?? ""})` }))} />
+          <p className="mt-3 text-xs text-muted">{L("Share of planned scope installed; the note is the site's health colour.", "نسبة النطاق المخطط المنجز؛ الملاحظة هي لون حالة الموقع.")}</p>
+        </Card>
+        <Card title={L("Agent work, last 14 days", "عمل الوكلاء، آخر 14 يوماً")} actions={<Link href="/agents" className="text-xs text-brand">{L("Oversight", "الإشراف")}</Link>}>
+          <Columns stacked labels={work.labels} height={200} width={420} tableLabel={tableLabel}
+            series={[{ name: L("Done by the agent", "أنجزه الوكيل"), color: SERIES[0], values: work.handled }, { name: L("Handed to a person", "أُحيل لشخص"), color: SERIES[1], values: work.escalated }]} />
+        </Card>
+      </div>
       <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-3">
         <div className="min-w-0 space-y-4 lg:col-span-2">
           {seesDue && (
@@ -277,12 +314,15 @@ export default async function Dashboard() {
         </div>
         <div className="min-w-0 space-y-4">
           {alertCard}
+          <Card title={L("Where the sites are", "مواقع المشاريع")} actions={<Link href="/map" className="text-xs text-brand">{L("Open map", "فتح الخريطة")}</Link>}>
+            <div className="bg-sky-50/40"><SiteMap rows={siteRows} lang={s.lang} className="h-[300px] w-full" /></div>
+          </Card>
             <Card title={t("recentActivity")} actions={<Link href="/audit" className="text-xs text-brand">{t("audit")}</Link>}>
             <ul className="divide-y divide-line text-sm">
               {recent.map((r) => (
                 <li key={r.id} className="py-2">
                   <div className="flex items-baseline justify-between gap-2">
-                    <span className="min-w-0 truncate">{r.ai && <Pill tone="ai">AI</Pill>} <span className="font-medium">{r.userName}</span>, {r.action.replaceAll("_", " ").toLowerCase()}</span>
+                    <span className="min-w-0 line-clamp-2">{r.ai && <Pill tone="ai">AI</Pill>} <bdi className="font-medium">{r.userName}</bdi>, <bdi>{r.action.replaceAll("_", " ").toLowerCase()}</bdi></span>
                     <span className="shrink-0 text-xs text-muted">{fmtDateTime(r.at, s.lang)}</span>
                   </div>
                   <div className="truncate font-mono text-[11px] text-muted">{r.entityId}</div>
