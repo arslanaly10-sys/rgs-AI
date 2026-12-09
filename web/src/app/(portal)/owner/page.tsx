@@ -37,7 +37,7 @@ export default async function OwnerView() {
   const recordable = incidents.filter((i) => ["MEDICAL_TREATMENT", "RESTRICTED_WORK", "LTI"].includes(i.kind)).length;
   return (
     <div className="space-y-6">
-      <PageHeader
+      <PageHeader backdrop="waves"
         title={L("Asset owner view", "عرض مالك الأصل")}
         sub={ownerSites.length
           ? L("You own the plant; RGS works for your EPC contractor. You see what goes into your asset — scope, quality, safety and the integrity record — but never the commercial terms between RGS and the contractor.", "أنتم مالكو المنشأة وRGS تعمل لدى مقاول EPC. ترون ما يدخل في أصلكم — النطاق والجودة والسلامة وسجل السلامة الهيكلية — دون الشروط التجارية بين RGS والمقاول.")

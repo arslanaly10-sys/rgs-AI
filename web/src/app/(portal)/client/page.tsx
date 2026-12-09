@@ -40,7 +40,7 @@ export default async function ClientHome() {
 
   return (
     <div className="space-y-6">
-      <PageHeader
+      <PageHeader backdrop="waves"
         title={`${L("Welcome", "مرحباً")}, ${(ar ? s.user.nameAr : s.user.name).split(" ")[0]}`}
         sub={L(`${s.user.org.name} · your projects with Resa Gulf Scaffolding — what is happening, what needs you, and who to call.`, `${s.user.org.nameAr} · مشاريعكم مع ريسا الخليج — ما يحدث، وما يحتاجكم، ومن تتصلون به.`)}
       />

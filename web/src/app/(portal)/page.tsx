@@ -59,7 +59,7 @@ export default async function Dashboard() {
     const reqs = await prisma.clientRequest.findMany({ where: { orgId: s.user.orgId }, orderBy: { createdAt: "desc" }, take: 5, include: { site: true } });
     return (
       <>
-        <PageHeader title={`${t("dashboard")} — ${ar ? s.user.org.nameAr : s.user.org.name}`} sub={ar ? "ترى عقود مؤسستك فقط" : "You see your organization's contracts only"} actions={<Link href="/insights" className="rounded-md bg-[#0b3a5b] px-4 py-2 text-sm font-medium text-white">{ar ? "لوحات المؤشرات ←" : "Open dashboards →"}</Link>} />
+        <PageHeader backdrop="topography" title={`${t("dashboard")} — ${ar ? s.user.org.nameAr : s.user.org.name}`} sub={ar ? "ترى عقود مؤسستك فقط" : "You see your organization's contracts only"} actions={<Link href="/insights" className="rounded-md bg-[#0b3a5b] px-4 py-2 text-sm font-medium text-white">{ar ? "لوحات المؤشرات ←" : "Open dashboards →"}</Link>} />
         {kpiRow}
         {pending > 0 && (
           <Link href="/progress/variations" className="mt-4 flex items-center justify-between rounded-lg border border-accent/40 bg-orange-50 px-4 py-3 text-sm">
@@ -108,7 +108,7 @@ export default async function Dashboard() {
 
   return (
     <>
-      <PageHeader title={`${t("dashboard")} — ${label(role, s.lang)}`} sub={fmtDate(new Date(), s.lang)} actions={["ADMIN", "RGS_MANAGER", "SUPERVISOR"].includes(role) ? <Link href="/insights" className="rounded-md bg-[#0b3a5b] px-4 py-2 text-sm font-medium text-white">{ar ? "لوحات المؤشرات ←" : "Open dashboards →"}</Link> : undefined} />
+      <PageHeader backdrop="topography" title={`${t("dashboard")} — ${label(role, s.lang)}`} sub={fmtDate(new Date(), s.lang)} actions={["ADMIN", "RGS_MANAGER", "SUPERVISOR"].includes(role) ? <Link href="/insights" className="rounded-md bg-[#0b3a5b] px-4 py-2 text-sm font-medium text-white">{ar ? "لوحات المؤشرات ←" : "Open dashboards →"}</Link> : undefined} />
       {kpiRow}
       <div className="mt-4 grid gap-4 lg:grid-cols-3">
         <div className="space-y-4 lg:col-span-2">

@@ -1,15 +1,23 @@
 import Link from "next/link";
+import { HeaderBackdrop, type Backdrop } from "@/components/HeaderBackdrop";
 import clsx from "clsx";
 import type { ReactNode } from "react";
 
-export function PageHeader({ title, sub, actions }: { title: string; sub?: string; actions?: ReactNode }) {
+export function PageHeader({ title, sub, actions, backdrop }: { title: string; sub?: string; actions?: ReactNode; backdrop?: Backdrop }) {
   return (
-    <div data-anim="head" className="mb-5 flex flex-wrap items-end justify-between gap-3">
-      <div>
+    <div
+      data-anim="head"
+      className={clsx(
+        "mb-5 flex flex-wrap items-end justify-between gap-3",
+        backdrop && "relative isolate overflow-hidden rounded-xl border border-line bg-white px-5 py-6 print:border-0 print:p-0",
+      )}
+    >
+      {backdrop && <HeaderBackdrop kind={backdrop} />}
+      <div className={clsx(backdrop && "relative max-w-2xl")}>
         <h1 className="text-xl font-semibold text-ink">{title}</h1>
         {sub && <p className="mt-0.5 text-sm text-muted">{sub}</p>}
       </div>
-      {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
+      {actions && <div className={clsx("flex flex-wrap gap-2", backdrop && "relative")}>{actions}</div>}
     </div>
   );
 }

@@ -14,7 +14,7 @@ export default async function WarRoom() {
   if (!ms.length) {
     return (
       <div className="space-y-6">
-        <PageHeader title={L("Turnaround war room", "غرفة عمليات الإيقاف")} />
+        <PageHeader backdrop="radar" title={L("Turnaround war room", "غرفة عمليات الإيقاف")} />
         <Card><Empty>{L("No turnaround is running on your sites. When a shutdown is planned, its milestones, scaffold counts and start-up countdown appear here.", "لا يوجد إيقاف جارٍ على مواقعكم. عند التخطيط لإيقاف تظهر هنا المعالم وعدد السقالات والعد التنازلي للتشغيل.")}</Empty></Card>
       </div>
     );
@@ -42,7 +42,7 @@ export default async function WarRoom() {
 
   return (
     <div className="space-y-6">
-      <PageHeader
+      <PageHeader backdrop="radar"
         title={`${L("Turnaround war room", "غرفة عمليات الإيقاف")} · ${site.code}`}
         sub={L("One screen for the shutdown: every milestone with plan, forecast and actual, the critical path to start-up, and the scaffold count behind it. Both teams update the same plan; a slip on the critical path alerts both TA managers at once.", "شاشة واحدة للإيقاف: كل معلم بالمخطط والمتوقع والفعلي والمسار الحرج حتى التشغيل وعدد السقالات. يحدّث الفريقان نفس الخطة.")}
       />

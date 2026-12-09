@@ -21,7 +21,7 @@ export default async function Command() {
   const sum = (k: keyof (typeof rows)[number]["counts"]) => rows.reduce((a, r) => a + r.counts[k], 0);
   return (
     <div className="space-y-6">
-      <PageHeader
+      <PageHeader backdrop="radar"
         title={L("Command centre", "مركز القيادة")}
         sub={L("Every project on one screen: safety, quality, schedule, restricted-site access, scaffolds and money — each with the reason behind its colour.", "كل المشاريع في شاشة واحدة: السلامة والجودة والجدول والدخول والسقالات والمال — مع سبب كل لون.")}
         actions={<Link href="/screen" className="rounded-md bg-brand px-3 py-1.5 text-sm text-white">{L("Open control-room screen", "فتح شاشة غرفة التحكم")}</Link>}

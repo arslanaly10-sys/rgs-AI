@@ -52,7 +52,7 @@ export default async function Insights({ searchParams }: { searchParams: Promise
 
   return (
     <>
-      <PageHeader
+      <PageHeader backdrop="waves"
         title={clientView ? L(`Contract dashboard — ${orgName}`, `لوحة العقد — ${orgName}`) : L("Management dashboard", "لوحة الإدارة")}
         sub={clientView ? L("Everything RGS is doing on your sites, in one view", "كل ما تقوم به RGS في مواقعكم في عرض واحد") : L("Safety, progress, commercials, workforce and materials across all contracts", "السلامة والإنجاز والتجاري والقوى العاملة والمواد عبر جميع العقود")}
         actions={<PrintButton className="" label={L("Print / save PDF", "طباعة / حفظ PDF")} />}
