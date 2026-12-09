@@ -8,6 +8,7 @@ import { recomputeAlerts } from "./alerts";
 import { DOCUMENTS } from "./sample-docs";
 import { EXTRA_TABLES, seedExtra } from "./seed-extra";
 import { AGENT_TABLES, seedAgents } from "./seed-agents";
+import { seedQuality } from "./seed-quality";
 import { LIFECYCLE_TABLES, CLIENT_TABLES, seedLifecycle, seedClients } from "./seed-lifecycle";
 
 const DAY = 86_400_000;
@@ -465,6 +466,7 @@ export async function seed(prisma: PrismaClient) {
   await seedClients(prisma, hashPin);
   await seedExtra(prisma, r);
   await seedLifecycle(prisma);
+  await seedQuality(prisma);
   await seedAgents(prisma);
 
   await recomputeAlerts(prisma);
