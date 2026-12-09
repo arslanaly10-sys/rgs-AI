@@ -24,6 +24,7 @@ export default async function Commercial({ searchParams }: { searchParams: Promi
   const all = await Promise.all(contracts.map((c) => contractPosition(prisma, c.id)));
   const rates = await prisma.rateLine.findMany({ where: { contractId: cur.id }, orderBy: [{ service: "asc" }, { code: "asc" }] });
   const vals = pos.contract.valuations;
+  const monthly = vals.filter((v) => !v.number.endsWith("OPENING"));
   const scs = await prisma.scaffold.findMany({ where: { site: { contractId: cur.id }, erectedAt: { not: null }, dismantledAt: null }, include: { site: true }, orderBy: { erectedAt: "asc" } });
   const hireRate = rates.find((r) => r.code === "SCF-HIRE")?.rateSar ?? 0;
   const now = new Date();
@@ -76,11 +77,11 @@ export default async function Commercial({ searchParams }: { searchParams: Promi
 
       <div className="mb-4 grid gap-4 lg:grid-cols-3">
         <Card title={L("Contract burn vs time", "استهلاك العقد مقابل الوقت")}>
-          <Meter value={pos.burn} target={pos.elapsed} label={L("Certified of revised value", "المعتمد من القيمة المعدلة")} sub={`${L("Marker = time elapsed", "العلامة = الوقت المنقضي")} ${Math.round(pos.elapsed * 100)}%`} good={pos.burn <= pos.elapsed + 0.1} />
-          <p className="mt-3 text-xs text-muted">{pos.burn > pos.elapsed + 0.1 ? L("Spending ahead of time — check scope growth and VOs.", "الاستهلاك أسرع من الوقت — راجع نمو النطاق وأوامر التغيير.") : L("Spend is tracking the contract timeline.", "الاستهلاك يسير مع الجدول الزمني للعقد.")}</p>
+          <Meter value={pos.burn * 100} target={pos.elapsed * 100} label={L("Certified of revised value", "المعتمد من القيمة المعدلة")} sub={`${L("Marker = time elapsed", "العلامة = الوقت المنقضي")} ${Math.round(pos.elapsed * 100)}%`} good={pos.burn <= pos.elapsed + 0.1} />
+          <p className="mt-3 text-xs text-muted">{pos.burn > pos.elapsed + 0.1 ? L("Spending ahead of time — check scope growth and VOs.", "الاستهلاك أسرع من الوقت — راجع نمو النطاق وأوامر التغيير.") : pos.burn < pos.elapsed - 0.12 ? L("Certified value is behind the timeline — check for unbilled work and pending certifications.", "القيمة المعتمدة متأخرة عن الجدول — راجع الأعمال غير المفوترة والاعتمادات المعلقة.") : L("Spend is tracking the contract timeline.", "الاستهلاك يسير مع الجدول الزمني للعقد.")}</p>
         </Card>
         <Card title={L("Valuations by month (gross)", "المستخلصات حسب الشهر (إجمالي)")} className="lg:col-span-1">
-          <Columns tableLabel={tbl} width={340} height={170} labels={vals.map((v) => monthLabel(v.periodStart))} unit="" series={[{ name: L("Gross SAR", "الإجمالي (ريال)"), color: SERIES[0], values: vals.map((v) => Math.round(v.grossSar)) }]} />
+          <Columns tableLabel={tbl} width={340} height={170} labels={monthly.map((v) => monthLabel(v.periodStart))} unit="" series={[{ name: L("Gross SAR", "الإجمالي (ريال)"), color: SERIES[0], values: monthly.map((v) => Math.round(v.grossSar)) }]} />
         </Card>
         <Card title={L("Value by service line", "القيمة حسب خط الخدمة")}>
           <Donut tableLabel={tbl} center={sar(Array.from(svcTotals.values()).reduce((a, b) => a + b, 0)).replace("SAR ", "")} sub="SAR"
@@ -96,7 +97,7 @@ export default async function Commercial({ searchParams }: { searchParams: Promi
             return (
               <tr key={v.id}>
                 <Td className="font-mono text-xs"><Link className="text-brand underline" href={`/commercial/valuations/${v.id}`}>{v.number}</Link></Td>
-                <Td className="text-xs">{monthLabel(v.periodStart)}</Td>
+                <Td className="text-xs">{v.number.endsWith("OPENING") ? L("Opening balance", "الرصيد الافتتاحي") : monthLabel(v.periodStart)}</Td>
                 <Td className="tabular">{sar(v.grossSar)}</Td>
                 <Td className="tabular text-muted">{sar(v.retentionSar)}</Td>
                 <Td className="tabular font-medium">{sar(v.netSar)}</Td>

@@ -79,9 +79,9 @@ export function Donut({ data, center, sub, unit = "", tableLabel = "View as tabl
 // ---------------------------------------------------------------- columns (time or category), optional stack
 export function Columns({ labels, series, stacked = false, unit = "", height = 180, width = 560, tableLabel = "View as table" }: { labels: string[]; series: { name: string; color: string; values: number[] }[]; stacked?: boolean; unit?: string; height?: number; width?: number; tableLabel?: string }) {
   const [hover, setHover] = useState<{ i: number; x: number; y: number } | null>(null);
-  const W = width, H = height, L = 36, B = 22, T = 8;
   const totals = labels.map((_, i) => (stacked ? series.reduce((a, s) => a + s.values[i], 0) : Math.max(...series.map((s) => s.values[i]))));
   const max = niceMax(Math.max(1, ...totals));
+  const W = width, H = height, L = Math.max(36, fmt(max).length * 6.5 + 10), B = 22, T = 8;
   const band = (W - L) / labels.length;
   const groupW = Math.min(band * 0.7, stacked ? 28 : 14 * series.length + 4);
   const barW = stacked ? groupW : (groupW - (series.length - 1) * 2) / series.length;
@@ -142,7 +142,7 @@ export function Lines({ labels, series, unit = "", height = 180, tableLabel = "V
           onMouseMove={(e) => { const r = (e.currentTarget as SVGSVGElement).getBoundingClientRect(); const px = ((e.clientX - r.left) / r.width) * W; setHover(Math.max(0, Math.min(labels.length - 1, Math.round(((px - L) / (W - L - R)) * (labels.length - 1))))); }}
           onMouseLeave={() => setHover(null)}>
           {[0, max / 2, max].map((t) => <g key={t}><line x1={L} x2={W - R} y1={y(t)} y2={y(t)} stroke="#e7e7e7" /><text x={L - 6} y={y(t) + 3} textAnchor="end" className="fill-muted text-[10px]">{fmt(t)}</text></g>)}
-          {labels.map((l, i) => i % every === 0 && <text key={l} x={x(i)} y={H - 6} textAnchor="middle" className="fill-muted text-[10px]">{l}</text>)}
+          {labels.map((l, i) => i % every === 0 && <text key={i} x={x(i)} y={H - 6} textAnchor="middle" className="fill-muted text-[10px]">{l}</text>)}
           {hover != null && <line x1={x(hover)} x2={x(hover)} y1={T} y2={H - B} stroke="#9aa5b1" strokeDasharray="3 3" />}
           {series.map((s) => <path key={s.name} d={s.values.map((v, i) => `${i ? "L" : "M"} ${x(i)} ${y(v)}`).join(" ")} fill="none" stroke={s.color} strokeWidth={2} strokeLinejoin="round" />)}
           {hover != null && series.map((s) => <circle key={s.name} cx={x(hover)} cy={y(s.values[hover])} r={4} fill={s.color} stroke="#fff" strokeWidth={2} />)}

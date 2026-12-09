@@ -122,9 +122,39 @@ export async function clientDecision(id: string, approve: boolean, form: FormDat
 export async function setRequestStatus(id: string, status: "ACCEPTED" | "CLOSED") {
   const s = await requireSession();
   if (isClient(s)) throw new Error("RGS only");
-  const r = await prisma.clientRequest.update({ where: { id }, data: { status } });
+  const cur = await prisma.clientRequest.findUniqueOrThrow({ where: { id }, include: { site: true } });
+  const r = await prisma.clientRequest.update({ where: { id }, data: { status, ...(status === "ACCEPTED" ? { acceptedAt: new Date(), workOrderNo: cur.workOrderNo ?? `WO-${cur.site.code.slice(0, 3)}-${2300 + Math.floor(Math.random() * 600)}` } : { closedAt: new Date() }) } });
   if (status === "CLOSED" && r.kind === "SAFETY_OBSERVATION") await prisma.alert.updateMany({ where: { kind: "OBSERVATION", scaffoldId: r.scaffoldId }, data: { resolved: true } });
   await audit(s, `REQUEST_${status}`, "ClientRequest", r.number);
   await recomputeAlerts(prisma);
+  revalidatePath("/requests");
+}
+
+export async function createServiceRequest(form: FormData) {
+  const s = await requireSession();
+  const siteId = String(form.get("siteId") ?? "");
+  if (!(await visibleSiteIds(s)).includes(siteId)) throw new Error("Not your site");
+  const service = String(form.get("service") ?? "SCAFFOLDING") as "SCAFFOLDING" | "INSULATION" | "FIREPROOFING" | "WATERPROOFING";
+  const description = String(form.get("description") ?? "").trim().slice(0, 1000);
+  if (!description) return;
+  const site = await prisma.site.findUniqueOrThrow({ where: { id: siteId }, include: { contract: true } });
+  const n = await prisma.clientRequest.count();
+  const urgent = form.get("urgent") === "on";
+  const r = await prisma.clientRequest.create({ data: { number: `REQ-${site.code.slice(0, 3)}-${String(100 + n).padStart(4, "0")}`, kind: service === "SCAFFOLDING" ? "NEW_SCAFFOLD" : "NEW_WORK", service, orgId: isClient(s) ? s.user.orgId : site.contract.clientId, siteId, description, status: "OPEN", createdById: s.user.id, slaHours: urgent ? 24 : 72 } });
+  await prisma.outboxMessage.create({ data: { channel: "EMAIL", to: "RGS planning desk", subject: `${r.number} — new ${service.toLowerCase()} request`, body: description } });
+  await audit(s, "REQUEST_CREATED", "ClientRequest", r.number, { service });
+  revalidatePath("/requests");
+}
+
+export async function commentRequest(id: string, form: FormData) {
+  const s = await requireSession();
+  const r = await prisma.clientRequest.findUniqueOrThrow({ where: { id } });
+  if (!(await visibleSiteIds(s)).includes(r.siteId)) throw new Error("Not your site");
+  const text = String(form.get("text") ?? "").trim().slice(0, 600);
+  if (!text) return;
+  const list = (r.comments as { by: string; org: string; at: string; text: string }[]) ?? [];
+  list.push({ by: s.user.name, org: s.user.org.name, at: new Date().toISOString(), text });
+  await prisma.clientRequest.update({ where: { id }, data: { comments: list } });
+  await audit(s, "REQUEST_COMMENT", "ClientRequest", r.number);
   revalidatePath("/requests");
 }

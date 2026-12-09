@@ -136,6 +136,14 @@ export async function seedExtra(prisma: PrismaClient, r: () => number) {
   const prev = (k: number) => new Date(ms.getFullYear(), ms.getMonth() - k, 1);
   let vn = 1;
   for (const [cid, c] of Object.entries(CT)) {
+    // opening balance: work certified before the portal's first monthly valuation
+    const openTo = prev(3), openFrom = days(c.start);
+    if (openTo.getTime() > openFrom.getTime()) {
+      const frac = (openTo.getTime() - openFrom.getTime()) / ((c.end - c.start) * DAY);
+      const gross = Math.round(c.value * frac * 0.93);
+      const ret = Math.round((gross * c.ret) / 100);
+      await prisma.valuation.create({ data: { id: `val-${cid}-open`, number: `VAL-${cid.slice(2).toUpperCase()}-OPENING`, contractId: cid, periodStart: openFrom, periodEnd: openTo, status: "PAID", lines: [{ code: "OPENING", description: "Certified to date before portal go-live (opening balance)", service: c.services[0], unit: "lot", qty: 1, rate: gross, amount: gross }], grossSar: gross, retentionSar: ret, netSar: gross - ret, submittedAt: openTo, certifiedAt: openTo, certifiedById: "client", invoiceNo: `INV-RGS-OB-${vn}`, invoicedAt: openTo, paidAt: openTo } });
+    }
     for (const k of [3, 2, 1]) {
       const from = prev(k), to = prev(k - 1);
       const gross = Math.round(c.value * (0.035 + r() * 0.03));
