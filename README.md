@@ -160,7 +160,7 @@ Hand it to a designer or an agent building a new screen so it matches.
 [Hallmark](https://github.com/nutlope/hallmark) (MIT, vendored in `.claude/skills/hallmark/`) is a design
 skill with a browser linter, `sloplint`. It was run on the sign-in page and five signed-in screens, and its
 findings were fixed at polish depth: floor failures went from 9 to 1 on `/login` and from 184 to 28 on the app
-screens, the remaining ones waived with reasons. The full report, with what was fixed, waived and left, is
+screens, the remaining ones waived with reasons. Dashes and middle dots were then removed from all portal text. The full report, with what was fixed, waived and left, is
 `web/design/hallmark-audit.md`.
 
 To run it again (with the dev server on port 3000; the linter needs `puppeteer-core` and a Chrome):

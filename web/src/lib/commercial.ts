@@ -53,7 +53,7 @@ export async function buildValuation(prisma: PrismaClient, contractId: string, f
     e.qty += p.qty;
     byPkg.set(k, e);
   }
-  for (const e of byPkg.values()) push(e.code, e.qty, e.num, `${rate(e.code)?.description ?? e.code} — ${e.title}`);
+  for (const e of byPkg.values()) push(e.code, e.qty, e.num, `${rate(e.code)?.description ?? e.code}: ${e.title}`);
 
   // approved variations not yet valued in an earlier valuation
   const earlier = await prisma.valuation.findMany({ where: { contractId, periodStart: { lt: from } } });

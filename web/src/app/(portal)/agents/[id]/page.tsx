@@ -6,6 +6,7 @@ import { AgentFeed } from "@/components/AgentFeed";
 import { Btn, Card, Kpi, PageHeader, Pill } from "@/components/ui";
 import { toggleAgent } from "@/app/actions/agents";
 import { User } from "lucide-react";
+import { none } from "@/lib/i18n";
 
 export default async function AgentPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -38,7 +39,7 @@ export default async function AgentPage({ params }: { params: Promise<{ id: stri
         <Kpi label={L("Actions (30 d)", "إجراءات (30 يوماً)")} value={String(m30.length)} />
         <Kpi label={L("Hours saved (30 d)", "ساعات موفرة")} value={String(Math.round(m30.filter((x) => x.status !== "UNDONE").reduce((t, x) => t + x.minutesSaved, 0) / 60))} sub={`${a.minutesPer} ${L("min per action", "دقيقة لكل إجراء")}`} tone="good" />
         <Kpi label={L("Handed to people", "أُحيل لأشخاص")} value={String(m30.filter((x) => x.status === "ESCALATED").length)} />
-        <Kpi label={L("Avg confidence", "متوسط الثقة")} value={conf.length ? `${Math.round((conf.reduce((t, x) => t + x.confidence!, 0) / conf.length) * 100)}%` : "—"} sub={`${m30.filter((x) => x.status === "UNDONE").length} ${L("undone", "تراجع")}`} />
+        <Kpi label={L("Avg confidence", "متوسط الثقة")} value={conf.length ? `${Math.round((conf.reduce((t, x) => t + x.confidence!, 0) / conf.length) * 100)}%` : none(s.lang)} sub={`${m30.filter((x) => x.status === "UNDONE").length} ${L("undone", "تراجع")}`} />
       </div>
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
         <Card title={L("Wakes up on", "يعمل عند")}><List items={a.triggers} /></Card>

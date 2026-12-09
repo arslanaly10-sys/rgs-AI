@@ -6,6 +6,7 @@ import { Card, Kpi, PageHeader, Pill, Table, Td, fmtDate, sar } from "@/componen
 import { Bars, Columns, Donut, Lines, Meter } from "@/components/charts";
 import { SERIES, STATUS, TAG } from "@/lib/palette";
 import { PrintButton } from "@/app/tag/[id]/PrintButton";
+import { none } from "@/lib/i18n";
 
 const DAY = 86_400_000;
 const VO_COLS = [
@@ -77,14 +78,14 @@ export default async function Insights({ searchParams }: { searchParams: Promise
 
       {/* headline tiles */}
       <div className="mb-5 grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
-        <Kpi label={L("Live scaffolds", "السقالات القائمة")} value={String(d.liveCount)} sub={`${Math.round(d.volumeM3).toLocaleString("en-US")} m³ · ${d.inUse} ${L("in use", "قيد الاستخدام")}`} href="/scaffolds" />
-        <Kpi label={L("Tag compliance", "امتثال البطاقات")} value={`${Math.round(d.compliancePct)}%`} sub={L("in-use scaffolds with a valid tag · target 100%", "سقالات مستخدمة ببطاقة سارية · الهدف 100%")} tone={d.compliancePct >= 100 ? "good" : d.compliancePct >= 95 ? "warn" : "bad"} />
+        <Kpi label={L("Live scaffolds", "السقالات القائمة")} value={String(d.liveCount)} sub={`${Math.round(d.volumeM3).toLocaleString("en-US")} m³, ${d.inUse} ${L("in use", "قيد الاستخدام")}`} href="/scaffolds" />
+        <Kpi label={L("Tag compliance", "امتثال البطاقات")} value={`${Math.round(d.compliancePct)}%`} sub={L("in-use scaffolds with a valid tag, target 100%", "سقالات مستخدمة ببطاقة سارية, الهدف 100%")} tone={d.compliancePct >= 100 ? "good" : d.compliancePct >= 95 ? "warn" : "bad"} />
         <Kpi label={L(`Inspections (${days} d)`, `الفحوصات (${days} يومًا)`)} value={String(d.inspTotal)} sub={`${d.coSigned} ${L("co-signed by client", "بتوقيع العميل")}`} />
         {clientView
           ? <Kpi label={L("Awaiting your approval", "بانتظار موافقتكم")} value={sar(awaitingClient.reduce((a, v) => a + v.amountSar, 0))} sub={`${awaitingClient.length} ${L("variation(s)", "أمر تغيير")}`} tone={awaitingClient.length ? "warn" : "good"} href="/progress/variations" />
-          : <Kpi label={L("Crew eligible today", "أهلية الطاقم اليوم")} value={`${Math.round(crewOk)}%`} sub={`${d.crewTotal} ${L("on crews", "في الطواقم")} · ${L("target 100%", "الهدف 100%")}`} tone={crewOk >= 100 ? "good" : "bad"} href="/workforce/crew" />}
+          : <Kpi label={L("Crew eligible today", "أهلية الطاقم اليوم")} value={`${Math.round(crewOk)}%`} sub={`${d.crewTotal} ${L("on crews", "في الطواقم")}, ${L("target 100%", "الهدف 100%")}`} tone={crewOk >= 100 ? "good" : "bad"} href="/workforce/crew" />}
         {clientView
-          ? <Kpi label={L("Open requests", "طلبات مفتوحة")} value={String(openReq.length)} sub={`${L("avg age", "متوسط العمر")} ${avgOpenAge.toFixed(1)} ${L("days", "يوم")} · ${obsOpen} ${L("safety obs.", "ملاحظات سلامة")}`} tone={obsOpen ? "warn" : "neutral"} href="/requests" />
+          ? <Kpi label={L("Open requests", "طلبات مفتوحة")} value={String(openReq.length)} sub={`${L("avg age", "متوسط العمر")} ${avgOpenAge.toFixed(1)} ${L("days", "يوم")}, ${obsOpen} ${L("safety obs.", "ملاحظات سلامة")}`} tone={obsOpen ? "warn" : "neutral"} href="/requests" />
           : <Kpi label={L("VOs awaiting client", "أوامر بانتظار العميل")} value={sar(awaitingClient.reduce((a, v) => a + v.amountSar, 0))} sub={`${awaitingClient.length} ${L("open", "مفتوحة")}`} tone="warn" href="/progress/variations" />}
         {clientView
           ? <Kpi label={L(`Delay hours (${days} d)`, `ساعات التأخير (${days} يومًا)`)} value={String(sum(d.delayBySite.map((x) => x.hours)))} sub={`${sum(d.delayBySite.map((x) => x.events))} ${L("events", "حدث")}`} tone="warn" href="/progress" />
@@ -104,7 +105,7 @@ export default async function Insights({ searchParams }: { searchParams: Promise
           ]} />
         </Card>
         <Card title={L("Scaffolds by lifecycle stage", "السقالات حسب مرحلة دورة الحياة")}>
-          <Donut tableLabel={table} center={String(d.liveCount)} sub={`${L("live", "قائمة")} · ${d.dismantled} ${L("dismantled", "مفكوكة")}`} data={d.lifecycle.map((g, i) => ({ label: ar ? g.ar : g.en, value: g.value, color: SERIES[i] }))} />
+          <Donut tableLabel={table} center={String(d.liveCount)} sub={`${L("live", "قائمة")}, ${d.dismantled} ${L("dismantled", "مفكوكة")}`} data={d.lifecycle.map((g, i) => ({ label: ar ? g.ar : g.en, value: g.value, color: SERIES[i] }))} />
         </Card>
         <Card title={L("Inspections signed per day", "الفحوصات الموقعة يوميًا")}>
           <Columns tableLabel={table} labels={dayLabels} stacked width={340} series={[
@@ -125,7 +126,7 @@ export default async function Insights({ searchParams }: { searchParams: Promise
           ]} />
         </Card>
         <Card title={L(`Delay hours by site (${days} d)`, `ساعات التأخير حسب الموقع (${days} يومًا)`)}>
-          <Bars tableLabel={table} unit=" h" colors={[STATUS.serious]} rows={[...d.delayBySite].sort((a, b) => b.hours - a.hours).map((x) => ({ label: x.site.code, values: [x.hours], note: x.events ? `· ${x.events} ${L("events", "حدث")}` : undefined }))} />
+          <Bars tableLabel={table} unit=" h" colors={[STATUS.serious]} rows={[...d.delayBySite].sort((a, b) => b.hours - a.hours).map((x) => ({ label: x.site.code, values: [x.hours], note: x.events ? `(${x.events} ${L("events", "حدث")})` : undefined }))} />
           <p className="mt-3 text-xs text-muted">{L("Each delay is evidence for a standby variation.", "كل تأخير دليل لمطالبة توقف.")} <Link className="text-brand underline" href="/progress/variations">{L("Variations", "أوامر التغيير")}</Link></p>
         </Card>
         <Card title={L("Insulation per day (m²)", "العزل يوميًا (م²)")}>
@@ -160,10 +161,10 @@ export default async function Insights({ searchParams }: { searchParams: Promise
                     <Link key={v.id} href="/progress/variations" className="block rounded-md border border-line bg-white p-2 text-xs hover:border-brand">
                       <div className="flex justify-between gap-2"><span className="font-mono text-muted">{v.number}</span><span className="font-semibold tabular">{sar(v.amountSar)}</span></div>
                       <div dir="auto" className="mt-0.5 line-clamp-2 font-medium">{v.title}</div>
-                      <div className="mt-1 flex justify-between text-muted"><span>{v.site.code}{!clientView && ` · ${v.contract.client.name}`}</span><span>{ageDays(v.createdAt)} {L("d", "يوم")}</span></div>
+                      <div className="mt-1 flex justify-between text-muted"><span>{v.site.code}{!clientView && `, ${v.contract.client.name}`}</span><span>{ageDays(v.createdAt)} {L("d", "يوم")}</span></div>
                     </Link>
                   ))}
-                  {!items.length && <div className="px-1 py-3 text-center text-xs text-muted">—</div>}
+                  {!items.length && <div className="px-1 py-3 text-center text-xs text-muted">{none(s.lang)}</div>}
                 </div>
               </div>
             );
@@ -183,10 +184,10 @@ export default async function Insights({ searchParams }: { searchParams: Promise
                       <div key={r.id} className="rounded-md border border-line bg-white p-2 text-xs">
                         <div className="flex justify-between"><Pill tone={r.kind === "SAFETY_OBSERVATION" ? "bad" : "info"}>{REQ_KIND[r.kind]?.[ar ? 1 : 0] ?? r.kind}</Pill><span className={ageDays(r.createdAt) > 2 && r.status === "OPEN" ? "font-semibold text-red-700" : "text-muted"}>{ageDays(r.createdAt)} {L("d", "يوم")}</span></div>
                         <div dir="auto" className="mt-1 line-clamp-2">{r.description}</div>
-                        <div className="mt-1 text-muted">{r.site.code} · {r.number}</div>
+                        <div className="mt-1 text-muted">{r.site.code}, {r.number}</div>
                       </div>
                     ))}
-                    {!items.length && <div className="px-1 py-3 text-center text-xs text-muted">—</div>}
+                    {!items.length && <div className="px-1 py-3 text-center text-xs text-muted">{none(s.lang)}</div>}
                   </div>
                 </div>
               );
@@ -208,7 +209,7 @@ export default async function Insights({ searchParams }: { searchParams: Promise
             </Card>
             <Card title={L("Saudization & certificates", "السعودة والشهادات")}>
               <div className="space-y-5">
-                <Meter label={L("Saudi nationals, whole workforce", "السعوديون، إجمالي القوى العاملة")} value={d.workforceTotal ? (d.workforceSaudi / d.workforceTotal) * 100 : 0} target={30} sub={`${d.workforceSaudi} / ${d.workforceTotal} · ${L("marker = illustrative 30% target", "العلامة = هدف توضيحي 30%")}`} good={d.workforceSaudi / Math.max(1, d.workforceTotal) >= 0.3} />
+                <Meter label={L("Saudi nationals, whole workforce", "السعوديون، إجمالي القوى العاملة")} value={d.workforceTotal ? (d.workforceSaudi / d.workforceTotal) * 100 : 0} target={30} sub={`${d.workforceSaudi} / ${d.workforceTotal}, ${L("marker = illustrative 30% target", "العلامة = هدف توضيحي 30%")}`} good={d.workforceSaudi / Math.max(1, d.workforceTotal) >= 0.3} />
                 <Meter label={L("Saudi nationals, on today's crews", "السعوديون، في طواقم اليوم")} value={d.crewTotal ? (d.crewSaudi / d.crewTotal) * 100 : 0} target={30} sub={`${d.crewSaudi} / ${d.crewTotal}`} good={d.crewSaudi / Math.max(1, d.crewTotal) >= 0.3} />
                 <div className="flex items-baseline justify-between border-t border-line pt-3"><span className="text-xs text-muted">{L("Certificates expiring in 30 days", "شهادات تنتهي خلال 30 يومًا")}</span><Link href="/workforce" className="text-lg font-semibold tabular text-brand">{d.certsExpiring30}</Link></div>
               </div>
@@ -225,15 +226,15 @@ export default async function Insights({ searchParams }: { searchParams: Promise
         <Table head={[L("Site", "الموقع"), L("Active", "نشطة"), L("Tag compliance", "امتثال البطاقات"), L("Due / expired", "مستحقة / منتهية"), L("Crew today", "الطاقم اليوم"), L("Not eligible", "غير مؤهل"), L(`Delay h (${days} d)`, `تأخير (${days} يومًا)`), L("Open requests", "طلبات مفتوحة"), ...(clientView ? [] : [L("Material loss", "فقد المواد")])]}>
           {d.scorecard.map((r) => (
             <tr key={r.site.id}>
-              <Td><Link href={`/scaffolds?site=${r.site.id}`} className="font-medium text-brand underline">{r.site.code}</Link><div className="text-xs text-muted">{ar ? r.site.nameAr : r.site.name}{!clientView && ` · ${r.site.contract.client.name}`}</div></Td>
+              <Td><Link href={`/scaffolds?site=${r.site.id}`} className="font-medium text-brand underline">{r.site.code}</Link><div className="text-xs text-muted">{ar ? r.site.nameAr : r.site.name}{!clientView && `, ${r.site.contract.client.name}`}</div></Td>
               <Td className="tabular">{r.active}</Td>
               <Td><Pill tone={r.compliance >= 100 ? "good" : r.compliance >= 90 ? "warn" : "bad"}>{Math.round(r.compliance)}%</Pill></Td>
               <Td>{r.due ? <Pill tone="bad">{r.due}</Pill> : <span className="text-muted">0</span>}</Td>
               <Td className="tabular">{r.crew}</Td>
               <Td>{r.ineligible ? <Pill tone="bad">{r.ineligible}</Pill> : <span className="text-muted">0</span>}</Td>
-              <Td className="tabular">{r.delay || "—"}</Td>
-              <Td className="tabular">{r.openReq || "—"}</Td>
-              {!clientView && <Td className="tabular">{r.loss ? sar(r.loss) : "—"}</Td>}
+              <Td className="tabular">{r.delay || none(s.lang)}</Td>
+              <Td className="tabular">{r.openReq || none(s.lang)}</Td>
+              {!clientView && <Td className="tabular">{r.loss ? sar(r.loss) : none(s.lang)}</Td>}
             </tr>
           ))}
         </Table>

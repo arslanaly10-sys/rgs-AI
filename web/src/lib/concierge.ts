@@ -6,6 +6,7 @@ import { actOnDetections } from "./photo-agent";
 import { PHOTO_DEMOS } from "./photo-demos";
 import { parseTag } from "./tags";
 import { aiAvailable, askJson, obj, str } from "./ai";
+import { none } from "@/lib/i18n";
 
 export type Sender = { id: string; name: string; role: string; clientRole: string | null; orgId: string };
 
@@ -16,7 +17,7 @@ export async function sitesForUser(u: Sender) {
 
 const isAr = (t: string) => /[؀-ۿ]/.test(t);
 const pct = (d: number, p: number) => Math.round((Math.min(d, p) / Math.max(p, 1)) * 100);
-const d = (x: Date | null | undefined, ar: boolean) => (x ? x.toLocaleDateString(ar ? "ar-SA-u-nu-latn" : "en-GB", { day: "2-digit", month: "short" }) : "—");
+const d = (x: Date | null | undefined, ar: boolean) => (x ? x.toLocaleDateString(ar ? "ar-SA-u-nu-latn" : "en-GB", { day: "2-digit", month: "short" }) : none(ar));
 
 export type Reply = { text: string; agentId: string; actionTitle: string; actionTitleAr: string; href?: string };
 const CH_AR: Record<string, string> = { WHATSAPP: "واتساب", TEAMS: "Teams", EMAIL: "البريد", PORTAL: "البوابة" };
@@ -32,7 +33,7 @@ export async function conciergeReply(u: Sender, text: string, channel: string, a
   if (demo) {
     const siteId = sites.includes(demo.site) ? demo.site : sites[0];
     const out = await actOnDetections({ siteId, detections: demo.detections, photo: demo.file, who: `${u.name} (${channel.toLowerCase()})`, userId: u.id, trigger: channel, live: false, restricted: false });
-    const lines = out.map((o, i) => `(${i + 1}) ${o.detection.label} — ${o.did}`).join("\n");
+    const lines = out.map((o, i) => `(${i + 1}) ${o.detection.label}: ${o.did}`).join("\n");
     return { text: ar ? `شكراً. نتائج فحص الصورة:\n${lines}` : `Thanks. Photo inspector findings:\n${lines}`, agentId: "photo-inspector", actionTitle: `Inspected photo from ${u.name} on ${channel}`, actionTitleAr: `فُحصت صورة من ${u.name} عبر ${chAr(channel)}` };
   }
 
@@ -68,7 +69,7 @@ export async function conciergeReply(u: Sender, text: string, channel: string, a
   // 4) progress
   if (/progress|status|when|finish|complete|percent|متى|نسبة|الإنجاز|يكتمل/.test(t)) {
     const pk = await prisma.workPackage.findMany({ where: { siteId: { in: sites }, status: { not: "COMPLETED" } }, include: { site: true }, take: 4, orderBy: { number: "asc" } });
-    const lines = pk.map((p) => `• ${p.number} — ${ar ? p.titleAr : p.title}: ${pct(p.doneQty, p.plannedQty)}%`).join("\n");
+    const lines = pk.map((p) => `• ${p.number}: ${ar ? p.titleAr : p.title}: ${pct(p.doneQty, p.plannedQty)}%`).join("\n");
     return { text: ar ? `آخر تقدم في مشاريعكم:\n${lines}\nالتفاصيل الكاملة في البوابة ← التقدم.` : `Latest progress on your projects:\n${lines}\nFull detail in the portal → Progress & reports.`, agentId: "concierge", actionTitle: `Answered progress question on ${channel}`, actionTitleAr: `رُدّ على سؤال عن التقدم عبر ${chAr(channel)}`, href: "/progress" };
   }
 
@@ -86,7 +87,7 @@ export async function conciergeReply(u: Sender, text: string, channel: string, a
   // 6) permits
   if (/permit|ptw|تصريح/.test(t)) {
     const p = await prisma.permit.findMany({ where: { siteId: { in: sites }, status: { in: ["ISSUED", "REQUESTED", "SUSPENDED"] } }, take: 5, orderBy: { validTo: "asc" } });
-    return { text: (ar ? "التصاريح الحالية:\n" : "Current permits:\n") + p.map((x) => `• ${x.number} ${x.type.replace("_", " ").toLowerCase()} — ${x.status.toLowerCase()} to ${d(x.validTo, ar)}`).join("\n"), agentId: "concierge", actionTitle: `Answered permits question on ${channel}`, actionTitleAr: `رُدّ على سؤال عن التصاريح عبر ${chAr(channel)}`, href: "/permits" };
+    return { text: (ar ? "التصاريح الحالية:\n" : "Current permits:\n") + p.map((x) => `• ${x.number} ${x.type.replace("_", " ").toLowerCase()}: ${x.status.toLowerCase()} to ${d(x.validTo, ar)}`).join("\n"), agentId: "concierge", actionTitle: `Answered permits question on ${channel}`, actionTitleAr: `رُدّ على سؤال عن التصاريح عبر ${chAr(channel)}`, href: "/permits" };
   }
 
   // 7) open question → model if configured (never from a restricted terminal)
@@ -98,5 +99,5 @@ export async function conciergeReply(u: Sender, text: string, channel: string, a
     } catch { /* fall through */ }
   }
   await recordAction({ agentId: "escalation", siteId: sites[0], trigger: channel, title: `Open question from ${u.name} handed to the project manager`, titleAr: `أُحيل سؤال مفتوح من ${u.name} إلى مدير المشروع`, status: "ESCALATED", href: "/channels" });
-  return { text: ar ? "شكراً لرسالتك. أستطيع الإجابة فوراً عن: رقم بطاقة، التقدم، التصاريح، الفواتير، أو أرسل صورة. سؤالك أُحيل إلى مدير المشروع وسيرد خلال ساعتين." : "Thanks. I can answer instantly about: a tag number, progress, permits, invoices — or send a photo. I've passed your question to the project manager, who will reply within 2 hours.", agentId: "concierge", actionTitle: `Handed open question to PM`, actionTitleAr: "أُحيل سؤال مفتوح إلى مدير المشروع" };
+  return { text: ar ? "شكراً لرسالتك. أستطيع الإجابة فوراً عن: رقم بطاقة، التقدم، التصاريح، الفواتير، أو أرسل صورة. سؤالك أُحيل إلى مدير المشروع وسيرد خلال ساعتين." : "Thanks. I can answer instantly about a tag number, progress, permits or invoices, or you can send a photo. I've passed your question to the project manager, who will reply within 2 hours.", agentId: "concierge", actionTitle: `Handed open question to PM`, actionTitleAr: "أُحيل سؤال مفتوح إلى مدير المشروع" };
 }

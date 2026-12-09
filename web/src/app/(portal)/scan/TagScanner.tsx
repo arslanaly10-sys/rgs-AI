@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { Nfc, Camera, ScanBarcode, Type, Radio, ShieldAlert, CircleCheck, CircleX, CircleHelp, Lock } from "lucide-react";
 import { scanTag, ocrTagPhoto, type ScanResult } from "@/app/actions/tags";
+import { none } from "@/lib/i18n";
 
 type Demo = { label: string; raw: string; method: string; note: string };
 const SVC: Record<string, { en: string; ar: string; color: string }> = {
@@ -54,7 +55,7 @@ export function TagScanner({ lang, restricted, demos, initial }: { lang: "en" | 
   async function camera() {
     setMode("CAMERA");
     const BD = (window as unknown as { BarcodeDetector?: new (o: { formats: string[] }) => { detect: (v: HTMLVideoElement) => Promise<{ rawValue: string; format: string }[]> } }).BarcodeDetector;
-    if (!BD) { setMsg(L("Camera barcode reading is not supported in this browser — use a reader or type the number.", "قراءة الباركود بالكاميرا غير مدعومة — استخدم القارئ أو اكتب الرقم.")); return; }
+    if (!BD) { setMsg(L("Camera barcode reading is not supported in this browser: use a reader or type the number.", "قراءة الباركود بالكاميرا غير مدعومة: استخدم القارئ أو اكتب الرقم.")); return; }
     try {
       stream.current = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
       if (video.current) { video.current.srcObject = stream.current; await video.current.play(); }
@@ -73,7 +74,7 @@ export function TagScanner({ lang, restricted, demos, initial }: { lang: "en" | 
     // 1) on-device text detection where the browser offers it; 2) otherwise server-side AI reading
     const TD = (window as unknown as { TextDetector?: new () => { detect: (b: ImageBitmap) => Promise<{ rawValue: string }[]> } }).TextDetector;
     if (TD) {
-      try { const bmp = await createImageBitmap(file); const t = await new TD().detect(bmp); const text = t.map((x) => x.rawValue).join(" "); if (text) { setManual(text); setMsg(L("Text found on the device — confirm and press Look up.", "تم العثور على نص — أكّد واضغط بحث.")); return; } } catch {}
+      try { const bmp = await createImageBitmap(file); const t = await new TD().detect(bmp); const text = t.map((x) => x.rawValue).join(" "); if (text) { setManual(text); setMsg(L("Text found on the device: confirm and press Look up.", "تم العثور على نص: أكّد واضغط بحث.")); return; } } catch {}
     }
     const dataUrl = await new Promise<string>((ok) => { const r = new FileReader(); r.onload = () => ok(String(r.result)); r.readAsDataURL(file); });
     const r = await ocrTagPhoto(dataUrl);
@@ -116,7 +117,7 @@ export function TagScanner({ lang, restricted, demos, initial }: { lang: "en" | 
 
         <div aria-live="polite" className={`rounded-2xl border-2 p-5 ${tone === "ok" ? "border-tgreen bg-tgreen/5" : tone === "block" ? "border-tred bg-tred/5" : tone === "unknown" ? "border-amber-400 bg-amber-50" : "border-dashed border-line bg-white"}`}>
           {pending && <p className="text-sm text-muted">{L("Reading…", "جارٍ القراءة…")}</p>}
-          {!pending && !res && <p className="text-sm text-muted">{L("Present a tag to the reader, tap with the phone, or pick a demo tag. Readers act as a keyboard — no setup needed.", "قدّم البطاقة للقارئ أو المس بالهاتف أو اختر بطاقة تجريبية. القارئ يعمل كلوحة مفاتيح بدون إعداد.")}</p>}
+          {!pending && !res && <p className="text-sm text-muted">{L("Present a tag to the reader, tap with the phone, or pick a demo tag. Readers act as a keyboard: no setup needed.", "قدّم البطاقة للقارئ أو المس بالهاتف أو اختر بطاقة تجريبية. القارئ يعمل كلوحة مفاتيح بدون إعداد.")}</p>}
           {!pending && res && (
             <div className="space-y-3">
               <div className="flex items-center gap-2 text-lg font-semibold">
@@ -129,15 +130,15 @@ export function TagScanner({ lang, restricted, demos, initial }: { lang: "en" | 
                   <div className="flex flex-wrap items-center gap-2 text-sm">
                     <span className="rounded px-2 py-0.5 text-xs font-semibold text-white" style={{ background: SVC[t.service].color }}>{ar ? SVC[t.service].ar : SVC[t.service].en}</span>
                     <span className="font-medium">{ar ? t.itemAr : t.item}</span>
-                    <span className="text-muted">· {t.site}{t.zone ? ` · ${t.zone}` : ""}</span>
+                    <span className="text-muted">({t.site}{t.zone ? `, ${t.zone}` : ""})</span>
                     {t.restricted && <span className="inline-flex items-center gap-1 rounded bg-restricted/10 px-1.5 text-xs text-restricted"><ShieldAlert className="h-3 w-3" />{L("restricted zone", "منطقة مقيدة")}</span>}
                   </div>
                   <p className="text-sm text-muted">{t.detail}</p>
                   {t.scaffold && (
                     <div className="grid gap-2 rounded-lg bg-white p-3 text-sm sm:grid-cols-4">
                       <div><div className="text-xs text-muted">{L("Tag", "البطاقة")}</div><b className={t.scaffold.tagColor === "GREEN" ? "text-tgreen-strong" : t.scaffold.tagColor === "RED" ? "text-tred" : "text-amber-600"}>{t.scaffold.tagColor}</b></div>
-                      <div><div className="text-xs text-muted">{L("Tag valid to", "صالحة حتى")}</div>{t.scaffold.tagExpiresAt ? new Date(t.scaffold.tagExpiresAt).toLocaleDateString("en-GB") : "—"}</div>
-                      <div><div className="text-xs text-muted">{L("Last inspection", "آخر فحص")}</div>{t.scaffold.lastInspection ? new Date(t.scaffold.lastInspection).toLocaleDateString("en-GB") : "—"}</div>
+                      <div><div className="text-xs text-muted">{L("Tag valid to", "صالحة حتى")}</div>{t.scaffold.tagExpiresAt ? new Date(t.scaffold.tagExpiresAt).toLocaleDateString("en-GB") : none(lang)}</div>
+                      <div><div className="text-xs text-muted">{L("Last inspection", "آخر فحص")}</div>{t.scaffold.lastInspection ? new Date(t.scaffold.lastInspection).toLocaleDateString("en-GB") : none(lang)}</div>
                       <div><div className="text-xs text-muted">{L("Load class", "فئة الحمل")}</div>{t.scaffold.loadClass}</div>
                       {(t.scaffold.inspectionDue || t.scaffold.tagColor !== "GREEN") && <p className="col-span-full font-medium text-tred">{L("Do not use until re-inspected and re-tagged by a competent inspector.", "لا تستخدم حتى يُعاد الفحص والترخيص من فاحص مختص.")}</p>}
                     </div>
@@ -147,16 +148,16 @@ export function TagScanner({ lang, restricted, demos, initial }: { lang: "en" | 
                       <div><div className="text-xs text-muted">{L("Package", "الحزمة")}</div>{t.pkg.number}</div>
                       <div><div className="text-xs text-muted">{L("Status", "الحالة")}</div>{t.pkg.status.replaceAll("_", " ").toLowerCase()}</div>
                       <div><div className="text-xs text-muted">{L("Installed", "منجز")}</div>{t.pkg.pct}%</div>
-                      <div><div className="text-xs text-muted">{L("ITP", "خطة الفحص")}</div>{t.pkg.holds} {L("failed", "فاشل")} · {t.pkg.pendingTests} {L("pending", "معلق")}</div>
+                      <div><div className="text-xs text-muted">{L("ITP", "خطة الفحص")}</div>{t.pkg.holds} {L("failed", "فاشل")}, {t.pkg.pendingTests} {L("pending", "معلق")}</div>
                     </div>
                   )}
-                  {t.permit && <p className="text-sm">{L("Permit", "التصريح")}: <b>{t.permit.number}</b> · {t.permit.status === "SUSPENDED" ? <span className="text-tred">{L("suspended — no work", "معلّق — لا عمل")}</span> : L("live", "ساري")}</p>}
+                  {t.permit && <p className="text-sm">{L("Permit", "التصريح")}: <b>{t.permit.number}</b>, {t.permit.status === "SUSPENDED" ? <span className="text-tred">{L("suspended: no work", "معلّق: لا عمل")}</span> : L("live", "ساري")}</p>}
                   <div className="flex flex-wrap gap-2 text-sm">
                     <Link href={`/tags/${t.tagNo}`} className="rounded-md bg-brand px-3 py-1.5 text-white">{L("Open tag record", "فتح سجل البطاقة")}</Link>
                     {t.scaffold && <Link href={`/scaffolds/${t.scaffold.id}`} className="rounded-md border border-line bg-white px-3 py-1.5">{L("Scaffold & inspections", "السقالة والفحوصات")}</Link>}
                     {t.pkg && <Link href={`/services/${t.pkg.id}`} className="rounded-md border border-line bg-white px-3 py-1.5">{L("Package, ITP & progress", "الحزمة والفحص والتقدم")}</Link>}
                   </div>
-                  <div className="text-xs text-muted">{L("Recent reads", "آخر القراءات")}: {t.scans.map((x) => `${new Date(x.at).toLocaleString("en-GB", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" })} ${x.method} (${x.userName})`).join(" · ")}</div>
+                  <div className="text-xs text-muted">{L("Recent reads", "آخر القراءات")}: {t.scans.map((x) => `${new Date(x.at).toLocaleString("en-GB", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" })} ${x.method} (${x.userName})`).join(", ")}</div>
                 </>
               )}
             </div>
@@ -164,7 +165,7 @@ export function TagScanner({ lang, restricted, demos, initial }: { lang: "en" | 
         </div>
       </div>
       <aside className="space-y-2">
-        <div className="text-sm font-semibold">{L("Demo tags — tap to present", "بطاقات تجريبية — اضغط للعرض")}</div>
+        <div className="text-sm font-semibold">{L("Demo tags: tap to present", "بطاقات تجريبية: اضغط للعرض")}</div>
         {demos.map((d) => (
           <button key={d.label + d.method} onClick={() => run(d.raw, d.method)} disabled={restricted && ["QR", "OCR"].includes(d.method)} className="block w-full rounded-lg border border-line bg-white p-2.5 text-start text-sm hover:bg-surface disabled:opacity-40">
             <div className="flex items-center justify-between gap-2"><span className="font-medium">{d.label}</span><span className="rounded bg-surface px-1.5 font-mono text-[11px]">{d.method}</span></div>

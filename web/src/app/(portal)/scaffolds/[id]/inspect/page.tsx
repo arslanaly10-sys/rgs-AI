@@ -3,7 +3,7 @@ import { Tablet } from "lucide-react";
 import { prisma } from "@/lib/db";
 import { requireSession, visibleSiteIds } from "@/lib/session";
 import { CHECKLISTS } from "@/lib/checklists";
-import { label } from "@/lib/i18n";
+import { label, none } from "@/lib/i18n";
 import { signInspection } from "@/app/actions/scaffolds";
 import { Btn, Card, PageHeader, Pill, TagPill } from "@/components/ui";
 
@@ -20,10 +20,10 @@ export default async function Inspect({ params }: { params: Promise<{ id: string
     <div className="mx-auto max-w-3xl">
       <PageHeader title={`${ar ? "فحص" : "Inspect"} ${sc.tagNo}`} sub={ar ? cl.ar : cl.en} />
       <div className="mb-4 flex flex-wrap items-center gap-2 text-xs">
-        <Pill tone="restricted"><Tablet className="h-3.5 w-3.5" />{device ? `${device.name}${device.exRating ? " · " + device.exRating : ""}` : "—"}</Pill>
+        <Pill tone="restricted"><Tablet className="h-3.5 w-3.5" />{device ? `${device.name}${device.exRating ? ", " + device.exRating : ""}` : none(s.lang)}</Pill>
         <Pill>{ar ? sc.locationAr : sc.location}</Pill>
-        <Pill>{label(sc.type, s.lang)} · {sc.heightM} m</Pill>
-        {s.offline && sc.site.offshore && <Pill tone="bad">{ar ? "دون اتصال — سيُحفظ محليًا" : "Offline — will queue locally"}</Pill>}
+        <Pill>{label(sc.type, s.lang)}, {sc.heightM} m</Pill>
+        {s.offline && sc.site.offshore && <Pill tone="bad">{ar ? "دون اتصال: سيُحفظ محليًا" : "Offline: will queue locally"}</Pill>}
       </div>
       {!isInspector && <div className="mb-4 rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-900">{ar ? "عرض فقط: المفتش المعتمد وحده يوقّع الفحص." : "View only: only a certified scaffold inspector can sign an inspection."}</div>}
       <form action={signInspection.bind(null, sc.id)} className="space-y-4">
@@ -60,7 +60,7 @@ export default async function Inspect({ params }: { params: Promise<{ id: string
           <textarea name="notes" rows={3} className="mt-3 w-full rounded-lg border border-line p-3 text-base" placeholder={ar ? "ملاحظات / شروط البطاقة الصفراء" : "Notes / yellow-tag conditions (e.g. full-body harness required)"} />
         </Card>
         <div className="flex items-center justify-between gap-3">
-          <p className="text-xs text-muted">{ar ? `التوقيع باسم ${s.user.nameAr} · ${s.user.badgeId}` : `Signing as ${s.user.name} · ${s.user.badgeId}`}</p>
+          <p className="text-xs text-muted">{ar ? `التوقيع باسم ${s.user.nameAr}, ${s.user.badgeId}` : `Signing as ${s.user.name}, ${s.user.badgeId}`}</p>
           <Btn disabled={!isInspector} className="px-6 py-3 text-base">{ar ? "توقيع الفحص" : "Sign inspection"}</Btn>
         </div>
       </form>

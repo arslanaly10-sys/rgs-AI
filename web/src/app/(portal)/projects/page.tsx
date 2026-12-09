@@ -22,7 +22,7 @@ export default async function Projects() {
       <PageHeader
         title={L("Projects", "المشاريع")}
         sub={isClient(s)
-          ? L("Every project RGS runs for you — open one for the full 360° picture: health, scope, people, promises, documents and what the agents did.", "كل مشروع تنفذه RGS لكم — افتحوا أي مشروع للصورة الكاملة.")
+          ? L("Every project RGS runs for you: open one for the full 360° picture: health, scope, people, promises, documents and what the agents did.", "كل مشروع تنفذه RGS لكم: افتحوا أي مشروع للصورة الكاملة.")
           : L("All live projects. Open one for the 360° view the client sees, plus RGS-only detail.", "كل المشاريع الجارية. افتح أي مشروع لعرض 360°.")}
       />
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
@@ -42,16 +42,16 @@ export default async function Projects() {
                 <div className="relative h-32 bg-slate-200">
                   {imgOr(r.photo, { offshore: r.offshore }) && <img src={imgOr(r.photo, { offshore: r.offshore })} alt="" className="h-full w-full object-cover" />}
                   <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent p-3 text-white">
-                    <div className="font-mono text-xs opacity-80">{r.code}{r.offshore ? ` · ${L("offshore", "بحري")}` : ""}</div>
+                    <div className="font-mono text-xs opacity-80">{r.code}{r.offshore ? `, ${L("offshore", "بحري")}` : ""}</div>
                     <div className="font-semibold">{ar ? r.nameAr : r.name}</div>
                   </div>
                   <div className="absolute end-2 top-2"><RagPill rag={r.overall} lang={s.lang} /></div>
                 </div>
                 <div className="space-y-2 p-3 text-sm">
                   <div className="text-xs text-muted">
-                    {r.client} · {r.area}
-                    {owner && <> · {L("owner", "المالك")} {ar ? owner.nameAr : owner.name}</>}
-                    {!commercial.has(r.id) && isClient(s) && <> · {L("owner view", "عرض المالك")}</>}
+                    {r.client}, {r.area}
+                    {owner && <>, {L("owner", "المالك")} {ar ? owner.nameAr : owner.name}</>}
+                    {!commercial.has(r.id) && isClient(s) && <>, {L("owner view", "عرض المالك")}</>}
                   </div>
                   <div className="flex items-center gap-2">
                     <div className="h-2 flex-1 overflow-hidden rounded bg-slate-100"><div className="h-full bg-brand" style={{ width: `${r.progressPct}%` }} /></div>

@@ -23,7 +23,7 @@ export default async function Assistant() {
     : ["How often must a scaffold be re-inspected?", "Is standby claimable for the first 2 hours?", "What happens when wind exceeds 35 knots?", "What is the capital of France?"];
   return (
     <>
-      <PageHeader title={ar ? "المساعد الذكي" : "AI assistant"} sub={ar ? "إجابات بالعربية والإنجليزية مع ذكر المصدر — فقط من المستندات المسموح لك بها" : "Answers in English or Arabic with cited sources — only from documents you are allowed to see"}
+      <PageHeader title={ar ? "المساعد الذكي" : "AI assistant"} sub={ar ? "إجابات بالعربية والإنجليزية مع ذكر المصدر: فقط من المستندات المسموح لك بها" : "Answers in English or Arabic with cited sources: only from documents you are allowed to see"}
         actions={!client && ["HR", "ADMIN", "RGS_MANAGER"].includes(s.user.role) ? <Btn href="/assistant/extract" variant="secondary"><ScanLine className="h-4 w-4" />{ar ? "استخراج من مستند" : "Extract from document"}</Btn> : undefined} />
       {!aiAvailable() && <p className="mb-4 rounded-md bg-red-50 p-3 text-sm text-red-700">{ar ? "الذكاء الاصطناعي غير مفعّل في هذا النشر: لم يتم ضبط ANTHROPIC_API_KEY." : "Live AI is unavailable in this deployment: ANTHROPIC_API_KEY is not set."}</p>}
       <div className="grid gap-4 lg:grid-cols-3">

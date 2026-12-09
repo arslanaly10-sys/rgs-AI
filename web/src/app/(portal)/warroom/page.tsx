@@ -43,7 +43,7 @@ export default async function WarRoom() {
   return (
     <div className="space-y-6">
       <PageHeader backdrop="radar"
-        title={`${L("Turnaround war room", "غرفة عمليات الإيقاف")} · ${site.code}`}
+        title={`${L("Turnaround war room", "غرفة عمليات الإيقاف")}, ${site.code}`}
         sub={L("One screen for the shutdown: every milestone with plan, forecast and actual, the critical path to start-up, and the scaffold count behind it. Both teams update the same plan; a slip on the critical path alerts both TA managers at once.", "شاشة واحدة للإيقاف: كل معلم بالمخطط والمتوقع والفعلي والمسار الحرج حتى التشغيل وعدد السقالات. يحدّث الفريقان نفس الخطة.")}
       />
       <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
@@ -74,7 +74,7 @@ export default async function WarRoom() {
               const col = m.actualAt ? (late ? "#b45309" : "#047857") : late ? (m.critical ? "#b91c1c" : "#d97706") : "#2563eb";
               return (
                 <g key={m.id}>
-                  <title>{`${m.code} ${m.title}\nPlan ${m.plannedAt.toISOString().slice(0, 10)} · ${m.actualAt ? "Actual" : "Forecast"} ${(m.actualAt ?? m.forecastAt).toISOString().slice(0, 10)} · ${slipDays(m) > 0 ? `+${slipDays(m)} d` : "on plan"}`}</title>
+                  <title>{`${m.code} ${m.title}\nPlan ${m.plannedAt.toISOString().slice(0, 10)}, ${m.actualAt ? "Actual" : "Forecast"} ${(m.actualAt ?? m.forecastAt).toISOString().slice(0, 10)}, ${slipDays(m) > 0 ? `+${slipDays(m)} d` : "on plan"}`}</title>
                   {f !== p && <line x1={p} x2={f} y1={y + 8} y2={y + 8} stroke={col} strokeWidth={2} />}
                   <rect x={p - 5} y={y + 3} width={10} height={10} rx={2} fill="white" stroke="#94a3b8" strokeWidth={2} />
                   {m.actualAt ? <circle cx={f} cy={y + 8} r={6} fill={col} stroke="white" strokeWidth={2} /> : <path d={`M ${f} ${y + 1} L ${f + 7} ${y + 8} L ${f} ${y + 15} L ${f - 7} ${y + 8} Z`} fill={col} stroke="white" strokeWidth={2} />}

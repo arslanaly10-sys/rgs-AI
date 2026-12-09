@@ -28,7 +28,7 @@ type Content = Anthropic.Beta.BetaContentBlockParam[] | string;
 
 /** One structured call. Returns the parsed JSON matching `schema`. */
 export async function askJson<T>(opts: { system?: string; content: Content; schema: Record<string, unknown>; effort?: "low" | "medium" | "high"; maxTokens?: number }): Promise<T> {
-  if (!aiAvailable()) throw new AiUnavailable("ANTHROPIC_API_KEY is not set — live AI is unavailable in this deployment.");
+  if (!aiAvailable()) throw new AiUnavailable("ANTHROPIC_API_KEY is not set: live AI is unavailable in this deployment.");
   const res = await getClient().beta.messages.create({
     model: MODEL,
     max_tokens: opts.maxTokens ?? 8000,
@@ -48,7 +48,7 @@ export async function askJson<T>(opts: { system?: string; content: Content; sche
 export function aiErrorMessage(e: unknown): string {
   if (e instanceof AiUnavailable) return e.message;
   if (e instanceof Anthropic.AuthenticationError) return "The Claude API key was rejected.";
-  if (e instanceof Anthropic.RateLimitError) return "The Claude API is rate-limiting requests — try again in a minute.";
+  if (e instanceof Anthropic.RateLimitError) return "The Claude API is rate-limiting requests: try again in a minute.";
   if (e instanceof Anthropic.APIConnectionError) return "Could not reach the Claude API from this server.";
   if (e instanceof Anthropic.APIError) return `Claude API error ${e.status}: ${e.message}`;
   return e instanceof Error ? e.message : String(e);

@@ -13,7 +13,7 @@ export default async function NewScaffold() {
       <PageHeader title={ar ? "طلب سقالة جديدة" : "Request a new scaffold"} sub={ar ? "يدخل الطلب دورة الحياة بحالة «مطلوبة» ثم ينتقل لاعتماد التصميم لدى RGS." : "The request enters the lifecycle as Requested, then goes to RGS for design approval."} />
       <Card>
         <form action={requestScaffold} className="grid gap-4">
-          <label className="text-sm">{ar ? "الموقع" : "Site"}<select name="siteId" className={field}>{sites.map((x) => <option key={x.id} value={x.id}>{x.code} — {ar ? x.nameAr : x.name}</option>)}</select></label>
+          <label className="text-sm">{ar ? "الموقع" : "Site"}<select name="siteId" className={field}>{sites.map((x) => <option key={x.id} value={x.id}>{x.code}: {ar ? x.nameAr : x.name}</option>)}</select></label>
           <label className="text-sm">{ar ? "النوع" : "Type"}<select name="type" className={field}><option value="BASE_SUPPORTED">Base-supported</option><option value="MOBILE">Mobile</option><option value="UNDERHUNG">Underhung</option></select></label>
           <label className="text-sm">{ar ? "المكان / المعدة" : "Location / equipment"}<input name="location" required className={field} placeholder="e.g. Valve MOV-3301, 7 m" /></label>
           <div className="grid grid-cols-2 gap-4">

@@ -8,15 +8,15 @@ import { AGENTS } from "@/lib/agents";
 
 type Sys = { name: string; group: string; purpose: string; direction: string; mode: "SIMULATED" | "LIVE" | "READY"; agents: string[]; data: string };
 const SYSTEMS: Sys[] = [
-  { name: "Oracle ERP (Fusion)", group: "RGS back office", purpose: "Items, stock, transfers, timesheets, AR invoices and receipts", direction: "Both ways · every 30 min", mode: "SIMULATED", agents: ["erp-sync", "zatca-invoicer"], data: "Commercial" },
-  { name: "ZATCA Fatoora (phase 2)", group: "Government", purpose: "E-invoice clearance, cryptographic stamp and QR", direction: "Out · per invoice", mode: "SIMULATED", agents: ["zatca-invoicer"], data: "Commercial" },
-  { name: "SAP Ariba", group: "Client procurement", purpose: "POs, service entry sheets, invoice status (Aramco, Sadara)", direction: "Both ways · webhook", mode: "SIMULATED", agents: ["erp-sync", "payment-chaser"], data: "Commercial" },
-  { name: "Oracle iSupplier", group: "Client procurement", purpose: "PO flip, invoice submission and payment status (SABIC)", direction: "Both ways · hourly", mode: "SIMULATED", agents: ["erp-sync", "payment-chaser"], data: "Commercial" },
-  { name: "Microsoft 365 / Teams", group: "Collaboration", purpose: "SSO, Teams channels per project, email, calendar for witness points", direction: "Both ways · Graph API", mode: "SIMULATED", agents: ["concierge", "client-briefing", "itp-scheduler"], data: "Commercial" },
-  { name: "WhatsApp Business", group: "Collaboration", purpose: "Site chat with clients and supervisors; photos into the photo inspector", direction: "Both ways · Cloud API", mode: "SIMULATED", agents: ["concierge", "photo-inspector"], data: "Commercial" },
-  { name: "Qiwa · Muqeem · GOSI · Mudad (WPS)", group: "Government", purpose: "Work permits, iqama expiry, social insurance and wage protection checks", direction: "In · daily", mode: "SIMULATED", agents: ["gate-agent"], data: "Personal (local only)" },
-  { name: "RFID / QR readers and gate terminals", group: "Field", purpose: "Tag reads, gate access and muster at restricted sites", direction: "In · real time (offline buffer)", mode: "SIMULATED", agents: ["tag-reader", "gate-agent"], data: "Restricted (local only)" },
-  { name: "Weather (wind) feed", group: "Field", purpose: "Wind stop-work for scaffolds and gondolas", direction: "In · 10 min", mode: "SIMULATED", agents: ["scaffold-inspector"], data: "Public" },
+  { name: "Oracle ERP (Fusion)", group: "RGS back office", purpose: "Items, stock, transfers, timesheets, AR invoices and receipts", direction: "Both ways, every 30 min", mode: "SIMULATED", agents: ["erp-sync", "zatca-invoicer"], data: "Commercial" },
+  { name: "ZATCA Fatoora (phase 2)", group: "Government", purpose: "E-invoice clearance, cryptographic stamp and QR", direction: "Out, per invoice", mode: "SIMULATED", agents: ["zatca-invoicer"], data: "Commercial" },
+  { name: "SAP Ariba", group: "Client procurement", purpose: "POs, service entry sheets, invoice status (Aramco, Sadara)", direction: "Both ways, webhook", mode: "SIMULATED", agents: ["erp-sync", "payment-chaser"], data: "Commercial" },
+  { name: "Oracle iSupplier", group: "Client procurement", purpose: "PO flip, invoice submission and payment status (SABIC)", direction: "Both ways, hourly", mode: "SIMULATED", agents: ["erp-sync", "payment-chaser"], data: "Commercial" },
+  { name: "Microsoft 365 / Teams", group: "Collaboration", purpose: "SSO, Teams channels per project, email, calendar for witness points", direction: "Both ways, Graph API", mode: "SIMULATED", agents: ["concierge", "client-briefing", "itp-scheduler"], data: "Commercial" },
+  { name: "WhatsApp Business", group: "Collaboration", purpose: "Site chat with clients and supervisors; photos into the photo inspector", direction: "Both ways, Cloud API", mode: "SIMULATED", agents: ["concierge", "photo-inspector"], data: "Commercial" },
+  { name: "Qiwa, Muqeem, GOSI, Mudad (WPS)", group: "Government", purpose: "Work permits, iqama expiry, social insurance and wage protection checks", direction: "In, daily", mode: "SIMULATED", agents: ["gate-agent"], data: "Personal (local only)" },
+  { name: "RFID / QR readers and gate terminals", group: "Field", purpose: "Tag reads, gate access and muster at restricted sites", direction: "In, real time (offline buffer)", mode: "SIMULATED", agents: ["tag-reader", "gate-agent"], data: "Restricted (local only)" },
+  { name: "Weather (wind) feed", group: "Field", purpose: "Wind stop-work for scaffolds and gondolas", direction: "In, 10 min", mode: "SIMULATED", agents: ["scaffold-inspector"], data: "Public" },
 ];
 
 export default async function Integrations() {
@@ -28,8 +28,8 @@ export default async function Integrations() {
   const syncs = await prisma.erpSync.findMany({ orderBy: { at: "desc" }, take: 8 });
   const agents = await prisma.agent.findMany().catch(() => []);
   const enabled = agents.filter((a) => a.enabled).length;
-  const all = [{ name: "Claude (Anthropic API)", group: "AI", purpose: "Vision for photo checks, drafting NCRs, briefings, chat answers — commercial tier only", direction: "Out · per request", mode: (ai ? "LIVE" : "READY") as Sys["mode"], agents: ["photo-inspector", "ncr-drafter", "client-briefing", "concierge"], data: "Commercial (PII → on-prem route, simulated)" }, ...SYSTEMS];
-  const MODE = { LIVE: ["good", L("Live", "مباشر")], READY: ["warn", L("Ready — add key", "جاهز — أضف المفتاح")], SIMULATED: ["info", L("Simulated in demo", "محاكاة في العرض")] } as const;
+  const all = [{ name: "Claude (Anthropic API)", group: "AI", purpose: "Vision for photo checks, drafting NCRs, briefings, chat answers: commercial tier only", direction: "Out, per request", mode: (ai ? "LIVE" : "READY") as Sys["mode"], agents: ["photo-inspector", "ncr-drafter", "client-briefing", "concierge"], data: "Commercial (PII → on-prem route, simulated)" }, ...SYSTEMS];
+  const MODE = { LIVE: ["good", L("Live", "مباشر")], READY: ["warn", L("Ready: add key", "جاهز: أضف المفتاح")], SIMULATED: ["info", L("Simulated in demo", "محاكاة في العرض")] } as const;
   return (
     <div className="space-y-6">
       <PageHeader title={L("Integrations & AI agents", "التكاملات ووكلاء الذكاء")} sub={L("Every system the portal talks to, which agents use it, what data crosses and how often. In this demo the connections are simulated with realistic payloads; each has a named production connector.", "كل نظام تتصل به البوابة والوكلاء الذين يستخدمونه ونوع البيانات وتكرارها. الاتصالات في العرض محاكاة.")} />

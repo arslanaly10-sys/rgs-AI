@@ -33,8 +33,8 @@ export function cuiFor(tag: { tagNo: string; item: string; detail: string }, wet
   for (let i = series.length - 1; i >= 0 && series[i].moisture > WET; i--) wetHours += 6;
   const latest = series.at(-1)!.moisture;
   const level = !inWindow ? "OUT_OF_RANGE" : wetHours >= WET_HOURS ? "RISK" : latest > WET * 0.75 ? "WATCH" : "OK";
-  const why = !inWindow ? `Steel at ~${tempC} °C is outside the CUI window (${CUI_MIN}–${CUI_MAX} °C) — water flashes off.`
-    : level === "RISK" ? `Wet (> ${WET} %) for ${wetHours} h at ~${tempC} °C — active CUI conditions. Inspect cladding and seal; consider strip-back.`
-    : level === "WATCH" ? `Moisture rising (${latest} %) — check cladding overlaps and penetrations.` : "Dry.";
+  const why = !inWindow ? `Steel at ~${tempC} °C is outside the CUI window (${CUI_MIN} to ${CUI_MAX} °C): water flashes off.`
+    : level === "RISK" ? `Wet (> ${WET} %) for ${wetHours} h at ~${tempC} °C: active CUI conditions. Inspect cladding and seal; consider strip-back.`
+    : level === "WATCH" ? `Moisture rising (${latest} %): check cladding overlaps and penetrations.` : "Dry.";
   return { sensorId: `CUI-${tag.tagNo.replace(/-(INS|PFP)-/, "-")}`, kind: noElectronics ? "Battery-free RFID moisture inlay (read by portal / Ex reader)" : "Ex-ia wireless moisture + temperature probe", tempC, inWindow, latest, wetHours, level, series, why };
 }

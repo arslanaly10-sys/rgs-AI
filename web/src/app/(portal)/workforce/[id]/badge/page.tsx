@@ -8,6 +8,7 @@ import { PrintButton } from "@/app/tag/[id]/PrintButton";
 import { code128Svg } from "@/lib/code128";
 import { TRADE_LABEL } from "@/lib/training";
 import { certEn } from "@/lib/eligibility";
+import { none } from "@/lib/i18n";
 
 /** CR80 ID badge (85.6 × 54 mm): RFID inlay UID, Code 128 employee number and a QR payload. */
 export default async function Badge({ params }: { params: Promise<{ id: string }> }) {
@@ -23,11 +24,11 @@ export default async function Badge({ params }: { params: Promise<{ id: string }
   const valid = w.certifications.filter((c) => c.expiresAt.getTime() > Date.now()).map((c) => c.type);
   const sites = await prisma.site.findMany({ where: { id: { in: w.inductionSites } } });
   const initials = w.name.split(" ").map((x) => x[0]).slice(0, 2).join("");
-  const uid = (w.rfidUid ?? "").match(/.{1,2}/g)?.join(":") ?? "—";
+  const uid = (w.rfidUid ?? "").match(/.{1,2}/g)?.join(":") ?? none(s.lang);
 
   return (
     <div className="mx-auto max-w-3xl">
-      <PageHeader title={L("Worker ID badge", "بطاقة هوية العامل")} sub={L("Prints on a CR80 PVC card with a 13.56 MHz RFID inlay. The barcode and QR carry only the employee number — no personal data.", "تُطبع على بطاقة PVC بمقاس CR80 مع شريحة RFID بتردد 13.56 ميغاهرتز. يحمل الباركود وQR رقم الموظف فقط دون بيانات شخصية.")}
+      <PageHeader title={L("Worker ID badge", "بطاقة هوية العامل")} sub={L("Prints on a CR80 PVC card with a 13.56 MHz RFID inlay. The barcode and QR carry only the employee number: no personal data.", "تُطبع على بطاقة PVC بمقاس CR80 مع شريحة RFID بتردد 13.56 ميغاهرتز. يحمل الباركود وQR رقم الموظف فقط دون بيانات شخصية.")}
         actions={<><PrintButton className="" label={L("Print badge", "طباعة البطاقة")} /><Btn href={`/workforce/${w.id}`} variant="secondary">{L("Back", "رجوع")}</Btn></>} />
       <div className="flex flex-wrap justify-center gap-6 print:gap-2">
         {/* front */}
@@ -43,7 +44,7 @@ export default async function Badge({ params }: { params: Promise<{ id: string }
               <div className="truncate text-[3mm] leading-tight" dir="rtl">{w.nameAr}</div>
               <div className="mt-[1mm] text-[2.6mm] text-muted">{TRADE_LABEL[w.trade]?.en ?? w.trade}</div>
               <div className="mt-[1mm] font-mono text-[3.2mm] font-semibold">{w.empNo}</div>
-              <div className="mt-[1mm] text-[2.2mm] text-muted">{L("Gate pass", "تصريح البوابة")}: {w.gatePassNo ?? "—"} {w.gatePassExpiry && `· ${fmtDate(w.gatePassExpiry)}`}</div>
+              <div className="mt-[1mm] text-[2.2mm] text-muted">{L("Gate pass", "تصريح البوابة")}: {w.gatePassNo ?? none(s.lang)} {w.gatePassExpiry && `(${fmtDate(w.gatePassExpiry)})`}</div>
             </div>
             <div className="h-[18mm] w-[18mm] shrink-0 [&_svg]:h-full [&_svg]:w-full" dangerouslySetInnerHTML={{ __html: qr }} />
           </div>
@@ -54,8 +55,8 @@ export default async function Badge({ params }: { params: Promise<{ id: string }
           <div className="font-semibold">{L("Valid competencies", "الكفاءات السارية")}</div>
           <div className="mt-[1mm] flex flex-wrap gap-[1mm]">{valid.map((c) => <span key={c} className="rounded-sm bg-slate-100 px-[1.2mm] py-[0.4mm]">{certEn(c)}</span>)}</div>
           <div className="mt-[2mm] font-semibold">{L("Inducted sites", "المواقع المعرّف بها")}</div>
-          <div>{sites.map((x) => x.code).join(" · ") || "—"}</div>
-          <div className="mt-[2mm] text-muted">{L("Live status is checked at every reader — this card alone does not grant entry.", "تُفحص الحالة الفعلية عند كل قارئ — البطاقة وحدها لا تمنح الدخول.")}</div>
+          <div>{sites.map((x) => x.code).join(", ") || none(s.lang)}</div>
+          <div className="mt-[2mm] text-muted">{L("Live status is checked at every reader: this card alone does not grant entry.", "تُفحص الحالة الفعلية عند كل قارئ: البطاقة وحدها لا تمنح الدخول.")}</div>
           <div className="absolute inset-x-[3mm] bottom-[3mm] flex items-end justify-between">
             <div><div className="text-muted">RFID UID (ISO 14443A)</div><div className="font-mono text-[2.8mm]">{uid}</div></div>
             <div className="text-end text-muted">{L("If found, return to RGS", "عند العثور عليها تُعاد إلى RGS")}<div>+966 13 000 0000 (demo)</div></div>

@@ -116,9 +116,9 @@ export function GateReader({ zoneId, readerKind, cards, lang, occupancy, max }: 
               {res.worker ? (
                 <div className="mx-auto mt-4 flex max-w-md items-center gap-4 rounded-xl bg-black/20 p-3 text-start">
                   <div className="grid h-16 w-16 shrink-0 place-items-center rounded-lg bg-white/90 text-2xl font-bold text-slate-800">{res.worker.initials}</div>
-                  <div><div className="text-xl font-semibold">{ar ? res.worker.nameAr : res.worker.name}</div><div className="text-sm opacity-80">{res.worker.empNo} · {res.worker.trade.replaceAll("_", " ").toLowerCase()}</div><div className="text-xs opacity-70">{res.credential} · {res.raw}</div></div>
+                  <div><div className="text-xl font-semibold">{ar ? res.worker.nameAr : res.worker.name}</div><div className="text-sm opacity-80">{res.worker.empNo}, {res.worker.trade.replaceAll("_", " ").toLowerCase()}</div><div className="text-xs opacity-70">{res.credential}, {res.raw}</div></div>
                 </div>
-              ) : <div className="mt-3 text-sm opacity-80">{res.credential} · {res.raw}</div>}
+              ) : <div className="mt-3 text-sm opacity-80">{res.credential}, {res.raw}</div>}
               {res.reasons.length > 0 && <ul className="mx-auto mt-3 max-w-md space-y-1 text-start text-base">{res.reasons.map((r) => <li key={r.code} className="flex gap-2"><XCircle className="mt-1 h-4 w-4 shrink-0" />{ar ? r.ar : r.en}</li>)}</ul>}
               {res.warnings.length > 0 && <ul className="mx-auto mt-2 max-w-md space-y-1 text-start text-sm">{res.warnings.map((r) => <li key={r.code} className="flex gap-2"><AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />{ar ? r.ar : r.en}</li>)}</ul>}
             </div>
@@ -127,7 +127,7 @@ export function GateReader({ zoneId, readerKind, cards, lang, occupancy, max }: 
         {err && <div className="mt-2 rounded-lg bg-amber-500/20 px-3 py-2 text-sm text-amber-100">{err}</div>}
 
         <form onSubmit={(e) => { e.preventDefault(); const v = input.current?.value ?? ""; if (input.current) input.current.value = ""; present(v); }} className="mt-3 flex gap-2">
-          <input ref={input} autoComplete="off" aria-label={L("Reader input", "مدخل القارئ")} placeholder={L("Reader input — RFID UID, employee barcode or QR payload, then Enter", "مدخل القارئ — رقم RFID أو باركود الموظف أو QR ثم Enter")} className="flex-1 rounded-lg border border-white/15 bg-white/5 px-3 py-2 font-mono text-sm text-white placeholder:text-white/40" />
+          <input ref={input} autoComplete="off" aria-label={L("Reader input", "مدخل القارئ")} placeholder={L("Reader input: RFID UID, employee barcode or QR payload, then Enter", "مدخل القارئ: رقم RFID أو باركود الموظف أو QR ثم Enter")} className="flex-1 rounded-lg border border-white/15 bg-white/5 px-3 py-2 font-mono text-sm text-white placeholder:text-white/40" />
           <button className="rounded-lg bg-white/15 px-4 text-sm">{L("Read", "قراءة")}</button>
         </form>
         <div className="mt-3 flex flex-wrap gap-2">
@@ -145,14 +145,14 @@ export function GateReader({ zoneId, readerKind, cards, lang, occupancy, max }: 
           <div className="mt-2 h-2 rounded-full bg-white/10"><div className={`h-2 rounded-full ${pct >= 100 ? "bg-red-500" : pct > 80 ? "bg-amber-400" : "bg-emerald-500"}`} style={{ width: `${pct}%` }} /></div>
         </div>
         <div className="rounded-2xl bg-white/5 p-4">
-          <div className="mb-2 text-sm font-semibold">{L("Demo badges — tap to present", "بطاقات تجريبية — اضغط لتقديمها")}</div>
+          <div className="mb-2 text-sm font-semibold">{L("Demo badges: tap to present", "بطاقات تجريبية: اضغط لتقديمها")}</div>
           <div className="space-y-2">
             {cards.map((c) => {
               const I = KindIcon(c.kind);
               return (
                 <button key={c.raw} onClick={() => present(c.raw)} disabled={pending} className="flex w-full items-start gap-3 rounded-lg bg-white/10 px-3 py-2 text-start hover:bg-white/20 disabled:opacity-50">
                   <I className="mt-0.5 h-5 w-5 shrink-0 text-accent" />
-                  <div><div className="text-sm font-medium">{c.label}</div><div className="font-mono text-[11px] text-white/50">{c.kind} · {c.raw}</div><div className="text-[11px] text-white/60">{c.note}</div></div>
+                  <div><div className="text-sm font-medium">{c.label}</div><div className="font-mono text-[11px] text-white/50">{c.kind}, {c.raw}</div><div className="text-[11px] text-white/60">{c.note}</div></div>
                 </button>
               );
             })}

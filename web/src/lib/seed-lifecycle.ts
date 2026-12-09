@@ -12,14 +12,14 @@ const days = (n: number) => new Date(Date.now() + n * DAY);
 // What each tag is physically fixed to, per package.
 const ITEMS: Record<string, [string, string, string][]> = {
   "wp-abq-ins-1": [["E-301A shell, hot oil 260 °C", "غلاف المبادل E-301A", "100 mm calcium silicate + 0.8 mm Al cladding"], ["E-301B shell", "غلاف المبادل E-301B", "100 mm calcium silicate + 0.8 mm Al cladding"], ["E-301A/B channel heads (removable boxes)", "رؤوس القنوات (صناديق قابلة للفك)", "Removable insulation boxes, SS bands"], ["Line 8\"-HO-1203 inlet, 24 m", "الخط 8 بوصة HO-1203", "75 mm mineral wool + Al cladding"]],
-  "wp-abq-ins-2": [["PR-3 east bay, lines 101–106", "الرف PR-3 الخطوط 101–106", "50 mm mineral wool, personnel protection"], ["PR-3 east bay, steam tracing loop ST-7", "دائرة التتبع البخاري ST-7", "Pre-formed sections + jacketing"], ["PR-3 valve boxes V-12 to V-18", "صناديق الصمامات V-12 إلى V-18", "Removable valve jackets"]],
-  "wp-dmp-pfp-1": [["PR-2 columns C1–C6 (to 6 m)", "أعمدة الرف PR-2 من C1 إلى C6", "Cementitious PFP, 2 h UL1709, 38 mm"], ["PR-2 tier-1 beams grid A/1–A/6", "عوارض المستوى 1 الشبكة A/1–A/6", "Cementitious PFP, 2 h"], ["PR-2 bracing, bays 2–4", "التدعيم الأفقي الأجزاء 2–4", "Intumescent epoxy, 1.5 h"]],
+  "wp-abq-ins-2": [["PR-3 east bay, lines 101 to 106", "الرف PR-3 الخطوط 101 to 106", "50 mm mineral wool, personnel protection"], ["PR-3 east bay, steam tracing loop ST-7", "دائرة التتبع البخاري ST-7", "Pre-formed sections + jacketing"], ["PR-3 valve boxes V-12 to V-18", "صناديق الصمامات V-12 إلى V-18", "Removable valve jackets"]],
+  "wp-dmp-pfp-1": [["PR-2 columns C1 to C6 (to 6 m)", "أعمدة الرف PR-2 من C1 إلى C6", "Cementitious PFP, 2 h UL1709, 38 mm"], ["PR-2 tier-1 beams grid A/1 to A/6", "عوارض المستوى 1 الشبكة A/1 to A/6", "Cementitious PFP, 2 h"], ["PR-2 bracing, bays 2 to 4", "التدعيم الأفقي الأجزاء 2 to 4", "Intumescent epoxy, 1.5 h"]],
   "wp-dmp-pfp-2": [["Crane rail supports CR-1 to CR-8", "دعامات سكة الرافعة CR-1 إلى CR-8", "Intumescent epoxy, 2 h"]],
-  "wp-dmp-pfp-3": [["PR-2 columns C7–C12", "أعمدة الرف PR-2 من C7 إلى C12", "Cementitious PFP, 2 h"], ["PR-2 tier-2 beams grid B/1–B/6", "عوارض المستوى 2 الشبكة B/1–B/6", "Intumescent epoxy, 1.5 h"]],
+  "wp-dmp-pfp-3": [["PR-2 columns C7 to C12", "أعمدة الرف PR-2 من C7 إلى C12", "Cementitious PFP, 2 h"], ["PR-2 tier-2 beams grid B/1 to B/6", "عوارض المستوى 2 الشبكة B/1 to B/6", "Intumescent epoxy, 1.5 h"]],
   "wp-jsb-wpf-1": [["SS-5 roof bay R1 (240 m²)", "سطح المحطة SS-5 الجزء R1", "2-layer SBS bituminous membrane"], ["SS-5 roof bay R2 (210 m²)", "سطح المحطة SS-5 الجزء R2", "2-layer SBS bituminous membrane"], ["SS-5 parapets and upstands", "الجدران الحاجزة والقوائم", "Liquid PU detailing"]],
-  "wp-jsb-wpf-2": [["T-14 roof walkway and platform", "ممر ومنصة سطح الخزان T-14", "PU liquid membrane + anti-slip"], ["T-14 roof nozzles N1–N6 detailing", "تفاصيل الفوهات N1–N6", "PU flashing"]],
+  "wp-jsb-wpf-2": [["T-14 roof walkway and platform", "ممر ومنصة سطح الخزان T-14", "PU liquid membrane + anti-slip"], ["T-14 roof nozzles N1 to N6 detailing", "تفاصيل الفوهات N1 to N6", "PU flashing"]],
   "wp-jsb-wpf-3": [["Cooling tower cell 3 basin", "حوض الخلية 3 لبرج التبريد", "Crystalline + PU topcoat"]],
-  "wp-jub-ins-1": [["C-102 platform 4 shell, el. +32 m", "غلاف العمود C-102 منصة 4", "75 mm mineral wool + SS cladding"], ["C-102 nozzles N7–N12", "فوهات العمود N7–N12", "Removable boxes"], ["Line 6\"-P-1203 to C-102", "الخط 6 بوصة P-1203", "50 mm cellular glass, cold service"]],
+  "wp-jub-ins-1": [["C-102 platform 4 shell, el. +32 m", "غلاف العمود C-102 منصة 4", "75 mm mineral wool + SS cladding"], ["C-102 nozzles N7 to N12", "فوهات العمود N7 to N12", "Removable boxes"], ["Line 6\"-P-1203 to C-102", "الخط 6 بوصة P-1203", "50 mm cellular glass, cold service"]],
   "wp-jub-ins-2": [["K-201 suction line 12\"-G-2210", "خط السحب 12 بوصة G-2210", "Acoustic insulation, 50 mm + mass-loaded vinyl"], ["K-201 discharge line 10\"-G-2215", "خط الطرد 10 بوصة G-2215", "Acoustic + thermal, 75 mm"]],
   "wp-ngh-ins-1": [["V-220 separator shell", "غلاف الفاصل V-220", "75 mm mineral wool + Al cladding"], ["V-220 heads and manway", "رؤوس الفاصل وفتحة الدخول", "Removable boxes"], ["Line 16\"-GO-4401 outlet", "خط المخرج 16 بوصة GO-4401", "50 mm mineral wool"]],
   "wp-saf-ins-1": [["Riser leg B2 splash zone, +6 to +14 m", "منطقة الرذاذ للساق B2", "Anti-corrosion wrap + 50 mm PIR + GRP"], ["Riser leg B2 clamps RC-1 to RC-4", "مشابك الرافع RC-1 إلى RC-4", "Removable GRP boxes"]],
@@ -36,7 +36,7 @@ export async function seedLifecycle(prisma: PrismaClient) {
   for (const sc of scaffolds) {
     tags.push({
       id: `tag-${sc.id}`, tagNo: sc.tagNo, epc: demoEpc(sc.tagNo), service: "SCAFFOLDING", siteId: sc.siteId, zoneId: zoneFor(sc.siteId), scaffoldId: sc.id,
-      item: sc.location, itemAr: sc.locationAr, detail: `${sc.system.replace("_", " ")} · ${sc.heightM} m`,
+      item: sc.location, itemAr: sc.locationAr, detail: `${sc.system.replace("_", " ")}, ${sc.heightM} m`,
       status: sc.dismantledAt || sc.status === "DISMANTLED" ? "REMOVED" : "ACTIVE", installedAt: days(-60),
     });
   }
@@ -76,24 +76,24 @@ export async function seedLifecycle(prisma: PrismaClient) {
     }
     k++;
   }
-  scans.push({ tagId: null, raw: "E28011700000020A9F3C11B0", method: "RFID", userId: "u-insp", userName: "Ramesh Kumar", deviceId: "TAB-ABQ-01", tier: "RESTRICTED", purpose: "LOOKUP", result: "UNKNOWN", note: "Unregistered EPC — tag from another contractor?", at: days(-0.3) });
+  scans.push({ tagId: null, raw: "E28011700000020A9F3C11B0", method: "RFID", userId: "u-insp", userName: "Ramesh Kumar", deviceId: "TAB-ABQ-01", tier: "RESTRICTED", purpose: "LOOKUP", result: "UNKNOWN", note: "Unregistered EPC: tag from another contractor?", at: days(-0.3) });
   scans.push({ tagId: null, raw: "rgs-portal://t/ABQ-P3-SC-0003", method: "QR", userId: "u-sup", userName: "Ahmed Al-Harbi", deviceId: "TERM-ABQ-01", tier: "RESTRICTED", purpose: "LOOKUP", result: "BLOCKED", note: "Camera read attempted on restricted terminal", at: days(-1.2) });
-  if (lost) scans.push({ tagId: lost.id, raw: lost.epc, method: "RFID", userId: "u-sup", userName: "Ahmed Al-Harbi", deviceId: "TAB-ABQ-01", tier: "RESTRICTED", purpose: "LOOKUP", result: "BLOCKED", note: "Tag reported lost — replacement tag required", at: days(-0.15) });
+  if (lost) scans.push({ tagId: lost.id, raw: lost.epc, method: "RFID", userId: "u-sup", userName: "Ahmed Al-Harbi", deviceId: "TAB-ABQ-01", tier: "RESTRICTED", purpose: "LOOKUP", result: "BLOCKED", note: "Tag reported lost: replacement tag required", at: days(-0.15) });
   // ---------- reads from no-electronics zones: portal, docked Ex reader, paper log, visual ----------
   const offline = [
-    { id: "rb-abq-portal-1", site: "abq", zone: "z-abq-e301", source: "GATE_PORTAL", device: "PORTAL-ABQ-HZ1", ref: "PORTAL-ABQ-HZ1 · exit lane 2", by: "Fixed reader (no operator)", h: 3, note: "Crew exit — 6 tagged items passed the portal antenna" },
+    { id: "rb-abq-portal-1", site: "abq", zone: "z-abq-e301", source: "GATE_PORTAL", device: "PORTAL-ABQ-HZ1", ref: "PORTAL-ABQ-HZ1, exit lane 2", by: "Fixed reader (no operator)", h: 3, note: "Crew exit: 6 tagged items passed the portal antenna" },
     { id: "rb-abq-ex-1", site: "abq", zone: "z-abq-e301", source: "EX_READER", device: "EXR-ABQ-02", ref: "EXR-ABQ-02 (ATEX Zone 1, no camera, no radio)", by: "Ramesh Kumar", h: 7, note: "Reader used under hot-work permit PTW-ABQ-0412, docked at the gate cabin and synced" },
-    { id: "rb-abq-paper-1", site: "abq", zone: "z-abq-e301", source: "PAPER_LOG", device: null, ref: "Paper tag log sheet PL-ABQ-0412", by: "Tag-reader agent (OCR) · checked by Ahmed Al-Harbi", h: 26, note: "Sheet photographed at the gate cabin; agent read 7 numbers, 1 smudged digit auto-corrected and confirmed", uncertain: 1 },
-    { id: "rb-jub-paper-1", site: "jub", zone: "z-jub-u12", source: "PAPER_LOG", device: null, ref: "Paper tag log sheet PL-JUB-0087", by: "Tag-reader agent (OCR)", h: 5, note: "1 number unreadable — waiting for supervisor to confirm", uncertain: 1, review: true },
+    { id: "rb-abq-paper-1", site: "abq", zone: "z-abq-e301", source: "PAPER_LOG", device: null, ref: "Paper tag log sheet PL-ABQ-0412", by: "Tag-reader agent (OCR), checked by Ahmed Al-Harbi", h: 26, note: "Sheet photographed at the gate cabin; agent read 7 numbers, 1 smudged digit auto-corrected and confirmed", uncertain: 1 },
+    { id: "rb-jub-paper-1", site: "jub", zone: "z-jub-u12", source: "PAPER_LOG", device: null, ref: "Paper tag log sheet PL-JUB-0087", by: "Tag-reader agent (OCR)", h: 5, note: "1 number unreadable: waiting for supervisor to confirm", uncertain: 1, review: true },
     { id: "rb-jub-visual-1", site: "jub", zone: "z-jub-u12", source: "VISUAL", device: null, ref: "Permit holder exit declaration", by: "Saleh Al-Ghamdi", h: 9, note: "All scaffold tags in Unit 12 seen GREEN on walk-down; recorded at gate on exit" },
-    { id: "rb-jub-portal-1", site: "jub", zone: "z-jub-u12", source: "GATE_PORTAL", device: "PORTAL-JUB-U12", ref: "PORTAL-JUB-U12 · material gate", by: "Fixed reader (no operator)", h: 1.5, note: "Insulation & scaffold material in/out" },
+    { id: "rb-jub-portal-1", site: "jub", zone: "z-jub-u12", source: "GATE_PORTAL", device: "PORTAL-JUB-U12", ref: "PORTAL-JUB-U12, material gate", by: "Fixed reader (no operator)", h: 1.5, note: "Insulation & scaffold material in/out" },
   ];
   for (const b of offline) {
     const pool = tags.filter((t) => t.siteId === b.site && t.status !== "REMOVED");
     const n = Math.min(pool.length, b.source === "PAPER_LOG" ? 7 : b.source === "VISUAL" ? 5 : 6);
     const at = days(-b.h / 24);
     await prisma.readBatch.create({ data: { id: b.id, siteId: b.site, zoneId: b.zone, source: b.source, deviceId: b.device, ref: b.ref, by: b.by, startedAt: new Date(at.getTime() - 3 * 3600000), syncedAt: at, count: n, uncertain: b.uncertain ?? 0, status: b.review ? "NEEDS_REVIEW" : "SYNCED", note: b.note, agent: b.source === "PAPER_LOG" } });
-    pool.slice(0, n).forEach((t, i) => scans.push({ tagId: t.id, raw: b.source === "PAPER_LOG" ? t.tagNo : b.source === "VISUAL" ? `${t.tagNo} seen` : t.epc, method: b.source, userName: b.by, deviceId: b.device, tier: "RESTRICTED", purpose: b.source === "VISUAL" ? "INSPECTION" : "AUDIT", result: "FOUND", zoneId: b.zone, batchId: b.id, syncedAt: at, note: b.review && i === n - 1 ? "Uncertain read: digit 3 or 8 — confirm" : "", at: new Date(at.getTime() - (n - i) * 600000) }));
+    pool.slice(0, n).forEach((t, i) => scans.push({ tagId: t.id, raw: b.source === "PAPER_LOG" ? t.tagNo : b.source === "VISUAL" ? `${t.tagNo} seen` : t.epc, method: b.source, userName: b.by, deviceId: b.device, tier: "RESTRICTED", purpose: b.source === "VISUAL" ? "INSPECTION" : "AUDIT", result: "FOUND", zoneId: b.zone, batchId: b.id, syncedAt: at, note: b.review && i === n - 1 ? "Uncertain read: digit 3 or 8: confirm" : "", at: new Date(at.getTime() - (n - i) * 600000) }));
   }
   await prisma.tagScan.createMany({ data: scans });
   await rechainScans(prisma);
@@ -140,7 +140,7 @@ export async function seedLifecycle(prisma: PrismaClient) {
       let status = i < r ? "DONE" : i < r + 2 ? "IN_PROGRESS" : "OPEN";
       let evidence = status === "DONE" ? `${code}-${s.code}-rev0.pdf` : "";
       if (s.id === "jub" && code === "GP") { status = "BLOCKED"; evidence = "3 gate passes pending with client security (since 4 days)"; }
-      if (s.id === "saf" && code === "MED") { status = "IN_PROGRESS"; evidence = "1 BOSIET expired — refresher booked"; }
+      if (s.id === "saf" && code === "MED") { status = "IN_PROGRESS"; evidence = "1 BOSIET expired: refresher booked"; }
       if (s.id === "jsb" && code === "PUNA") { status = "IN_PROGRESS"; evidence = "2 of 5 cat-A items open"; }
       if (["EXECUTE"].includes(phase) && i < r) status = "DONE";
       items.push({ siteId: s.id, phase, code, title, titleAr, owner, status, sort: i, dueAt: days(i * 3 - 30), doneAt: status === "DONE" ? days(i * 3 - 32) : null, evidence });
@@ -154,7 +154,7 @@ export async function seedLifecycle(prisma: PrismaClient) {
   });
   await prisma.ncr.createMany({
     data: [
-      ncr("NCR-JUB-0007", "jub", "INSULATION", "CLIENT", "Sadara QA inspector", "Insulation thickness below spec on C-102", "Pin gauge readings 61–66 mm against 75 mm specified on platform 4 shell, 3 of 8 points.", "MAJOR", "CORRECTIVE", "JUB-U12-INS-0001", -3, 4, { rootCause: "Wrong slab thickness issued from store (50+15 mm instead of 75 mm).", correction: "Strip and re-insulate affected area; store issue check added to ITP step 2." , costSar: 8400 }),
+      ncr("NCR-JUB-0007", "jub", "INSULATION", "CLIENT", "Sadara QA inspector", "Insulation thickness below spec on C-102", "Pin gauge readings 61 to 66 mm against 75 mm specified on platform 4 shell, 3 of 8 points.", "MAJOR", "CORRECTIVE", "JUB-U12-INS-0001", -3, 4, { rootCause: "Wrong slab thickness issued from store (50+15 mm instead of 75 mm).", correction: "Strip and re-insulate affected area; store issue check added to ITP step 2." , costSar: 8400 }),
       ncr("NCR-JSB-0003", "jsb", "WATERPROOFING", "RGS", "RGS QA/QC", "Flood test failed at SS-5 roof drain", "Water ingress at drain D-3 after 24 h flood test.", "MAJOR", "VERIFY", "JUB-UB5-WPF-0001", -6, 1, { rootCause: "Drain clamping ring not torqued; membrane lap below ring.", correction: "Membrane re-lapped, clamping ring re-fitted; retest scheduled.", costSar: 2100 }),
       ncr("NCR-DMP-0002", "dmp", "FIREPROOFING", "THIRD_PARTY", "TPI inspector", "PFP DFT readings low on 2 columns", "Dry film thickness below 38 mm on C3 and C4 flange tips.", "MINOR", "CLOSED", "DMP-B4-PFP-0001", -20, -10, { rootCause: "Spray pass missed flange tips.", correction: "Additional coat applied, re-measured OK.", costSar: 1300, closed: -9 }),
       ncr("NCR-ABQ-0011", "abq", "SCAFFOLDING", "CLIENT", "Aramco inspector", "Missing toe board on ABQ-P3 scaffold", "Toe board missing on working platform lift 3.", "MINOR", "CLOSED", "ABQ-P3-SC-0004", -12, -10, { rootCause: "Removed by another trade for access.", correction: "Re-fitted, scaffold re-inspected and tag re-signed.", closed: -11 }),
@@ -168,7 +168,7 @@ export async function seedLifecycle(prisma: PrismaClient) {
     data: [
       { siteId: "jsb", packageId: "wp-jsb-wpf-2", service: "WATERPROOFING", ref: "JUB-UB5-WPF-0004", text: "Seal termination bar at north parapet", category: "A", status: "OPEN", raisedBy: "SABIC engineer" },
       { siteId: "jsb", packageId: "wp-jsb-wpf-2", service: "WATERPROOFING", ref: "JUB-UB5-WPF-0004", text: "Anti-slip topcoat missing 2 m² near hatch", category: "A", status: "DONE", raisedBy: "SABIC engineer", doneAt: days(-1) },
-      { siteId: "jsb", packageId: "wp-jsb-wpf-2", service: "WATERPROOFING", ref: "JUB-UB5-WPF-0005", text: "Nozzle N4 flashing — trim excess PU", category: "A", status: "OPEN", raisedBy: "SABIC engineer" },
+      { siteId: "jsb", packageId: "wp-jsb-wpf-2", service: "WATERPROOFING", ref: "JUB-UB5-WPF-0005", text: "Nozzle N4 flashing: trim excess PU", category: "A", status: "OPEN", raisedBy: "SABIC engineer" },
       { siteId: "jsb", packageId: "wp-jsb-wpf-2", service: "WATERPROOFING", ref: "JUB-UB5-WPF-0005", text: "Clean overspray from handrail", category: "B", status: "OPEN", raisedBy: "RGS supervisor" },
       { siteId: "jsb", packageId: "wp-jsb-wpf-2", service: "WATERPROOFING", ref: "", text: "Submit 10-year membrane warranty certificate", category: "A", status: "VERIFIED", raisedBy: "SABIC engineer", doneAt: days(-2) },
       { siteId: "abq", packageId: "wp-abq-ins-2", service: "INSULATION", ref: "ABQ-P3-INS-0007", text: "Valve box V-15 band missing", category: "A", status: "OPEN", raisedBy: "Aramco inspector" },
@@ -203,7 +203,7 @@ export async function seedClients(prisma: PrismaClient, hashPin: (p: string) => 
     ],
   });
   await prisma.site.update({ where: { id: "dmp" }, data: { ownerId: "ports" } });
-  await prisma.contract.create({ data: { id: "c-dev", code: "KWD-TWR-2026-02", title: "Corniche Tower 1 — roof & podium waterproofing, facade access", titleAr: "برج الكورنيش 1 — عزل مائي للسطح والمنصة وسقالات الواجهة", clientId: "dev", valueSar: 3_650_000, retentionPct: 10, paymentTermsDays: 45, startDate: days(-70), endDate: days(160), services: ["SCAFFOLDING", "WATERPROOFING"] } });
+  await prisma.contract.create({ data: { id: "c-dev", code: "KWD-TWR-2026-02", title: "Corniche Tower 1: roof & podium waterproofing, facade access", titleAr: "برج الكورنيش 1: عزل مائي للسطح والمنصة وسقالات الواجهة", clientId: "dev", valueSar: 3_650_000, retentionPct: 10, paymentTermsDays: 45, startDate: days(-70), endDate: days(160), services: ["SCAFFOLDING", "WATERPROOFING"] } });
   await prisma.site.create({ data: { id: "khb", code: "KHB-T1", name: "Corniche Tower 1, Al Khobar", nameAr: "برج الكورنيش 1، الخبر", area: "Al Khobar", contractId: "c-dev", requiredCerts: ["WORK_AT_HEIGHT"], phase: "EXECUTE" } });
   const coords: Record<string, [number, number, string]> = { abq: [25.937, 49.67, "EXECUTE"], saf: [27.97, 48.76, "EXECUTE"], ngh: [25.65, 49.35, "EXECUTE"], jub: [27.02, 49.58, "EXECUTE"], jsb: [26.99, 49.63, "CLOSE_OUT"], dmp: [26.5, 50.2, "EXECUTE"], khb: [26.29, 50.22, "EXECUTE"] };
   for (const [id, [lat, lng, phase]] of Object.entries(coords)) await prisma.site.update({ where: { id }, data: { lat, lng, phase } });
@@ -219,7 +219,7 @@ export async function seedClients(prisma: PrismaClient, hashPin: (p: string) => 
     id: `khb-t1-sc-000${k}`, tagNo: `KHB-T1-SC-000${k}`, siteId: "khb", type: "BASE_SUPPORTED", system: "RESABLOK", location, locationAr, heightM: h, volumeM3: v, loadClass: "Class 3 (2.0 kN/m²)",
     status: "ACTIVE" as const, tagColor: color, tagIssuedAt: days(-3), tagExpiresAt: days(4), designApproved: true, inUse: true, erectedAt: days(-40), workOrderNo: `WO-KWD-${100 + k}`,
   });
-  await prisma.scaffold.createMany({ data: [sc(1, "North facade, levels 1–6", "الواجهة الشمالية، الطوابق 1–6", 22, 610, "GREEN"), sc(2, "Podium east edge", "الحافة الشرقية للمنصة", 8, 140, "GREEN"), sc(3, "Roof parapet, plant area", "جدار السطح، منطقة المعدات", 4, 60, "YELLOW")] });
+  await prisma.scaffold.createMany({ data: [sc(1, "North facade, levels 1 to 6", "الواجهة الشمالية، الطوابق 1 to 6", 22, 610, "GREEN"), sc(2, "Podium east edge", "الحافة الشرقية للمنصة", 8, 140, "GREEN"), sc(3, "Roof parapet, plant area", "جدار السطح، منطقة المعدات", 4, 60, "YELLOW")] });
   await prisma.workPackage.createMany({
     data: [
       { id: "wp-khb-wpf-1", number: "WP-KHB-WPF-01", siteId: "khb", contractId: "c-dev", service: "WATERPROOFING", title: "Tower roof PU membrane", titleAr: "غشاء بولي يوريثان لسطح البرج", location: "Roof level 32", system: "PU liquid membrane 2 mm", spec: { thicknessMm: 2, floodTestH: 48, warrantyYears: 10 }, unit: "m2", plannedQty: 1450, doneQty: 980, rateCode: "WPF-PU-ROOF", status: "IN_PROGRESS", startDate: days(-30), dueDate: days(20) },
@@ -234,7 +234,7 @@ export async function seedClients(prisma: PrismaClient, hashPin: (p: string) => 
   await prisma.user.createMany({
     data: [
       U("u-gm", "Fahad Al-Rashid", "فهد الراشد", "RGS_MANAGER", "rgs", "RGS-0100", "General Manager", 3),
-      U("u-pm", "Sameer Khan", "سمير خان", "RGS_MANAGER", "rgs", "RGS-1002", "Project Manager — Aramco & Sadara", 1),
+      U("u-pm", "Sameer Khan", "سمير خان", "RGS_MANAGER", "rgs", "RGS-1002", "Project Manager: Aramco & Sadara", 1),
       U("u-qa", "Hesham Nabil", "هشام نبيل", "INSPECTOR", "rgs", "RGS-2003", "QA/QC Manager", 2),
       U("u-hse", "Nasser Al-Qahtani", "ناصر القحطاني", "SUPERVISOR", "rgs", "RGS-2004", "HSE Manager", 2),
       U("u-qs", "Tariq Mahmood", "طارق محمود", "RGS_MANAGER", "rgs", "RGS-1003", "Commercial Manager / QS", 2),
@@ -265,7 +265,7 @@ export async function seedClients(prisma: PrismaClient, hashPin: (p: string) => 
       C("jub", "DEPENDENCY", "Turnaround scaffold scope freeze", "Yousef Al-Otaibi", "CLIENT", 5, "OPEN", "Late scope = premium crew rates"),
       C("jsb", "COMMITMENT", "Close punch cat-A and submit dossier", "Mariam Al-Shehri", "RGS", 3, "OPEN", "Handover and retention release"),
       C("jsb", "DEPENDENCY", "Witness of SS-5 roof flood re-test", "SABIC QA", "CLIENT", 1, "OPEN", "QA hold stays on"),
-      C("dmp", "COMMITMENT", "PFP on PR-2 columns C7–C12", "Sameer Khan", "RGS", 12, "OPEN", "", "WP-DMP-PFP-03"),
+      C("dmp", "COMMITMENT", "PFP on PR-2 columns C7 to C12", "Sameer Khan", "RGS", 12, "OPEN", "", "WP-DMP-PFP-03"),
       C("dmp", "DEPENDENCY", "Crane rail steel released by EPC", "Saipem construction", "CLIENT", 6, "AT_RISK", "WP-DMP-PFP-02 cannot start"),
       C("khb", "COMMITMENT", "Roof flood test 48 h and report", "Hesham Nabil", "RGS", 8, "OPEN", "", "WP-KHB-WPF-01"),
       C("khb", "DEPENDENCY", "Podium MEP penetrations sealed by MEP contractor", "MEP contractor", "THIRD_PARTY", 4, "AT_RISK", "Membrane cannot be laid around 42 sleeves"),
@@ -276,7 +276,7 @@ export async function seedClients(prisma: PrismaClient, hashPin: (p: string) => 
   await prisma.workPackage.create({
     data: {
       id: "wp-ngh-ins-0", number: "WP-NGH-GOSP2-001", siteId: "ngh", contractId: "c-arc", service: "INSULATION",
-      title: "Hot insulation — crude heater H-101 outlet lines", titleAr: "عزل ساخن — خطوط مخرج السخان H-101", location: "GOSP-2 heater area", system: "Mineral wool 100 mm + aluminium jacket",
+      title: "Hot insulation: crude heater H-101 outlet lines", titleAr: "عزل ساخن: خطوط مخرج السخان H-101", location: "GOSP-2 heater area", system: "Mineral wool 100 mm + aluminium jacket",
       spec: { material: "Mineral wool", thicknessMm: 100, jacket: "Aluminium 0.8 mm" }, unit: "m²", plannedQty: 210, doneQty: 210, rateCode: "INS-HOT", status: "HANDED_OVER",
       startDate: days(-62), dueDate: days(-20), photo: "/img/svc-insulation.jpg", handedOverAt: days(-18), handedOverBy: "Sara Al-Ghamdi (Saudi Aramco)",
       tests: { create: [
@@ -331,22 +331,22 @@ export async function seedClients(prisma: PrismaClient, hashPin: (p: string) => 
       D("RGS-ABQ-MS-0003", "B", "abq", "INSULATION", "METHOD_STATEMENT", "Hot insulation of heat exchangers E-301A/B", "APPROVED", "Hesham Nabil", -40, { code: "A", reviewer: "Sara Al-Ghamdi", reviewed: -36 }),
       D("RGS-ABQ-MS-0003", "A", "abq", "INSULATION", "METHOD_STATEMENT", "Hot insulation of heat exchangers E-301A/B", "SUPERSEDED", "Hesham Nabil", -48, { code: "B", reviewer: "Sara Al-Ghamdi", reviewed: -44 }),
       D("RGS-ABQ-RA-0007", "0", "abq", "SCAFFOLDING", "RISK_ASSESSMENT", "Scaffold erection in H2S area HZ1", "APPROVED", "Nasser Al-Qahtani", -38, { code: "A", reviewer: "Hassan Al-Zahrani", reviewed: -35 }),
-      D("RGS-ABQ-ITP-0002", "1", "abq", "INSULATION", "ITP", "ITP — hot service insulation", "APPROVED_COMMENTS", "Hesham Nabil", -37, { code: "B", reviewer: "Sara Al-Ghamdi", reviewed: -33 }),
-      D("RGS-ABQ-DWG-0014", "C", "abq", "SCAFFOLDING", "DRAWING", "Scaffold design — E-301 bay, 18 m birdcage", "IFR", "Sameer Khan", -1, { due: 2, reviewer: "Sara Al-Ghamdi" }),
-      D("RGS-ABQ-PH-0211", "0", "abq", "INSULATION", "PHOTO", "E-301A cladding — before/after set (24 photos)", "APPROVED", "Ahmed Al-Harbi", -2, { ref: "ABQ-P3-INS-0001", url: "/img/svc-insulation.jpg", sizeKb: 18400 }),
+      D("RGS-ABQ-ITP-0002", "1", "abq", "INSULATION", "ITP", "ITP: hot service insulation", "APPROVED_COMMENTS", "Hesham Nabil", -37, { code: "B", reviewer: "Sara Al-Ghamdi", reviewed: -33 }),
+      D("RGS-ABQ-DWG-0014", "C", "abq", "SCAFFOLDING", "DRAWING", "Scaffold design: E-301 bay, 18 m birdcage", "IFR", "Sameer Khan", -1, { due: 2, reviewer: "Sara Al-Ghamdi" }),
+      D("RGS-ABQ-PH-0211", "0", "abq", "INSULATION", "PHOTO", "E-301A cladding: before/after set (24 photos)", "APPROVED", "Ahmed Al-Harbi", -2, { ref: "ABQ-P3-INS-0001", url: "/img/svc-insulation.jpg", sizeKb: 18400 }),
       D("RGS-SAF-VID-0004", "0", "saf", "SCAFFOLDING", "VIDEO", "Deck scaffold walk-down after wind stand-down (3 min)", "APPROVED", "Ramesh Kumar", -0.5, { ref: "SAF-OP7-SC-0003", url: "/img/scaffold-offshore.jpg", sizeKb: 92000 }),
-      D("RGS-JUB-ITP-0005", "0", "jub", "INSULATION", "ITP", "ITP — cold service cellular glass", "IFR", "Hesham Nabil", -3, { due: -1, reviewer: "Yousef Al-Otaibi" }),
+      D("RGS-JUB-ITP-0005", "0", "jub", "INSULATION", "ITP", "ITP: cold service cellular glass", "IFR", "Hesham Nabil", -3, { due: -1, reviewer: "Yousef Al-Otaibi" }),
       D("RGS-JUB-RPT-0019", "0", "jub", "INSULATION", "REPORT", "Thickness survey C-102 (NCR-JUB-0007)", "IFR", "Hesham Nabil", -1, { due: 3, reviewer: "Sadara QA", ref: "JUB-U12-INS-0001" }),
       D("RGS-JSB-HO-0002", "0", "jsb", "WATERPROOFING", "HANDOVER", "Handover dossier T-14 roof (ITPs, MTCs, warranty)", "DRAFT", "Mariam Al-Shehri", 0, { due: 3 }),
-      D("RGS-JSB-CRT-0006", "0", "jsb", "WATERPROOFING", "CERTIFICATE", "Membrane manufacturer warranty — 10 years", "APPROVED", "Mariam Al-Shehri", -2, { code: "A", reviewer: "SABIC engineer", reviewed: -1 }),
-      D("RGS-JSB-PH-0044", "0", "jsb", "WATERPROOFING", "PHOTO", "SS-5 roof flood test — drain D-3 leak", "APPROVED", "Hesham Nabil", -6, { ref: "JUB-UB5-WPF-0001", url: "/img/svc-waterproofing.jpg", sizeKb: 6400 }),
+      D("RGS-JSB-CRT-0006", "0", "jsb", "WATERPROOFING", "CERTIFICATE", "Membrane manufacturer warranty: 10 years", "APPROVED", "Mariam Al-Shehri", -2, { code: "A", reviewer: "SABIC engineer", reviewed: -1 }),
+      D("RGS-JSB-PH-0044", "0", "jsb", "WATERPROOFING", "PHOTO", "SS-5 roof flood test: drain D-3 leak", "APPROVED", "Hesham Nabil", -6, { ref: "JUB-UB5-WPF-0001", url: "/img/svc-waterproofing.jpg", sizeKb: 6400 }),
       D("RGS-DMP-MS-0002", "1", "dmp", "FIREPROOFING", "METHOD_STATEMENT", "Cementitious PFP spray application", "APPROVED", "Hesham Nabil", -90, { code: "A", reviewer: "Marco Rossi", reviewed: -86 }),
-      D("RGS-DMP-CRT-0011", "0", "dmp", "FIREPROOFING", "CERTIFICATE", "UL 1709 listing — cementitious PFP", "APPROVED", "Mariam Al-Shehri", -88, { code: "A", reviewer: "Marco Rossi", reviewed: -85 }),
+      D("RGS-DMP-CRT-0011", "0", "dmp", "FIREPROOFING", "CERTIFICATE", "UL 1709 listing: cementitious PFP", "APPROVED", "Mariam Al-Shehri", -88, { code: "A", reviewer: "Marco Rossi", reviewed: -85 }),
       D("RGS-DMP-VID-0002", "0", "dmp", "FIREPROOFING", "VIDEO", "PFP DFT measurement procedure (training clip)", "APPROVED", "Hesham Nabil", -20, { url: "/img/svc-fireproofing.jpg", sizeKb: 54000 }),
       D("RGS-KHB-MS-0001", "0", "khb", "WATERPROOFING", "METHOD_STATEMENT", "PU liquid membrane on tower roof", "APPROVED", "Hesham Nabil", -60, { code: "A", reviewer: "Dana Khalil", reviewed: -55 }),
       D("RGS-KHB-DWG-0003", "B", "khb", "SCAFFOLDING", "DRAWING", "North facade scaffold tie pattern", "REJECTED", "Sameer Khan", -5, { code: "C", reviewer: "Faris Al-Ghamdi", reviewed: -4 }),
       D("RGS-KHB-DWG-0003", "C", "khb", "SCAFFOLDING", "DRAWING", "North facade scaffold tie pattern", "IFR", "Sameer Khan", -1, { due: 2, reviewer: "Faris Al-Ghamdi" }),
-      D("RGS-KHB-PH-0031", "0", "khb", "WATERPROOFING", "PHOTO", "Roof PU membrane — day 18 progress", "APPROVED", "Ahmed Al-Harbi", -1, { url: "/img/svc-waterproofing-2.jpg", sizeKb: 9400 }),
+      D("RGS-KHB-PH-0031", "0", "khb", "WATERPROOFING", "PHOTO", "Roof PU membrane: day 18 progress", "APPROVED", "Ahmed Al-Harbi", -1, { url: "/img/svc-waterproofing-2.jpg", sizeKb: 9400 }),
     ],
   });
 

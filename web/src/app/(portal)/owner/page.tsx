@@ -40,12 +40,12 @@ export default async function OwnerView() {
       <PageHeader backdrop="waves"
         title={L("Asset owner view", "عرض مالك الأصل")}
         sub={ownerSites.length
-          ? L("You own the plant; RGS works for your EPC contractor. You see what goes into your asset — scope, quality, safety and the integrity record — but never the commercial terms between RGS and the contractor.", "أنتم مالكو المنشأة وRGS تعمل لدى مقاول EPC. ترون ما يدخل في أصلكم — النطاق والجودة والسلامة وسجل السلامة الهيكلية — دون الشروط التجارية بين RGS والمقاول.")
+          ? L("You own the plant; RGS works for your EPC contractor. You see what goes into your asset (scope, quality, safety and the integrity record) but never the commercial terms between RGS and the contractor.", "أنتم مالكو المنشأة وRGS تعمل لدى مقاول EPC. ترون ما يدخل في أصلكم (النطاق والجودة والسلامة وسجل السلامة الهيكلية) دون الشروط التجارية بين RGS والمقاول.")
           : L("How your projects look to the people who will own and operate the plant for the next 25 years: what was built in, how it was tested, and what protects it. No commercials on this page.", "كيف تبدو مشاريعكم لمن سيمتلك المنشأة ويشغلها 25 عاماً: ما بُني وكيف اختُبر وما يحميه. لا بيانات تجارية هنا.")}
       />
       <div className="flex items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-900">
         <ShieldCheck className="h-4 w-4 shrink-0" />
-        {L("Commercial data (rates, claims, invoices, variations) is withheld by role — enforced on the server, not just hidden in the menu.", "البيانات التجارية محجوبة حسب الدور — يُطبق ذلك على الخادم وليس بإخفاء القائمة فقط.")}
+        {L("Commercial data (rates, claims, invoices, variations) is withheld by role: enforced on the server, not just hidden in the menu.", "البيانات التجارية محجوبة حسب الدور: يُطبق ذلك على الخادم وليس بإخفاء القائمة فقط.")}
       </div>
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         <Kpi label={L("Items tagged in your plant", "البنود الموسومة في منشأتكم")} value={String(tags.length)} sub={L("each with a sealed read history", "لكل منها سجل قراءة مختوم")} href="/tags" />
@@ -59,7 +59,7 @@ export default async function OwnerView() {
             <div key={b.k} className="rounded-lg border border-line p-3">
               <div className="flex items-center gap-2 text-sm font-medium"><span className="h-2.5 w-2.5 rounded-full" style={{ background: SERVICES[b.k].color }} />{svc(b.k, s.lang)}</div>
               <div className="mt-1 text-2xl font-semibold">{Math.round(b.qty).toLocaleString("en-US")} <span className="text-sm font-normal text-muted">{SERVICES[b.k].unit}</span></div>
-              <div className="text-xs text-muted">{L("of", "من")} {Math.round(b.planned).toLocaleString("en-US")} {SERVICES[b.k].unit} · {b.n} {L("packages", "حزم")} · {b.handed} {L("handed over", "مسلّمة")} · {b.tags} {L("tags", "بطاقات")}</div>
+              <div className="text-xs text-muted">{L("of", "من")} {Math.round(b.planned).toLocaleString("en-US")} {SERVICES[b.k].unit}, {b.n} {L("packages", "حزم")}, {b.handed} {L("handed over", "مسلّمة")}, {b.tags} {L("tags", "بطاقات")}</div>
             </div>
           ))}
         </div>
@@ -75,7 +75,7 @@ export default async function OwnerView() {
           ))}
         </Table>
       </Card>
-      <Card title={L("Integrity record — certificates, ITPs and reports you will keep", "سجل السلامة الهيكلية — الشهادات وخطط الفحص والتقارير")}>
+      <Card title={L("Integrity record: certificates, ITPs and reports you will keep", "سجل السلامة الهيكلية: الشهادات وخطط الفحص والتقارير")}>
         <Table head={[L("Document", "المستند"), L("Type", "النوع"), L("Status", "الحالة"), L("Issued", "الإصدار")]}>
           {docs.map((d) => (
             <tr key={d.id} className="border-t border-line">

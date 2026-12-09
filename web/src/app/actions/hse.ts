@@ -97,7 +97,7 @@ export async function recordWind(siteId: string, form: FormData) {
   let action: string | null = null;
   if (state === "STOP") {
     const permits = await prisma.permit.updateMany({ where: { siteId, type: "WORK_AT_HEIGHT", status: "ISSUED" }, data: { status: "SUSPENDED", suspendedReason: `Wind gust ${gust} m/s above ${site.windLimitMs} m/s limit` } });
-    const scs = await prisma.scaffold.updateMany({ where: { siteId, inUse: true }, data: { inspectionDue: true, inspectionReason: `Wind gust ${gust} m/s recorded — post-weather inspection before use` } });
+    const scs = await prisma.scaffold.updateMany({ where: { siteId, inUse: true }, data: { inspectionDue: true, inspectionReason: `Wind gust ${gust} m/s recorded: post-weather inspection before use` } });
     action = `Stop work at height: ${permits.count} permit(s) suspended, ${scs.count} scaffold(s) flagged for post-weather inspection`;
     await prisma.alert.create({ data: { severity: "CRITICAL", kind: "WIND", title: `Wind stop-work at ${site.code}`, titleAr: `إيقاف العمل بسبب الرياح في ${site.code}`, body: action, siteId, audience: ["ADMIN", "RGS_MANAGER", "SUPERVISOR", "INSPECTOR", "CLIENT_REP", "CLIENT_ADMIN", "CLIENT_INSPECTOR"] } });
     await prisma.outboxMessage.create({ data: { channel: "SMS", to: `${site.code} supervisors & crews`, subject: "STOP WORK AT HEIGHT", body: action } });
@@ -136,7 +136,7 @@ export async function permitAction(id: string, action: "ISSUE" | "GAS" | "SUSPEN
   const rgs = ["ADMIN", "RGS_MANAGER", "SUPERVISOR"].includes(s.user.role);
   const site = await prisma.site.findUniqueOrThrow({ where: { id: p.siteId } });
   if (action === "GAS" && (issuer || rgs)) {
-    await prisma.permit.update({ where: { id }, data: { gasTestAt: new Date(), gasReading: "O₂ 20.9 % · LEL 0 % · H₂S 0 ppm · CO 0 ppm" } });
+    await prisma.permit.update({ where: { id }, data: { gasTestAt: new Date(), gasReading: "O₂ 20.9 %, LEL 0 %, H₂S 0 ppm, CO 0 ppm" } });
   } else if (action === "ISSUE" && issuer) {
     if (p.gasTestRequired && !p.gasTestAt) throw new Error("Gas test required before issue");
     if (p.type === "WORK_AT_HEIGHT") {

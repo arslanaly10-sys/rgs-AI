@@ -16,7 +16,7 @@ export default async function Optimizer({ searchParams }: { searchParams: Promis
   const code = new Map(sites.map((x) => [x.id, x.code]));
   return (
     <>
-      <PageHeader title={ar ? "محسّن الطواقم (تجريبي)" : "Crew optimiser (pilot)"} sub={ar ? "تحسين مستوحى من الحوسبة الكمية على أجهزة تقليدية — اقتراحات فقط" : "Quantum-inspired optimisation on classical hardware — suggestions only, a supervisor decides"} />
+      <PageHeader title={ar ? "محسّن الطواقم (تجريبي)" : "Crew optimiser (pilot)"} sub={ar ? "تحسين مستوحى من الحوسبة الكمية على أجهزة تقليدية: اقتراحات فقط" : "Quantum-inspired optimisation on classical hardware: suggestions only, a supervisor decides"} />
       <div className="mb-4 rounded-md border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
         <b>{ar ? "تجريبي: " : "Pilot: "}</b>
         {ar ? "تُصاغ مسألة التوزيع كدالة طاقة (QUBO) وتُحل بالتلدين المحاكى، النظير التقليدي للتلدين الكمي. لا توجد أجهزة كمية. الأهلية قيد صارم: لا يُقترح أي عامل غير مؤهل." : "The allocation is written as a QUBO-style energy function and solved by simulated annealing, the classical analogue of quantum annealing. No quantum hardware is used. Eligibility is a hard constraint: an ineligible worker is never proposed."}

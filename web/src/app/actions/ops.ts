@@ -102,7 +102,7 @@ export async function rgsApproveVariation(id: string) {
   if (!["RGS_MANAGER", "ADMIN"].includes(s.user.role)) throw new Error("RGS manager only");
   const v = await prisma.variation.update({ where: { id }, data: { status: "RGS_APPROVED" }, include: { contract: { include: { client: true } } } });
   const approver = await prisma.user.findFirst({ where: { orgId: v.contract.clientId, clientRole: "approver" } });
-  await prisma.outboxMessage.create({ data: { channel: "EMAIL", to: `${approver?.name ?? v.contract.client.name} (${v.contract.client.name})`, subject: `${v.number} awaiting your approval`, body: `${v.title} — SAR ${v.amountSar.toLocaleString("en-US")}. Evidence attached in the RGS portal.` } });
+  await prisma.outboxMessage.create({ data: { channel: "EMAIL", to: `${approver?.name ?? v.contract.client.name} (${v.contract.client.name})`, subject: `${v.number} awaiting your approval`, body: `${v.title}: SAR ${v.amountSar.toLocaleString("en-US")}. Evidence attached in the RGS portal.` } });
   await audit(s, "VARIATION_APPROVED_RGS", "Variation", id, { amountSar: v.amountSar });
   revalidatePath("/progress/variations");
 }
@@ -141,7 +141,7 @@ export async function createServiceRequest(form: FormData) {
   const n = await prisma.clientRequest.count();
   const urgent = form.get("urgent") === "on";
   const r = await prisma.clientRequest.create({ data: { number: `REQ-${site.code.slice(0, 3)}-${String(100 + n).padStart(4, "0")}`, kind: service === "SCAFFOLDING" ? "NEW_SCAFFOLD" : "NEW_WORK", service, orgId: isClient(s) ? s.user.orgId : site.contract.clientId, siteId, description, status: "OPEN", createdById: s.user.id, slaHours: urgent ? 24 : 72 } });
-  await prisma.outboxMessage.create({ data: { channel: "EMAIL", to: "RGS planning desk", subject: `${r.number} — new ${service.toLowerCase()} request`, body: description } });
+  await prisma.outboxMessage.create({ data: { channel: "EMAIL", to: "RGS planning desk", subject: `${r.number}: new ${service.toLowerCase()} request`, body: description } });
   await audit(s, "REQUEST_CREATED", "ClientRequest", r.number, { service });
   revalidatePath("/requests");
 }

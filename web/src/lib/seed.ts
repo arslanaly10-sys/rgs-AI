@@ -11,6 +11,7 @@ import { AGENT_TABLES, seedAgents } from "./seed-agents";
 import { seedQuality } from "./seed-quality";
 import { STAGE15_TABLES, seedStage15 } from "./seed-stage15";
 import { LIFECYCLE_TABLES, CLIENT_TABLES, seedLifecycle, seedClients } from "./seed-lifecycle";
+import { none } from "@/lib/i18n";
 
 const DAY = 86_400_000;
 const now = () => new Date();
@@ -65,21 +66,21 @@ export async function seed(prisma: PrismaClient) {
   });
   await prisma.contract.createMany({
     data: [
-      { id: "c-arc", code: "ARC-MS-2026-014", title: "Maintenance scaffolding — Southern Area & offshore", titleAr: "سقالات الصيانة — المنطقة الجنوبية والمناطق البحرية", clientId: "aramco" },
+      { id: "c-arc", code: "ARC-MS-2026-014", title: "Maintenance scaffolding: Southern Area & offshore", titleAr: "سقالات الصيانة: المنطقة الجنوبية والمناطق البحرية", clientId: "aramco" },
       { id: "c-sdr", code: "SDR-TA-2026-03", title: "Unit 12 turnaround access & insulation", titleAr: "سقالات وعزل الإيقاف الدوري للوحدة 12", clientId: "sadara" },
       { id: "c-sbc", code: "SBC-UT-2026-05", title: "Utilities block waterproofing & access", titleAr: "عزل مائي وسقالات مجمع المرافق", clientId: "sabic" },
-      { id: "c-spm", code: "SPM-EPC-2026-07", title: "Port expansion EPC — access & fireproofing", titleAr: "توسعة الميناء — سقالات ومقاومة الحريق", clientId: "saipem" },
+      { id: "c-spm", code: "SPM-EPC-2026-07", title: "Port expansion EPC: access & fireproofing", titleAr: "توسعة الميناء: سقالات ومقاومة الحريق", clientId: "saipem" },
     ],
   });
 
   const BASE = ["WORK_AT_HEIGHT", "H2S"];
   const sites = [
-    { id: "abq", code: "ABQ-P3", name: "Abqaiq Plant Area 3", nameAr: "بقيق — منطقة المصنع 3", area: "Abqaiq", offshore: false, contractId: "c-arc", requiredCerts: [...BASE] },
+    { id: "abq", code: "ABQ-P3", name: "Abqaiq Plant Area 3", nameAr: "بقيق: منطقة المصنع 3", area: "Abqaiq", offshore: false, contractId: "c-arc", requiredCerts: [...BASE] },
     { id: "saf", code: "SAF-OP7", name: "Safaniyah Offshore Platform 7", nameAr: "منصة السفانية البحرية 7", area: "Safaniyah (offshore)", offshore: true, contractId: "c-arc", requiredCerts: [...BASE, "OFFSHORE_BOSIET"] },
-    { id: "ngh", code: "NGH-GOSP2", name: "North Ghawar GOSP-2", nameAr: "شمال الغوار — معمل فصل الغاز 2", area: "North Ghawar", offshore: false, contractId: "c-arc", requiredCerts: [...BASE] },
-    { id: "jub", code: "JUB-U12", name: "Jubail Petrochem Unit 12", nameAr: "الجبيل — وحدة البتروكيماويات 12", area: "Jubail", offshore: false, contractId: "c-sdr", requiredCerts: [...BASE, "CSE"] },
-    { id: "jsb", code: "JUB-UB5", name: "Jubail Utilities Block 5", nameAr: "الجبيل — مجمع المرافق 5", area: "Jubail", offshore: false, contractId: "c-sbc", requiredCerts: ["WORK_AT_HEIGHT"] },
-    { id: "dmp", code: "DMP-B4", name: "Dammam Port Berth 4", nameAr: "ميناء الدمام — الرصيف 4", area: "Dammam", offshore: false, contractId: "c-spm", requiredCerts: ["WORK_AT_HEIGHT"] },
+    { id: "ngh", code: "NGH-GOSP2", name: "North Ghawar GOSP-2", nameAr: "شمال الغوار: معمل فصل الغاز 2", area: "North Ghawar", offshore: false, contractId: "c-arc", requiredCerts: [...BASE] },
+    { id: "jub", code: "JUB-U12", name: "Jubail Petrochem Unit 12", nameAr: "الجبيل: وحدة البتروكيماويات 12", area: "Jubail", offshore: false, contractId: "c-sdr", requiredCerts: [...BASE, "CSE"] },
+    { id: "jsb", code: "JUB-UB5", name: "Jubail Utilities Block 5", nameAr: "الجبيل: مجمع المرافق 5", area: "Jubail", offshore: false, contractId: "c-sbc", requiredCerts: ["WORK_AT_HEIGHT"] },
+    { id: "dmp", code: "DMP-B4", name: "Dammam Port Berth 4", nameAr: "ميناء الدمام: الرصيف 4", area: "Dammam", offshore: false, contractId: "c-spm", requiredCerts: ["WORK_AT_HEIGHT"] },
   ];
   await prisma.site.createMany({ data: sites });
 
@@ -118,7 +119,7 @@ export async function seed(prisma: PrismaClient) {
         nationality: n.country, saudi: n.saudi, trade,
         iqamaNo: n.saudi ? `1${Math.floor(r() * 1e9).toString().padStart(9, "0")}` : `2${Math.floor(r() * 1e9).toString().padStart(9, "0")}`,
         iqamaExpiry: days(Math.floor(r() * 600) + 20),
-        passportNo: n.saudi ? "—" : `${nat}${Math.floor(r() * 1e7)}`,
+        passportNo: n.saudi ? "" : `${nat}${Math.floor(r() * 1e7)}`,
         medicalStatus: i === 23 ? "UNFIT" : "FIT",
         medicalExpiry: medExpired ? days(-Math.floor(r() * 20) - 1) : days(Math.floor(r() * 300) + 15),
         medicalNotes: i === 23 ? "Restricted from work at height pending specialist review (demo)" : "",
@@ -259,9 +260,9 @@ export async function seed(prisma: PrismaClient) {
   // storyline scaffolds
   await prisma.scaffold.update({ where: { id: "abq-p3-sc-0007" }, data: { status: "ACTIVE", tagColor: "GREEN", designApproved: true, inUse: true, type: "BASE_SUPPORTED", location: "Heat exchanger E-301 A/B", locationAr: "المبادل الحراري E-301 A/B", tagIssuedAt: days(-13), tagExpiresAt: days(1) } });
   await prisma.scaffold.update({ where: { id: "abq-p3-sc-0011" }, data: { status: "ACTIVE", tagColor: "GREEN", designApproved: true, inUse: true, location: "Pipe rack PR-3, east bay", locationAr: "رف الأنابيب PR-3، الجهة الشرقية", tagIssuedAt: days(-16), tagExpiresAt: days(-2) } });
-  await prisma.scaffold.update({ where: { id: "jub-u12-sc-0003" }, data: { status: "ACTIVE", tagColor: "YELLOW", designApproved: true, inUse: true, tagIssuedAt: days(-5), tagExpiresAt: days(9), inspectionDue: true, inspectionReason: "Modified: platform extended 2 bays on Column C-102 — re-inspection required before use" } });
+  await prisma.scaffold.update({ where: { id: "jub-u12-sc-0003" }, data: { status: "ACTIVE", tagColor: "YELLOW", designApproved: true, inUse: true, tagIssuedAt: days(-5), tagExpiresAt: days(9), inspectionDue: true, inspectionReason: "Modified: platform extended 2 bays on Column C-102: re-inspection required before use" } });
   await prisma.scaffold.update({ where: { id: "dmp-b4-sc-0002" }, data: { status: "ERECTING", tagColor: "RED", designApproved: false, inUse: false, drawingRef: "DWG-DMP-B4-2 (rev A, not approved)", tagIssuedAt: null, tagExpiresAt: null } });
-  await prisma.scaffold.update({ where: { id: "saf-op7-sc-0003" }, data: { status: "ACTIVE", tagColor: "GREEN", designApproved: true, inUse: true, type: "UNDERHUNG", tagIssuedAt: days(-4), tagExpiresAt: days(10), inspectionDue: true, inspectionReason: "Wind gusts above 38 knots recorded overnight — post-weather inspection required" } });
+  await prisma.scaffold.update({ where: { id: "saf-op7-sc-0003" }, data: { status: "ACTIVE", tagColor: "GREEN", designApproved: true, inUse: true, type: "UNDERHUNG", tagIssuedAt: days(-4), tagExpiresAt: days(10), inspectionDue: true, inspectionReason: "Wind gusts above 38 knots recorded overnight: post-weather inspection required" } });
 
   // inspection history
   const allSc = await prisma.scaffold.findMany({ where: { tagIssuedAt: { not: null } } });
@@ -280,8 +281,8 @@ export async function seed(prisma: PrismaClient) {
     const date = new Date(today.getTime() - d * DAY);
     for (const s of sites) {
       let delayHours = 0, delayReason = "";
-      if (s.id === "abq" && d === 1) { delayHours = 4.5; delayReason = "Permit suspended by operator after gas-test alarm at E-301; crew of 9 on standby 06:30–11:00"; }
-      if (s.id === "saf" && (d === 2 || d === 6)) { delayHours = 6; delayReason = "Crew transfer cancelled — sea state above limit"; }
+      if (s.id === "abq" && d === 1) { delayHours = 4.5; delayReason = "Permit suspended by operator after gas-test alarm at E-301; crew of 9 on standby 06:30 to 11:00"; }
+      if (s.id === "saf" && (d === 2 || d === 6)) { delayHours = 6; delayReason = "Crew transfer cancelled: sea state above limit"; }
       if (s.id === "jub" && d === 4) { delayHours = 3; delayReason = "Late handover of Unit 12 isolation certificate"; }
       await prisma.siteReport.create({
         data: {
@@ -301,9 +302,9 @@ export async function seed(prisma: PrismaClient) {
   await prisma.variation.createMany({
     data: [
       V("vo1", "VO-ARC-014-001", "c-arc", "ngh", "Additional access to GOSP-2 separator V-220", "Client-instructed scaffold (186 m³) for unplanned separator inspection.", 48_600, 0, "CLIENT_APPROVED", false, { reports: 2, photos: 4 }),
-      V("vo2", "VO-ARC-014-002", "c-arc", "saf", "Standby — crew transfer cancelled (sea state)", "16-person crew on standby for 6 h on two days due to cancelled crew boat.", 57_600, 192, "RGS_APPROVED", true, { reports: 2, delays: 2, timesheets: 32 }),
-      V("vo3", "VO-SDR-003-001", "c-sdr", "jub", "Late isolation handover — Unit 12", "Standby 3 h, crew of 26, awaiting isolation certificate.", 23_400, 78, "CLIENT_REJECTED", false, { reports: 1 }, "Delay falls within the 4-hour contractual allowance (clause 7.3)."),
-      V("vo4", "VO-SPM-007-001", "c-spm", "dmp", "Fireproofing scope increase — pipe rack PR-2", "Additional 140 m² cementitious fireproofing at the client's request.", 61_250, 0, "RGS_APPROVED", false, { reports: 3, photos: 6 }),
+      V("vo2", "VO-ARC-014-002", "c-arc", "saf", "Standby: crew transfer cancelled (sea state)", "16-person crew on standby for 6 h on two days due to cancelled crew boat.", 57_600, 192, "RGS_APPROVED", true, { reports: 2, delays: 2, timesheets: 32 }),
+      V("vo3", "VO-SDR-003-001", "c-sdr", "jub", "Late isolation handover: Unit 12", "Standby 3 h, crew of 26, awaiting isolation certificate.", 23_400, 78, "CLIENT_REJECTED", false, { reports: 1 }, "Delay falls within the 4-hour contractual allowance (clause 7.3)."),
+      V("vo4", "VO-SPM-007-001", "c-spm", "dmp", "Fireproofing scope increase: pipe rack PR-2", "Additional 140 m² cementitious fireproofing at the client's request.", 61_250, 0, "RGS_APPROVED", false, { reports: 3, photos: 6 }),
     ],
   });
   // link seeded claims to the delay reports they cover (so they are not offered for AI drafting again)
@@ -366,7 +367,7 @@ export async function seed(prisma: PrismaClient) {
       { at: days(-0.02), direction: "OUTBOUND", entity: "Material transfers", records: 4, status: "OK" },
       { at: days(-0.05), direction: "INBOUND", entity: "Item master", records: 12, status: "OK" },
       { at: days(-0.3), direction: "OUTBOUND", entity: "Approved timesheets", records: 284, status: "OK" },
-      { at: days(-1), direction: "OUTBOUND", entity: "Stock counts", records: 31, status: "CONFLICT", message: "TB-600 at JUB-U12: ERP shows 612, portal count 575 — held for storekeeper review" },
+      { at: days(-1), direction: "OUTBOUND", entity: "Stock counts", records: 31, status: "CONFLICT", message: "TB-600 at JUB-U12: ERP shows 612, portal count 575: held for storekeeper review" },
     ],
   });
 
@@ -414,11 +415,11 @@ export async function seed(prisma: PrismaClient) {
   });
   await prisma.cryptoAsset.createMany({
     data: [
-      { id: "k1", link: "Browser ↔ commercial tier", algorithm: "TLS 1.3, X25519 + ML-KEM-768 (hybrid)", keyBits: "—", pqcStatus: "HYBRID_ENABLED", note: "Hybrid key exchange where browser supports it" },
+      { id: "k1", link: "Browser ↔ commercial tier", algorithm: "TLS 1.3, X25519 + ML-KEM-768 (hybrid)", keyBits: "", pqcStatus: "HYBRID_ENABLED", note: "Hybrid key exchange where browser supports it" },
       { id: "k2", link: "Commercial ↔ integration layer", algorithm: "mTLS 1.3, ECDHE P-256", keyBits: "256", pqcStatus: "HYBRID_READY" },
       { id: "k3", link: "Integration ↔ restricted tier", algorithm: "mTLS 1.3, ECDHE P-384", keyBits: "384", pqcStatus: "HYBRID_READY", note: "Crypto-agile config; switch on when NCS-2 final" },
       { id: "k4", link: "Offshore node ↔ restricted tier (sync)", algorithm: "IPsec IKEv2, AES-256-GCM", keyBits: "256", pqcStatus: "PLANNED" },
-      { id: "k5", link: "Data at rest (restricted)", algorithm: "AES-256-GCM, HSM-held keys", keyBits: "256", pqcStatus: "CLASSICAL", note: "Symmetric — quantum-resistant at 256 bits" },
+      { id: "k5", link: "Data at rest (restricted)", algorithm: "AES-256-GCM, HSM-held keys", keyBits: "256", pqcStatus: "CLASSICAL", note: "Symmetric: quantum-resistant at 256 bits" },
       { id: "k6", link: "Inspection e-signatures", algorithm: "ECDSA P-256", keyBits: "256", pqcStatus: "PLANNED", note: "Migrate to ML-DSA once NCS-2 is final" },
       { id: "k7", link: "Badge PKI (supervisors)", algorithm: "RSA-2048 smart cards", keyBits: "2048", pqcStatus: "PLANNED" },
       { id: "k8", link: "Oracle ERP API", algorithm: "TLS 1.2, ECDHE RSA", keyBits: "2048", pqcStatus: "CLASSICAL", note: "Depends on RGS Oracle upgrade" },

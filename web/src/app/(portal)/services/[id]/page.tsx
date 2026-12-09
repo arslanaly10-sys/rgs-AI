@@ -9,6 +9,7 @@ import { Columns } from "@/components/charts";
 import { SERIES } from "@/lib/palette";
 import { PKG_FLOW, PKG_STATUS, SERVICES } from "@/lib/services";
 import { acceptHandover, recordProgress, recordTest, setPackageStatus, witnessTest } from "@/app/actions/services";
+import { none } from "@/lib/i18n";
 
 export default async function PackagePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -33,7 +34,7 @@ export default async function PackagePage({ params }: { params: Promise<{ id: st
 
   return (
     <>
-      <PageHeader title={`${p.number} — ${ar ? p.titleAr : p.title}`} sub={`${ar ? SERVICES[p.service].ar : SERVICES[p.service].en} · ${p.site.code} · ${p.location} · ${p.contract.code}`}
+      <PageHeader title={`${p.number}: ${ar ? p.titleAr : p.title}`} sub={`${ar ? SERVICES[p.service].ar : SERVICES[p.service].en}, ${p.site.code}, ${p.location}, ${p.contract.code}`}
         actions={<Btn href="/services" variant="secondary">{L("All packages", "كل الحزم")}</Btn>} />
 
       {/* status stepper */}
@@ -43,7 +44,7 @@ export default async function PackagePage({ params }: { params: Promise<{ id: st
         ))}
       </ol>
       {p.status === "QA_HOLD" && p.holdReason && (
-        <div className="mb-4 flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800"><ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" /><div><b>{L("Hold point — work stopped:", "نقطة توقف — العمل متوقف:")}</b> {p.holdReason}</div></div>
+        <div className="mb-4 flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800"><ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" /><div><b>{L("Hold point: work stopped:", "نقطة توقف: العمل متوقف:")}</b> {p.holdReason}</div></div>
       )}
 
       <div className="grid gap-4 lg:grid-cols-3">
@@ -52,10 +53,10 @@ export default async function PackagePage({ params }: { params: Promise<{ id: st
           <dl className="grid grid-cols-2 gap-x-3 gap-y-2 text-sm">
             <dt className="text-muted">{L("System", "النظام")}</dt><dd>{p.system}</dd>
             {Object.entries(spec).map(([k, v]) => (<div key={k} className="contents"><dt className="text-muted">{specLabel[k] ?? k}</dt><dd className="tabular">{String(v)}</dd></div>))}
-            <dt className="text-muted">{L("Work order", "أمر العمل")}</dt><dd className="font-mono text-xs">{p.workOrderNo ?? "—"}</dd>
+            <dt className="text-muted">{L("Work order", "أمر العمل")}</dt><dd className="font-mono text-xs">{p.workOrderNo ?? none(s.lang)}</dd>
             <dt className="text-muted">{L("Permit", "التصريح")}</dt><dd className="font-mono text-xs">{p.permitNo ? <Link href="/permits" className="text-brand underline">{p.permitNo}</Link> : <Pill tone="warn">{L("not issued", "لم يصدر")}</Pill>}</dd>
             <dt className="text-muted">{L("Window", "الفترة")}</dt><dd className="text-xs">{fmtDate(p.startDate, s.lang)} → {fmtDate(p.dueDate, s.lang)}</dd>
-            {rate && <><dt className="text-muted">{L("Rate", "السعر")}</dt><dd className="text-xs">{rate.code} · SAR {rate.rateSar}/{rate.unit.replace("m2", "m²")}</dd></>}
+            {rate && <><dt className="text-muted">{L("Rate", "السعر")}</dt><dd className="text-xs">{rate.code}, SAR {rate.rateSar}/{rate.unit.replace("m2", "m²")}</dd></>}
             {rate && <><dt className="text-muted">{L("Earned value", "القيمة المكتسبة")}</dt><dd className="tabular font-semibold">{sar(p.doneQty * rate.rateSar)} <span className="font-normal text-muted">/ {sar(p.plannedQty * rate.rateSar)}</span></dd></>}
           </dl>
         </Card>
@@ -86,11 +87,11 @@ export default async function PackagePage({ params }: { params: Promise<{ id: st
               {canAccept && <form action={acceptHandover.bind(null, p.id)} className="mt-2"><Btn>{L("Accept handover", "قبول التسليم")}</Btn></form>}
             </div>
           )}
-          {p.status === "HANDED_OVER" && <div className="mt-3 rounded-md border border-green-200 bg-green-50 p-3 text-sm text-green-800">{L("Handed over", "تم التسليم")} · {p.handedOverBy} · {fmtDateTime(p.handedOverAt, s.lang)}</div>}
+          {p.status === "HANDED_OVER" && <div className="mt-3 rounded-md border border-green-200 bg-green-50 p-3 text-sm text-green-800">{L("Handed over", "تم التسليم")}, {p.handedOverBy}, {fmtDateTime(p.handedOverAt, s.lang)}</div>}
         </Card>
       </div>
 
-      <Card className="mt-4" title={L("Inspection & test plan (ITP)", "خطة الفحص والاختبار")} actions={<span className="text-xs text-muted">{L("H = hold point · W = client witness", "ت = نقطة توقف · ش = شهادة العميل")}</span>}>
+      <Card className="mt-4" title={L("Inspection & test plan (ITP)", "خطة الفحص والاختبار")} actions={<span className="text-xs text-muted">{L("H = hold point, W = client witness", "ت = نقطة توقف, ش = شهادة العميل")}</span>}>
         <Table head={["#", L("Check", "الفحص"), L("Acceptance criteria", "معيار القبول"), "", L("Result", "النتيجة"), L("Recorded", "التسجيل"), L("Client witness", "شهادة العميل"), ""]}>
           {p.tests.map((t) => (
             <tr key={t.id}>
@@ -102,8 +103,8 @@ export default async function PackagePage({ params }: { params: Promise<{ id: st
                 {t.result === "PASS" ? <span className="inline-flex items-center gap-1 text-green-700"><CheckCircle2 className="h-4 w-4" />{L("Pass", "ناجح")}</span> : t.result === "FAIL" ? <span className="inline-flex items-center gap-1 font-semibold text-tred"><XCircle className="h-4 w-4" />{L("Fail", "فاشل")}</span> : <span className="inline-flex items-center gap-1 text-muted"><CircleDashed className="h-4 w-4" />{L("Pending", "معلق")}</span>}
                 {t.value && <div className="text-xs text-muted">{t.value}</div>}
               </Td>
-              <Td className="text-xs">{t.at ? <>{users.get(t.byId ?? "") ?? "—"}<div className="text-muted">{fmtDateTime(t.at, s.lang)}</div></> : "—"}</Td>
-              <Td className="text-xs">{t.clientWitness ? (t.witnessedBy ?? <Pill tone="warn">{L("required", "مطلوبة")}</Pill>) : "—"}</Td>
+              <Td className="text-xs">{t.at ? <>{users.get(t.byId ?? "") ?? none(s.lang)}<div className="text-muted">{fmtDateTime(t.at, s.lang)}</div></> : none(s.lang)}</Td>
+              <Td className="text-xs">{t.clientWitness ? (t.witnessedBy ?? <Pill tone="warn">{L("required", "مطلوبة")}</Pill>) : none(s.lang)}</Td>
               <Td>
                 {canQa && t.result !== "PASS" && (
                   <form action={recordTest.bind(null, t.id)} className="flex items-center gap-1">
@@ -125,7 +126,7 @@ export default async function PackagePage({ params }: { params: Promise<{ id: st
       <Card className="mt-4" title={L("Progress log", "سجل الإنجاز")}>
         <Table head={[L("Date", "التاريخ"), "m²", L("Man-hours", "ساعات العمل"), L("By", "بواسطة"), L("Note", "ملاحظة")]}>
           {[...p.progress].reverse().slice(0, 12).map((x) => (
-            <tr key={x.id}><Td className="text-xs">{fmtDate(x.date, s.lang)}</Td><Td className="tabular">{x.qty}</Td><Td className="tabular">{x.manHours}</Td><Td className="text-xs">{users.get(x.byId) ?? "—"}</Td><Td className="text-xs" ><span dir="auto">{x.note || "—"}</span></Td></tr>
+            <tr key={x.id}><Td className="text-xs">{fmtDate(x.date, s.lang)}</Td><Td className="tabular">{x.qty}</Td><Td className="tabular">{x.manHours}</Td><Td className="text-xs">{users.get(x.byId) ?? none(s.lang)}</Td><Td className="text-xs" ><span dir="auto">{x.note || none(s.lang)}</span></Td></tr>
           ))}
         </Table>
       </Card>

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Mail, Phone, MessageCircle } from "lucide-react";
 import { RAG_STYLE, type Rag, type SiteHealth } from "@/lib/health";
+import { none } from "@/lib/i18n";
 
 export function RagPill({ rag, lang, text }: { rag: Rag; lang: string; text?: string }) {
   const st = RAG_STYLE[rag];
@@ -46,7 +47,7 @@ export function HealthMatrix({ rows, lang }: { rows: SiteHealth[]; lang: string 
               <td className="px-3 py-2"><RagPill rag={r.overall} lang={lang} /><div className="mt-1 text-xs text-muted">{r.progressPct}% {ar ? "منجز" : "complete"}</div></td>
               {dims.map((d) => {
                 const v = r[d.k as keyof SiteHealth] as { rag: Rag; value: string; why: string } | null;
-                if (!v) return <td key={d.k} className="px-3 py-2 text-xs text-muted">—</td>;
+                if (!v) return <td key={d.k} className="px-3 py-2 text-xs text-muted">{none(lang)}</td>;
                 return (
                   <td key={d.k} className="px-3 py-2">
                     <RagPill rag={v.rag} lang={lang} text={v.value} />
@@ -75,7 +76,7 @@ export function ContactCard({ c, lang }: { c: ContactP; lang: string }) {
           <span className="font-medium">{ar ? c.nameAr : c.name}</span>
           {c.escalation > 0 && <span className="rounded bg-surface px-1.5 text-[11px] text-muted">{ar ? `مستوى ${c.escalation}` : `Level ${c.escalation}`}</span>}
         </div>
-        <div className="text-xs text-muted">{c.title} · {c.org}</div>
+        <div className="text-xs text-muted">{c.title}, {c.org}</div>
         <div className="mt-1.5 flex flex-wrap gap-2 text-xs">
           <a href={`tel:${c.phone.replace(/\s/g, "")}`} className="inline-flex items-center gap-1 rounded border border-line px-2 py-0.5 hover:bg-surface"><Phone className="h-3 w-3" /><span dir="ltr">{c.phone}</span></a>
           <a href={`mailto:${c.email}`} className="inline-flex items-center gap-1 rounded border border-line px-2 py-0.5 hover:bg-surface"><Mail className="h-3 w-3" />{c.email}</a>

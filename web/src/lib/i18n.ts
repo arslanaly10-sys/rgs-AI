@@ -4,8 +4,8 @@ export const DICT = {
     appName: "RGS Portal",
     appSub: "Scaffolding, insulation and access",
     internalDemo: "Internal demo with fictional data. Not endorsed by any named company.",
-    tierCommercial: "Commercial · KSA cloud",
-    tierRestricted: "Restricted · on-premises",
+    tierCommercial: "Commercial, KSA cloud",
+    tierRestricted: "Restricted, on-premises",
     dashboard: "Dashboard", scaffolds: "Scaffolds", workforce: "Workforce", progress: "Progress", materials: "Materials",
     assistant: "AI assistant", compliance: "Compliance", insights: "Dashboards", services: "Service lines", commercial: "Commercial", hse: "HSE", permits: "Permits", access: "Access control", training: "Training & renewals", admin: "Admin", alerts: "Alerts", audit: "Audit trail", requests: "Requests",
     variations: "Variations", timesheets: "Timesheets", crew: "Crew deployment", certifications: "Certifications", devices: "Devices",
@@ -30,8 +30,8 @@ export const DICT = {
     appName: "بوابة RGS",
     appSub: "السقالات والعزل والوصول",
     internalDemo: "عرض داخلي ببيانات وهمية. لا يمثل اعتمادًا من أي شركة مذكورة.",
-    tierCommercial: "تجاري · سحابة داخل المملكة",
-    tierRestricted: "مقيّد · داخل المنشأة",
+    tierCommercial: "تجاري، سحابة داخل المملكة",
+    tierRestricted: "مقيّد، داخل المنشأة",
     dashboard: "لوحة المعلومات", scaffolds: "السقالات", workforce: "القوى العاملة", progress: "الإنجاز", materials: "المواد",
     assistant: "المساعد الذكي", compliance: "الامتثال", insights: "لوحات المؤشرات", services: "خطوط الخدمة", commercial: "التجاري", hse: "الصحة والسلامة", permits: "التصاريح", access: "التحكم بالدخول", training: "التدريب والتجديدات", admin: "الإدارة", alerts: "التنبيهات", audit: "سجل التدقيق", requests: "الطلبات",
     variations: "أوامر التغيير", timesheets: "سجلات الدوام", crew: "توزيع الطواقم", certifications: "الشهادات", devices: "الأجهزة",
@@ -57,6 +57,8 @@ export const DICT = {
 export type Lang = keyof typeof DICT;
 export type DictKey = keyof (typeof DICT)["en"];
 export const tr = (lang: Lang) => (k: DictKey) => DICT[lang][k] ?? DICT.en[k];
+/** Shown where a value is missing, in place of a dash. */
+export const none = (lang: string | boolean) => (lang === "ar" || lang === true ? "لا يوجد" : "None");
 
 // status labels
 export const STATUS_LABEL: Record<string, { en: string; ar: string }> = {

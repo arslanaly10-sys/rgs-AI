@@ -53,8 +53,8 @@ export default async function Handover({ searchParams }: { searchParams: Promise
       { en: "All ITP tests passed", ar: "نجاح كل اختبارات خطة الفحص", ok: fails.length === 0, note: fails.length ? `${fails.length} ${L("not passed", "لم تنجح")}: ${fails.map((t) => t.name).join(", ")}` : `${sel.tests.length} ${L("tests", "اختبارات")}`, href: `/services/${sel.id}` },
       { en: "Client witness points signed", ar: "توقيع نقاط شهادة العميل", ok: unwitnessed.length === 0, note: unwitnessed.length ? unwitnessed.map((t) => t.name).join(", ") : L("all signed", "موقعة جميعها") },
       { en: "Punch list cat A verified", ar: "التحقق من ملاحظات الفئة A", ok: catA.length === 0, note: catA.length ? `${catA.length} ${L("open", "مفتوحة")}` : L("none open", "لا يوجد") },
-      { en: "Method statement & ITP approved", ar: "اعتماد بيان الطريقة وخطة الفحص", ok: live("METHOD_STATEMENT").some((d) => d.status.startsWith("APPROVED")) || live("ITP").some((d) => d.status.startsWith("APPROVED")) ? true : live("METHOD_STATEMENT").length + live("ITP").length ? false : null, note: [...live("METHOD_STATEMENT"), ...live("ITP")].map((d) => `${d.number} ${d.code || d.status}`).join(" · ") || L("not on this site register", "غير مسجلة لهذا الموقع") },
-      { en: "Material certificates", ar: "شهادات المواد", ok: live("CERTIFICATE").length ? true : null, note: live("CERTIFICATE").map((d) => d.number).join(" · ") || L("agent will attach from stores issue records", "سيرفقها الوكيل من سجلات المخزن") },
+      { en: "Method statement & ITP approved", ar: "اعتماد بيان الطريقة وخطة الفحص", ok: live("METHOD_STATEMENT").some((d) => d.status.startsWith("APPROVED")) || live("ITP").some((d) => d.status.startsWith("APPROVED")) ? true : live("METHOD_STATEMENT").length + live("ITP").length ? false : null, note: [...live("METHOD_STATEMENT"), ...live("ITP")].map((d) => `${d.number} ${d.code || d.status}`).join(", ") || L("not on this site register", "غير مسجلة لهذا الموقع") },
+      { en: "Material certificates", ar: "شهادات المواد", ok: live("CERTIFICATE").length ? true : null, note: live("CERTIFICATE").map((d) => d.number).join(", ") || L("agent will attach from stores issue records", "سيرفقها الوكيل من سجلات المخزن") },
       { en: "Photo evidence", ar: "الأدلة المصورة", ok: live("PHOTO").length + live("VIDEO").length > 0, note: `${live("PHOTO").length} ${L("photo sets", "مجموعات صور")}, ${live("VIDEO").length} ${L("videos", "فيديو")}` },
       { en: "Items tagged & read", ar: "بطاقات البنود", ok: tagCount > 0 ? true : null, note: tagCount ? `${tagCount} ${L("tags, each with read history", "بطاقة مع سجل القراءة")}` : L("not tagged", "بدون بطاقات") },
     ];
@@ -67,8 +67,8 @@ export default async function Handover({ searchParams }: { searchParams: Promise
       <PageHeader
         title={L("Handover & punch list", "التسليم وقائمة الملاحظات")}
         sub={L(
-          "The handover-builder agent assembles each package's dossier as the work happens — tests, witness signatures, certificates, photos, tag reads and the punch list — so handover is a review, not a paperwork chase.",
-          "يجمع وكيل التسليم ملف كل حزمة أثناء العمل — الاختبارات والتوقيعات والشهادات والصور وقراءات البطاقات وقائمة الملاحظات — فيصبح التسليم مراجعة لا مطاردة أوراق.",
+          "The handover-builder agent assembles each package's dossier as the work happens (tests, witness signatures, certificates, photos, tag reads and the punch list) so handover is a review, not a paperwork chase.",
+          "يجمع وكيل التسليم ملف كل حزمة أثناء العمل (الاختبارات والتوقيعات والشهادات والصور وقراءات البطاقات وقائمة الملاحظات) فيصبح التسليم مراجعة لا مطاردة أوراق.",
         )}
       />
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
@@ -80,12 +80,12 @@ export default async function Handover({ searchParams }: { searchParams: Promise
 
       {sel && (
         <Card
-          title={`${sel.number} · ${ar ? sel.titleAr : sel.title}`}
+          title={`${sel.number}, ${ar ? sel.titleAr : sel.title}`}
           actions={<Link href="/handover" className="text-sm text-brand">{L("All packages", "كل الحزم")}</Link>}
         >
           <div className="mb-3 flex flex-wrap items-center gap-2 text-sm">
             <Pill tone={sel.status === "HANDED_OVER" ? "good" : sel.status === "COMPLETED" ? "warn" : "info"}>{label(sel.status, s.lang)}</Pill>
-            <span className="text-slate-600">{sel.site.code} · {svc(sel.service, s.lang)} · {sel.location}</span>
+            <span className="text-slate-600">{sel.site.code}, {svc(sel.service, s.lang)}, {sel.location}</span>
             <span className="ms-auto font-medium">{L("Dossier", "الملف")} {okN}/{score.length}</span>
           </div>
           <div className="mb-4 h-2 overflow-hidden rounded bg-slate-100"><div className="h-full bg-tgreen" style={{ width: `${score.length ? (okN / score.length) * 100 : 0}%` }} /></div>
@@ -97,7 +97,7 @@ export default async function Handover({ searchParams }: { searchParams: Promise
               </li>
             ))}
           </ul>
-          {sel.status === "HANDED_OVER" && <p className="mt-3 text-sm text-tgreen-strong">{L("Accepted by", "قبلها")} {sel.handedOverBy} · {fmtDateTime(sel.handedOverAt, s.lang)}</p>}
+          {sel.status === "HANDED_OVER" && <p className="mt-3 text-sm text-tgreen-strong">{L("Accepted by", "قبلها")} {sel.handedOverBy}, {fmtDateTime(sel.handedOverAt, s.lang)}</p>}
           {sel.status === "COMPLETED" && approver && checks[3]?.ok === false && <p className="mt-3 text-sm text-amber-700">{L("Acceptance opens when every category A punch item is verified.", "يفتح القبول عند التحقق من كل بنود الفئة A.")}</p>}
           {sel.status === "COMPLETED" && approver && checks[3]?.ok !== false && (
             <form action={acceptHandover.bind(null, sel.id)} className="mt-3 flex items-center gap-2">
@@ -116,7 +116,7 @@ export default async function Handover({ searchParams }: { searchParams: Promise
               <input type="hidden" name="packageId" value={sel.id} />
               <input name="text" required minLength={4} placeholder={L("Add a punch item…", "أضف ملاحظة…")} className="min-w-64 flex-1 rounded border border-line px-2 py-1.5 text-sm" />
               <input name="ref" placeholder={L("tag no. (optional)", "رقم البطاقة")} className="w-40 rounded border border-line px-2 py-1.5 text-sm" />
-              <select name="category" className="rounded border border-line px-2 py-1.5 text-sm" aria-label={L("Category", "الفئة")}><option value="A">{L("Cat A — before handover", "فئة A — قبل التسليم")}</option><option value="B">{L("Cat B — after handover OK", "فئة B — بعد التسليم")}</option></select>
+              <select name="category" className="rounded border border-line px-2 py-1.5 text-sm" aria-label={L("Category", "الفئة")}><option value="A">{L("Cat A: before handover", "فئة A: قبل التسليم")}</option><option value="B">{L("Cat B: after handover OK", "فئة B: بعد التسليم")}</option></select>
               <Btn variant="secondary">{L("Add", "إضافة")}</Btn>
             </form>
           )}
@@ -143,7 +143,7 @@ export default async function Handover({ searchParams }: { searchParams: Promise
         </Table>
       </Card>
 
-      <Card title={sel ? L(`Punch list — ${sel.number}`, `قائمة الملاحظات — ${sel.number}`) : L("Punch list — all packages", "قائمة الملاحظات — كل الحزم")}>
+      <Card title={sel ? L(`Punch list: ${sel.number}`, `قائمة الملاحظات: ${sel.number}`) : L("Punch list: all packages", "قائمة الملاحظات: كل الحزم")}>
         {(() => {
           const list = sel ? punch.filter((x) => x.packageId === sel.id) : punch;
           if (!list.length) return <Empty>{L("No punch items.", "لا توجد ملاحظات.")}</Empty>;

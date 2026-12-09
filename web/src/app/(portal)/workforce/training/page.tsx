@@ -9,6 +9,7 @@ import { Btn, Card, Kpi, PageHeader, Pill, Table, Td, fmtDate, sar } from "@/com
 import { Bars } from "@/components/charts";
 import { STATUS } from "@/lib/palette";
 import { advanceRenewal, openCertRenewal, setRotation } from "@/app/actions/training";
+import { none } from "@/lib/i18n";
 
 const DAY = 86_400_000;
 const KIND = { IQAMA: { en: "Iqama", ar: "الإقامة" }, MEDICAL: { en: "Medical", ar: "الفحص الطبي" }, GATE_PASS: { en: "Gate pass", ar: "تصريح البوابة" }, CERT: { en: "Certificate", ar: "شهادة" } } as Record<string, { en: string; ar: string }>;
@@ -66,7 +67,7 @@ export default async function Training({ searchParams }: { searchParams: Promise
     <div className="space-y-6">
       <PageHeader
         title={L("Training, renewals & Saudization", "التدريب والتجديدات والتوطين")}
-        sub={L("Required competencies by trade, documents to renew before they block a gate or a crew, and the Nitaqat position. Rules only — nothing here is decided by AI.", "الكفاءات المطلوبة لكل مهنة، والمستندات الواجب تجديدها قبل أن توقف دخول البوابة أو الطاقم، ووضع نطاقات. قواعد ثابتة فقط — لا يقرر الذكاء الاصطناعي شيئاً هنا.")}
+        sub={L("Required competencies by trade, documents to renew before they block a gate or a crew, and the Nitaqat position. Rules only: nothing here is decided by AI.", "الكفاءات المطلوبة لكل مهنة، والمستندات الواجب تجديدها قبل أن توقف دخول البوابة أو الطاقم، ووضع نطاقات. قواعد ثابتة فقط: لا يقرر الذكاء الاصطناعي شيئاً هنا.")}
         actions={
           <>
             <Btn variant="secondary" href="/api/export/training"><Download size={15} /> {L("Training matrix CSV", "مصفوفة التدريب CSV")}</Btn>
@@ -122,7 +123,7 @@ export default async function Training({ searchParams }: { searchParams: Promise
         </Card>
       </div>
 
-      <Card title={L("Training matrix — valid holders / required", "مصفوفة التدريب — الحاملون الساريون / المطلوب")}>
+      <Card title={L("Training matrix: valid holders / required", "مصفوفة التدريب: الحاملون الساريون / المطلوب")}>
         <div className="overflow-x-auto">
           <table className="w-full min-w-[900px] text-sm">
             <thead>
@@ -140,7 +141,7 @@ export default async function Training({ searchParams }: { searchParams: Promise
                   </td>
                   {MATRIX_CERTS.map((c) => {
                     const x = cell(tr, c);
-                    if (!x.need) return <td key={c} className="px-2 py-2 text-center text-xs text-muted/60">{x.have ? x.have : "—"}</td>;
+                    if (!x.need) return <td key={c} className="px-2 py-2 text-center text-xs text-muted/60">{x.have ? x.have : none(s.lang)}</td>;
                     const full = x.have >= x.need;
                     const pct = x.have / x.need;
                     return (
@@ -156,11 +157,11 @@ export default async function Training({ searchParams }: { searchParams: Promise
             </tbody>
           </table>
         </div>
-        <p className="mt-2 text-xs text-muted">{L("Coloured cells are required for that trade. ✓ all valid · ! some missing or expired. Grey numbers are optional holders. Higher scaffolder levels count for lower ones.", "الخلايا الملونة مطلوبة لتلك المهنة. ✓ الكل ساري · ! بعضها ناقص أو منتهٍ. الأرقام الرمادية حاملون اختياريون. المستويات الأعلى للسقالات تغطي الأدنى.")}</p>
+        <p className="mt-2 text-xs text-muted">{L("Coloured cells are required for that trade. ✓ all valid, ! some missing or expired. Grey numbers are optional holders. Higher scaffolder levels count for lower ones.", "الخلايا الملونة مطلوبة لتلك المهنة. ✓ الكل ساري, ! بعضها ناقص أو منتهٍ. الأرقام الرمادية حاملون اختياريون. المستويات الأعلى للسقالات تغطي الأدنى.")}</p>
       </Card>
 
       <div id="gaps">
-        <Card title={`${L("Workers with gaps", "عمال لديهم نقص")}${sp.trade ? ` — ${ar ? TRADE_LABEL[sp.trade]?.ar : TRADE_LABEL[sp.trade]?.en}` : ""}`} actions={sp.trade ? <Link href="/workforce/training#gaps" className="text-sm text-brand">{L("All trades", "كل المهن")}</Link> : undefined}>
+        <Card title={`${L("Workers with gaps", "عمال لديهم نقص")}${sp.trade ? `: ${ar ? TRADE_LABEL[sp.trade]?.ar : TRADE_LABEL[sp.trade]?.en}` : ""}`} actions={sp.trade ? <Link href="/workforce/training#gaps" className="text-sm text-brand">{L("All trades", "كل المهن")}</Link> : undefined}>
           <Table head={[L("Worker", "العامل"), L("Trade", "المهنة"), L("Missing", "الناقص"), L("Status", "الحالة"), ""]}>
             {shownGaps.map((g) => (
               <tr key={`${g.w.id}-${g.cert}`} className="border-t border-line">
@@ -178,7 +179,7 @@ export default async function Training({ searchParams }: { searchParams: Promise
               </tr>
             ))}
           </Table>
-          {gaps.length > shownGaps.length && <p className="mt-2 text-xs text-muted">{L(`Showing ${shownGaps.length} — download the CSV for all.`, `عرض ${shownGaps.length} — نزّل ملف CSV للكل.`)}</p>}
+          {gaps.length > shownGaps.length && <p className="mt-2 text-xs text-muted">{L(`Showing ${shownGaps.length}: download the CSV for all.`, `عرض ${shownGaps.length}: نزّل ملف CSV للكل.`)}</p>}
         </Card>
       </div>
 
@@ -201,14 +202,14 @@ export default async function Training({ searchParams }: { searchParams: Promise
                         <div className="flex items-start justify-between gap-2">
                           <div>
                             <div className="font-medium">{ar ? t.worker.nameAr : t.worker.name}</div>
-                            <div className="text-xs text-muted">{ar ? KIND[t.kind]?.ar : KIND[t.kind]?.en}{t.certType ? ` · ${ar ? certAr(t.certType) : certEn(t.certType)}` : ""} · {sar(t.costSar)}</div>
+                            <div className="text-xs text-muted">{ar ? KIND[t.kind]?.ar : KIND[t.kind]?.en}{t.certType ? `, ${ar ? certAr(t.certType) : certEn(t.certType)}` : ""}, {sar(t.costSar)}</div>
                           </div>
                           {col.k !== "DONE" && <Pill tone={d < 0 ? "bad" : d < 14 ? "warn" : "neutral"}>{d < 0 ? L(`${-d}d overdue`, `متأخر ${-d} يوم`) : L(`due in ${d}d`, `خلال ${d} يوم`)}</Pill>}
                         </div>
                         {t.note && <p className="mt-1 text-xs text-muted">{t.note}</p>}
                         {canEdit && col.k !== "DONE" && (
                           <form action={advanceRenewal.bind(null, t.id)} className="mt-2">
-                            <Btn variant={col.k === "OPEN" ? "secondary" : "primary"} className="w-full">{col.k === "OPEN" ? L("Mark submitted", "تحديد كمقدَّم") : L("Renewed — update record", "تم التجديد — تحديث السجل")}</Btn>
+                            <Btn variant={col.k === "OPEN" ? "secondary" : "primary"} className="w-full">{col.k === "OPEN" ? L("Mark submitted", "تحديد كمقدَّم") : L("Renewed: update record", "تم التجديد: تحديث السجل")}</Btn>
                           </form>
                         )}
                       </li>

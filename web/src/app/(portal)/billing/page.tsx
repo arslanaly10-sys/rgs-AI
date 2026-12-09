@@ -26,7 +26,7 @@ export default async function Billing() {
       <PageHeader
         title={L("Invoices & billing", "الفواتير")}
         sub={L(
-          "Every RGS invoice comes from a valuation you certified — never the other way round. Each is a ZATCA e-invoice with its QR code, posted to Oracle and to your procurement portal. Approve for payment or raise a query here; the payment chaser stops chasing the moment you do.",
+          "Every RGS invoice comes from a valuation you certified: never the other way round. Each is a ZATCA e-invoice with its QR code, posted to Oracle and to your procurement portal. Approve for payment or raise a query here; the payment chaser stops chasing the moment you do.",
           "كل فاتورة من RGS تصدر من مستخلص اعتمدتموه. كل فاتورة إلكترونية متوافقة مع هيئة الزكاة مع رمز QR ومرسلة إلى أوراكل وبوابة مشترياتكم. اعتمدوا للدفع أو أرسلوا استفساراً هنا.",
         )}
       />

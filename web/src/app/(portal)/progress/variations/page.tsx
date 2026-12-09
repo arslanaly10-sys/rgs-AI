@@ -9,7 +9,7 @@ import { ProgressTabs } from "../Tabs";
 
 const DAY = 86_400_000;
 const STATUS = {
-  AI_DRAFT: { en: "AI draft — RGS review", ar: "مسودة ذكاء اصطناعي — مراجعة RGS", tone: "ai" },
+  AI_DRAFT: { en: "AI draft: RGS review", ar: "مسودة ذكاء اصطناعي: مراجعة RGS", tone: "ai" },
   RGS_APPROVED: { en: "Awaiting client approval", ar: "بانتظار موافقة العميل", tone: "warn" },
   CLIENT_APPROVED: { en: "Approved by client", ar: "معتمد من العميل", tone: "good" },
   CLIENT_REJECTED: { en: "Rejected by client", ar: "مرفوض من العميل", tone: "bad" },
@@ -50,7 +50,7 @@ export default async function Variations() {
           <div className="space-y-2">
             {open.map((d) => (
               <div key={d.id} className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-line p-3">
-                <div><div className="font-medium">{d.site.code} · {fmtDate(d.date, s.lang)} · <Pill tone="warn">{d.delayHours} h</Pill></div><div dir="auto" className="text-sm text-muted">{d.delayReason}</div></div>
+                <div><div className="font-medium">{d.site.code}, {fmtDate(d.date, s.lang)}, <Pill tone="warn">{d.delayHours} h</Pill></div><div dir="auto" className="text-sm text-muted">{d.delayReason}</div></div>
                 <AiRunButton action={draftVariation.bind(null, d.id)} label={ar ? "صياغة بالذكاء الاصطناعي" : "Draft with AI"} busyLabel={ar ? "جارٍ الصياغة…" : "Drafting…"} />
               </div>
             ))}
@@ -74,7 +74,7 @@ export default async function Variations() {
                   <h3 dir="auto" className="font-semibold">{v.title}</h3>
                   <p dir="auto" className="mt-1 whitespace-pre-line text-sm text-muted">{v.description}</p>
                   <div className="mt-2 flex flex-wrap gap-1.5 text-xs">
-                    <Pill>{v.site.code}</Pill><Pill>{v.contract.code} · {v.contract.client.name}</Pill>
+                    <Pill>{v.site.code}</Pill><Pill>{v.contract.code}, {v.contract.client.name}</Pill>
                     {Object.entries(ev).filter(([k]) => !["reportId", "reportIds", "confidence"].includes(k)).map(([k, x]) => <Pill key={k} tone="info">{k}: {String(x)}</Pill>)}
                   </div>
                   {v.clientComment && <p className="mt-2 rounded bg-surface p-2 text-sm"><b>{ar ? "تعليق العميل: " : "Client comment: "}</b>{v.clientComment}</p>}

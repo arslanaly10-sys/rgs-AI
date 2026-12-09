@@ -3,7 +3,7 @@ export const SLA_HOURS: Record<string, { response: number; resolve: number }> = 
   P1: { response: 0.5, resolve: 4 }, P2: { response: 2, resolve: 24 }, P3: { response: 8, resolve: 72 }, P4: { response: 24, resolve: 120 },
 };
 export const PRIORITY_LABEL: Record<string, [string, string]> = {
-  P1: ["P1 · safety / work stopped", "P1 · سلامة / توقف العمل"], P2: ["P2 · work at risk", "P2 · العمل معرض للخطر"], P3: ["P3 · normal", "P3 · عادي"], P4: ["P4 · question", "P4 · استفسار"],
+  P1: ["P1, safety / work stopped", "P1, سلامة / توقف العمل"], P2: ["P2, work at risk", "P2, العمل معرض للخطر"], P3: ["P3, normal", "P3, عادي"], P4: ["P4, question", "P4, استفسار"],
 };
 export const CATEGORY_LABEL: Record<string, [string, string]> = {
   SITE: ["Site / field", "الموقع / الميدان"], PORTAL: ["Portal or login", "البوابة أو الدخول"], COMMERCIAL: ["Invoice / commercial", "الفواتير / التجاري"], HSE: ["Health & safety", "الصحة والسلامة"],

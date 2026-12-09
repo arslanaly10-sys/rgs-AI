@@ -7,6 +7,7 @@ import { Btn, Card, Kpi, PageHeader, Pill } from "@/components/ui";
 import { toggleAgent, toggleAllAgents } from "@/app/actions/agents";
 import { KindIcon } from "@/components/icons";
 import { User } from "lucide-react";
+import { none } from "@/lib/i18n";
 
 const DAY = 86400000;
 
@@ -44,7 +45,7 @@ export default async function Agents() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title={client ? L("Agents working on your projects", "الوكلاء العاملون على مشاريعكم") : L("AI agents — the digital workforce", "الوكلاء الأذكياء — القوى العاملة الرقمية")}
+        title={client ? L("Agents working on your projects", "الوكلاء العاملون على مشاريعكم") : L("AI agents: the digital workforce", "الوكلاء الأذكياء: القوى العاملة الرقمية")}
         sub={L("Agents act on their own, around the clock. Each one has a named RGS owner, every action is sealed in the audit chain, and anything can be undone for 24 hours.", "يعمل الوكلاء تلقائياً على مدار الساعة. لكل وكيل مسؤول مسمى، وكل إجراء مختوم في سجل التدقيق، ويمكن التراجع عن أي إجراء خلال 24 ساعة.")}
         actions={<>
           <Btn variant="secondary" href="/agents/photo"><KindIcon kind="PHOTO" /> {L("Photo inspector", "فاحص الصور")}</Btn>
@@ -57,12 +58,12 @@ export default async function Agents() {
       <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
         <Kpi label={L("Actions today", "إجراءات اليوم")} value={String(today)} sub={`${wk.length} ${L("this week", "هذا الأسبوع")}`} />
         <Kpi label={L("Hours saved (30 days)", "ساعات موفرة (30 يوماً)")} value={hours30.toLocaleString()} sub={`≈ ${fte} ${L("full-time people", "موظف بدوام كامل")}`} tone="good" />
-        <Kpi label={L("Handed to a person (7 d)", "أُحيل لشخص (7 أيام)")} value={String(escal)} sub={L("by design — judgement calls", "تصميماً — قرارات تحتاج حكماً")} />
+        <Kpi label={L("Handed to a person (7 d)", "أُحيل لشخص (7 أيام)")} value={String(escal)} sub={L("by design: judgement calls", "تصميماً: قرارات تحتاج حكماً")} />
         <Kpi label={L("Undone (7 d)", "تراجع (7 أيام)")} value={String(undone)} sub={`${wk.length ? ((undone / wk.length) * 100).toFixed(1) : 0}% ${L("of actions", "من الإجراءات")}`} />
         <Kpi label={L("Agents on", "وكلاء يعملون")} value={`${paused ? 0 : agents.filter((a) => a.enabled).length}/${agents.length}`} />
       </div>
 
-      <Card title={L("Actions per day — last 14 days", "الإجراءات يومياً — آخر 14 يوماً")}>
+      <Card title={L("Actions per day: last 14 days", "الإجراءات يومياً: آخر 14 يوماً")}>
         <div className="flex h-28 items-end gap-1.5" role="img" aria-label="Agent actions per day">
           {perDay.map((n, i) => (
             <div key={i} className="group flex flex-1 flex-col items-center justify-end" title={`${days[i].toLocaleDateString("en-GB", { day: "2-digit", month: "short" })}: ${n}`}>
@@ -93,7 +94,7 @@ export default async function Agents() {
                       <div className="mt-2 flex flex-wrap items-center gap-x-3 text-xs">
                         <span className="inline-flex items-center gap-1"><User className="h-3.5 w-3.5" aria-hidden />{a.ownerName}</span>
                         <span>{count7.get(a.id) ?? 0} {L("actions / 7 d", "إجراء / 7 أيام")}</span>
-                        <span className="text-muted">{L("last", "آخر")} {last.get(a.id) ? last.get(a.id)!.toLocaleString(ar ? "ar-SA-u-nu-latn" : "en-GB", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" }) : "—"}</span>
+                        <span className="text-muted">{L("last", "آخر")} {last.get(a.id) ? last.get(a.id)!.toLocaleString(ar ? "ar-SA-u-nu-latn" : "en-GB", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" }) : none(s.lang)}</span>
                       </div>
                       {!client && (manager || s.user.id === a.ownerId) && (
                         <form action={toggleAgent.bind(null, a.id)} className="mt-2"><Btn variant="ghost" className="!px-0 text-xs">{a.enabled ? L("Pause this agent", "إيقاف هذا الوكيل") : L("Resume", "استئناف")}</Btn></form>
@@ -109,7 +110,7 @@ export default async function Agents() {
               {[
                 [L("Named owner", "مسؤول مسمى"), L("Every agent has an accountable RGS person who can pause it.", "لكل وكيل شخص مسؤول يمكنه إيقافه.")],
                 [L("Kill switch", "مفتاح الإيقاف"), L("One button stops every agent; work falls back to people.", "زر واحد يوقف كل الوكلاء.")],
-                [L("Sealed audit", "تدقيق مختوم"), L("Each action is hash-chained in the audit log — nothing is silent.", "كل إجراء مختوم بسلسلة تجزئة.")],
+                [L("Sealed audit", "تدقيق مختوم"), L("Each action is hash-chained in the audit log: nothing is silent.", "كل إجراء مختوم بسلسلة تجزئة.")],
                 [L("24-hour undo", "تراجع 24 ساعة"), L("Any record an agent creates or changes can be reversed.", "يمكن عكس أي سجل ينشئه الوكيل.")],
                 [L("Hard limits in code", "حدود صارمة في الكود"), L("Agents can never turn a scaffold tag green, close an NCR, sign for a client or change a rate.", "لا يمكن للوكلاء جعل البطاقة خضراء أو إغلاق تقرير أو التوقيع عن العميل أو تغيير سعر.")],
                 [L("In-Kingdom processing", "معالجة داخل المملكة"), L("Production design: restricted-tier data stays on the site model and commercial data in KSA cloud (PDPL). In this demo the route is recorded on every action but simulated.", "التصميم الفعلي: بيانات المستوى المقيد تبقى في نموذج الموقع والتجارية في سحابة داخل المملكة. في هذا العرض التوجيه مسجل لكنه محاكاة.")],

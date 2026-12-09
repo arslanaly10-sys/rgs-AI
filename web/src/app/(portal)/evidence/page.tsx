@@ -26,8 +26,8 @@ export default async function Evidence({ searchParams }: { searchParams: Promise
       <PageHeader
         title={L("Photos & videos", "الصور والفيديو")}
         sub={L(
-          "Site evidence filed against the project, service and tag it shows — before/after sets, test records, walk-downs. Any photo uploaded to the photo inspector is checked by the agent first: tags read, defects found, NCRs raised.",
-          "أدلة الموقع مؤرشفة حسب المشروع والخدمة والبطاقة — صور قبل وبعد، سجلات الاختبار، الجولات. أي صورة تُرفع إلى فاحص الصور يفحصها الوكيل أولاً.",
+          "Site evidence filed against the project, service and tag it shows: before/after sets, test records, walk-downs. Any photo uploaded to the photo inspector is checked by the agent first: tags read, defects found, NCRs raised.",
+          "أدلة الموقع مؤرشفة حسب المشروع والخدمة والبطاقة: صور قبل وبعد، سجلات الاختبار، الجولات. أي صورة تُرفع إلى فاحص الصور يفحصها الوكيل أولاً.",
         )}
         actions={canUpload ? <Btn href="/agents/photo"><Camera className="h-4 w-4" />{L("Upload a photo for the agent", "رفع صورة للوكيل")}</Btn> : undefined}
       />
@@ -62,9 +62,9 @@ export default async function Evidence({ searchParams }: { searchParams: Promise
                 <div className="font-medium leading-snug">{m.title}</div>
                 <div className="flex flex-wrap items-center gap-1 text-xs text-muted">
                   {m.service && <span className="inline-block h-2 w-2 rounded-full" style={{ background: SERVICES[m.service].color }} />}
-                  {m.site.code} · {fmtDate(m.issuedAt, s.lang)} · {m.author}
+                  {m.site.code}, {fmtDate(m.issuedAt, s.lang)}, {m.author}
                 </div>
-                <div className="font-mono text-[11px] text-muted">{m.number}{m.ref && <> · <Link href={`/tags/${m.ref}`} className="text-brand">{m.ref}</Link></>}{m.sizeKb > 0 && ` · ${(m.sizeKb / 1024).toFixed(1)} MB`}</div>
+                <div className="font-mono text-[11px] text-muted">{m.number}{m.ref && <>, <Link href={`/tags/${m.ref}`} className="text-brand">{m.ref}</Link></>}{m.sizeKb > 0 && `, ${(m.sizeKb / 1024).toFixed(1)} MB`}</div>
               </figcaption>
             </figure>
           );

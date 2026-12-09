@@ -37,7 +37,7 @@ export default async function Activity({ searchParams }: { searchParams: Promise
                 <span className="w-14 shrink-0 text-xs tabular-nums text-muted">{fmtDateTime(a.at, s.lang).split(/,\s*/).pop()}</span>
                 <Pill tone={a.tone}>{ar ? ACT_KINDS[a.kind].ar : ACT_KINDS[a.kind].en}</Pill>
                 <span className="rounded bg-surface px-1.5 text-xs">{sites[a.siteId] ?? ""}</span>
-                <Link href={a.href} className="min-w-0 flex-1 hover:underline"><span className="font-medium">{ar ? a.ar : a.en}</span> <span className="text-muted">· {a.title}</span></Link>
+                <Link href={a.href} className="min-w-0 flex-1 hover:underline"><span className="font-medium">{ar ? a.ar : a.en}</span><span className="text-muted">, {a.title}</span></Link>
                 {a.who && <span className="text-xs text-muted">{a.who}</span>}
               </li>
             ))}

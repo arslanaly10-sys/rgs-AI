@@ -105,7 +105,7 @@ export async function resolveOffline(id: string, keepOffline: boolean) {
   const it = await prisma.offlineItem.findUniqueOrThrow({ where: { id } });
   const p = it.payload as { scaffoldId: string; form: string; checklist: object; result: TagColor; notes: string; signedAt: string; inspectorId: string; deviceId: string | null };
   // keeping the offline record adds it to the history but never overrides a newer online tag decision
-  if (keepOffline) await prisma.inspection.create({ data: { scaffoldId: p.scaffoldId, inspectorId: p.inspectorId, form: p.form, checklist: p.checklist, result: p.result, notes: `${p.notes} [synced late — superseded by newer inspection]`, signedAt: new Date(p.signedAt), deviceId: p.deviceId, offline: true } });
+  if (keepOffline) await prisma.inspection.create({ data: { scaffoldId: p.scaffoldId, inspectorId: p.inspectorId, form: p.form, checklist: p.checklist, result: p.result, notes: `${p.notes} [synced late: superseded by newer inspection]`, signedAt: new Date(p.signedAt), deviceId: p.deviceId, offline: true } });
   await prisma.offlineItem.update({ where: { id }, data: { syncedAt: new Date() } });
   await audit(s, keepOffline ? "OFFLINE_CONFLICT_KEPT_AS_HISTORY" : "OFFLINE_CONFLICT_DISCARDED", "Scaffold", p.scaffoldId, { offlineItem: id });
   revalidatePath("/admin/sync");

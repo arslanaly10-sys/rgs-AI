@@ -67,7 +67,7 @@ export async function invoiceValuation(id: string) {
     const site = await prisma.site.findFirst({ where: { contractId: v.contractId }, select: { id: true } });
     await recordAction({
       agentId: "zatca-invoicer", siteId: site?.id, trigger: "EVENT", live: true,
-      title: `${invoiceNo} issued — SAR ${amt.total.toLocaleString("en-US")} incl. VAT, QR generated, posted to Oracle AR and the client's procurement portal`,
+      title: `${invoiceNo} issued: SAR ${amt.total.toLocaleString("en-US")} incl. VAT, QR generated, posted to Oracle AR and the client's procurement portal`,
       titleAr: `صدرت الفاتورة ${invoiceNo} مع رمز QR`,
       detail: "Built from the certified valuation only; amounts are never changed by the agent. Clearance with ZATCA Fatoora is simulated in the demo.",
       entity: "Valuation", entityRef: v.id, href: `/billing/${v.id}`,

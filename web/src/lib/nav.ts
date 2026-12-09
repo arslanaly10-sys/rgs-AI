@@ -25,7 +25,7 @@ export const CLIENT_NAV: NavGroup[] = [
   ] },
   { id: "projects", en: "Projects", ar: "المشاريع", items: [
     { href: "/projects", en: "Projects (360°)", ar: "المشاريع (360°)", icon: "folder" },
-    { href: "/lifecycle", en: "Before · during · after", ar: "قبل · أثناء · بعد", icon: "route" },
+    { href: "/lifecycle", en: "Before, during, after", ar: "قبل، أثناء، بعد", icon: "route" },
     { href: "/progress", en: "Progress & reports", ar: "التقدم والتقارير", icon: "trend" },
     { href: "/owner", en: "As asset owner", ar: "بصفتنا مالك الأصل", icon: "building" },
     { href: "/trust", en: "Our link with RGS", ar: "علاقتنا مع RGS", icon: "handshake" },
@@ -40,7 +40,7 @@ export const CLIENT_NAV: NavGroup[] = [
   ] },
   { id: "field", en: "Field & assets", ar: "الميدان والأصول", items: [
     { href: "/scaffolds", en: "Scaffold tags", ar: "بطاقات السقالات", icon: "layers" },
-    { href: "/services", en: "Insulation · PFP · waterproofing", ar: "العزل · الحماية من الحريق · العزل المائي", icon: "wrench" },
+    { href: "/services", en: "Insulation, PFP, waterproofing", ar: "العزل، الحماية من الحريق، العزل المائي", icon: "wrench" },
     { href: "/tags", en: "Asset tags (RFID, barcode, QR)", ar: "بطاقات الأصول (RFID، باركود، QR)", icon: "tag" },
     { href: "/scan", en: "Scan a tag", ar: "مسح بطاقة", icon: "scan" },
     { href: "/inspections", en: "Inspections & tests", ar: "الفحوصات والاختبارات", icon: "clipboard" },
@@ -115,7 +115,7 @@ export const RGS_NAV: NavGroup[] = [
   ] },
   { id: "field", en: "Field & assets", ar: "الميدان والأصول", items: [
     { href: "/scaffolds", en: "Scaffold tags", ar: "بطاقات السقالات", icon: "layers" },
-    { href: "/services", en: "Insulation · PFP · waterproofing", ar: "العزل · الحماية من الحريق · العزل المائي", icon: "wrench" },
+    { href: "/services", en: "Insulation, PFP, waterproofing", ar: "العزل، الحماية من الحريق، العزل المائي", icon: "wrench" },
     { href: "/tags", en: "Asset tags", ar: "بطاقات الأصول", icon: "tag" },
     { href: "/scan", en: "Scan a tag", ar: "مسح بطاقة", icon: "scan" },
     { href: "/inspections", en: "Inspections & tests", ar: "الفحوصات والاختبارات", icon: "clipboard" },
@@ -157,7 +157,7 @@ export const RGS_NAV: NavGroup[] = [
     { href: "/alerts", en: "Alerts", ar: "التنبيهات", icon: "bell", badge: "alerts" },
     { href: "/audit", en: "Audit trail", ar: "سجل التدقيق", icon: "fileclock" },
     { href: "/standards", en: "Standards map", ar: "خريطة المعايير", icon: "standards" },
-    { href: "/compliance", en: "Compliance (NCA · PDPL)", ar: "الامتثال (الأمن السيبراني · حماية البيانات)", icon: "shieldcheck", roles: ["ADMIN", "RGS_MANAGER", "HR"] },
+    { href: "/compliance", en: "Compliance (NCA, PDPL)", ar: "الامتثال (الأمن السيبراني، حماية البيانات)", icon: "shieldcheck", roles: ["ADMIN", "RGS_MANAGER", "HR"] },
     { href: "/admin", en: "Admin", ar: "الإدارة", icon: "settings", roles: RGS_MGMT },
     { href: "/help", en: "Help centre", ar: "مركز المساعدة", icon: "help" },
   ] },

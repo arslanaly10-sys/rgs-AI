@@ -1,6 +1,6 @@
 import { prisma } from "@/lib/db";
 import { requireSession, isClient, visibleSiteIds } from "@/lib/session";
-import { tr } from "@/lib/i18n";
+import { tr, none } from "@/lib/i18n";
 import { Card, PageHeader, Pill, Table, Td, fmtDateTime } from "@/components/ui";
 import { verifyChain } from "@/lib/security";
 
@@ -33,7 +33,7 @@ export default async function Audit({ searchParams }: { searchParams: Promise<{ 
           <Pill tone={chain.ok ? "good" : "bad"}>{chain.ok ? (ar ? "السلسلة سليمة" : "Chain intact") : ar ? "السلسلة مكسورة" : "Chain broken"}</Pill>
           {chain.ok
             ? ar ? `تم التحقق من ${chain.total} سجلاً: كل سجل يحمل بصمة SHA-256 للسجل السابق، فأي تعديل أو حذف يظهر هنا.` : `${chain.total} entries verified: each entry carries the SHA-256 hash of the one before, so any edit or deletion shows up here.`
-            : ar ? `أول سجل غير مطابق بتاريخ ${fmtDateTime(chain.brokenAt, s.lang)} — أبلغ مسؤول الأمن.` : `First mismatching entry at ${fmtDateTime(chain.brokenAt, s.lang)} — report to the security officer.`}
+            : ar ? `أول سجل غير مطابق بتاريخ ${fmtDateTime(chain.brokenAt, s.lang)}: أبلغ مسؤول الأمن.` : `First mismatching entry at ${fmtDateTime(chain.brokenAt, s.lang)}: report to the security officer.`}
         </div>
       )}
       <Card>
@@ -42,8 +42,8 @@ export default async function Audit({ searchParams }: { searchParams: Promise<{ 
             <tr key={r.id}>
               <Td className="whitespace-nowrap text-xs">{fmtDateTime(r.at, s.lang)}</Td>
               <Td>{r.ai && <Pill tone="ai">AI</Pill>} {r.userName}</Td>
-              <Td className="font-mono text-xs">{r.badgeId ?? "—"}</Td>
-              <Td className="font-mono text-xs">{r.deviceId ?? "—"}</Td>
+              <Td className="font-mono text-xs">{r.badgeId ?? none(s.lang)}</Td>
+              <Td className="font-mono text-xs">{r.deviceId ?? none(s.lang)}</Td>
               <Td><Pill tone={r.tier === "RESTRICTED" ? "restricted" : "info"}>{r.tier.toLowerCase()}</Pill></Td>
               <Td className="text-xs font-medium">{r.action}</Td>
               <Td className="font-mono text-xs">{r.entity}:{r.entityId}</Td>

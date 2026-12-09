@@ -36,8 +36,8 @@ export async function setEquipmentStatus(id: string, form: FormData) {
     const before = burnPerDay(e), after = burnPerDay({ ...e, ...data });
     await recordAction({
       agentId: "rental-meter", siteId: e.siteId ?? undefined, trigger: "EVENT", live: true,
-      title: `${e.make} (${e.regNo}) ${e.status.replaceAll("_", " ").toLowerCase()} → ${status.replaceAll("_", " ").toLowerCase()} — burn SAR ${before.toLocaleString("en-US")} → ${after.toLocaleString("en-US")}/day`,
-      titleAr: `${e.regNo}: تغيرت الحالة — تكلفة يومية ${after} ريال`,
+      title: `${e.make} (${e.regNo}) ${e.status.replaceAll("_", " ").toLowerCase()} → ${status.replaceAll("_", " ").toLowerCase()}: burn SAR ${before.toLocaleString("en-US")} → ${after.toLocaleString("en-US")}/day`,
+      titleAr: `${e.regNo}: تغيرت الحالة: تكلفة يومية ${after} ريال`,
       detail: status === "BREAKDOWN" ? "Breakdown days are not charged to the client; supplier notified to replace within 24 h." : `Accrued to date SAR ${accrued(e).toLocaleString("en-US")}. Hire ledger and next valuation updated.`,
       entity: "Equipment", entityRef: e.id, href: "/equipment",
       undo: [{ model: "equipment", id: e.id, op: "update", data: { status: e.status, offHireAt: e.offHireAt, onHireFrom: e.onHireFrom, hoursToday: e.hoursToday } }],
@@ -56,8 +56,8 @@ export async function requestOffHire(id: string, form: FormData) {
   if (await agentCanRun("rental-meter")) {
     await recordAction({
       agentId: "rental-meter", siteId: e.siteId ?? undefined, trigger: "EVENT", live: true,
-      title: `Off-hire requested by ${s.user.name} for ${e.make} (${e.regNo}) — hire stops at 17:00 today unless RGS replies`,
-      titleAr: `طلب إنهاء إيجار ${e.regNo} — يتوقف الإيجار الساعة 17:00 اليوم`,
+      title: `Off-hire requested by ${s.user.name} for ${e.make} (${e.regNo}): hire stops at 17:00 today unless RGS replies`,
+      titleAr: `طلب إنهاء إيجار ${e.regNo}: يتوقف الإيجار الساعة 17:00 اليوم`,
       detail: `Reason: ${reason}. Saves about SAR ${Math.round(burnPerDay(e)).toLocaleString("en-US")} a day.`,
       entity: "Equipment", entityRef: e.id, href: "/equipment",
       undo: [{ model: "outboxMessage", id: msg.id, op: "delete" }],

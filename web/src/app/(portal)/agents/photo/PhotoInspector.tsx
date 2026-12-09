@@ -22,17 +22,17 @@ export function PhotoInspector({ demos, sites, lang, live, restricted }: { demos
     start(async () => setRes(await inspectPhoto(fd)));
   };
 
-  if (restricted) return <div className="rounded-xl border border-restricted/40 bg-restricted/10 p-4 text-sm">{L("Photos are not processed on restricted terminals — cameras are not allowed in these areas. Use the restricted-site ledger (portal, Ex reader, paper log).", "لا تتم معالجة الصور في الأجهزة المقيدة. استخدم سجل المواقع المقيدة.")}</div>;
+  if (restricted) return <div className="rounded-xl border border-restricted/40 bg-restricted/10 p-4 text-sm">{L("Photos are not processed on restricted terminals: cameras are not allowed in these areas. Use the restricted-site ledger (portal, Ex reader, paper log).", "لا تتم معالجة الصور في الأجهزة المقيدة. استخدم سجل المواقع المقيدة.")}</div>;
 
   return (
     <div className="grid gap-6 xl:grid-cols-[380px_1fr]">
       <div className="space-y-4">
         <label className="block text-sm">{L("Site", "الموقع")}
-          <select value={site} onChange={(e) => setSite(e.target.value)} className="mt-1 w-full rounded-md border border-line px-2 py-1.5">{sites.map((s) => <option key={s.id} value={s.id}>{s.code} · {s.name}</option>)}</select>
+          <select value={site} onChange={(e) => setSite(e.target.value)} className="mt-1 w-full rounded-md border border-line px-2 py-1.5">{sites.map((s) => <option key={s.id} value={s.id}>{s.code}, {s.name}</option>)}</select>
         </label>
         <div className="rounded-xl border border-dashed border-line bg-white p-4">
           <div className="text-sm font-medium">{L("Upload a photo", "ارفع صورة")}</div>
-          <p className="text-xs text-muted">{live ? L("Live vision model (in-Kingdom endpoint).", "نموذج رؤية مباشر.") : L("Live vision is off on this demo (no API key) — use the samples below for the full flow.", "الرؤية المباشرة غير مفعلة — استخدم العينات.")}</p>
+          <p className="text-xs text-muted">{live ? L("Live vision model (in-Kingdom endpoint).", "نموذج رؤية مباشر.") : L("Live vision is off on this demo (no API key): use the samples below for the full flow.", "الرؤية المباشرة غير مفعلة: استخدم العينات.")}</p>
           <input type="file" accept="image/jpeg,image/png,image/webp" className="mt-2 text-xs" disabled={pending}
             onChange={(e) => { const f = e.target.files?.[0]; if (!f) return; const fd = new FormData(); fd.set("photo", f); run(fd, URL.createObjectURL(f)); }} />
         </div>
@@ -61,7 +61,7 @@ export function PhotoInspector({ demos, sites, lang, live, restricted }: { demos
               {pending && <div className="absolute inset-0 flex items-center justify-center bg-black/40 text-white"><span className="animate-pulse">{L("Agent is looking…", "الوكيل يفحص…")}</span></div>}
               {res?.detections?.map((d, i) => d.box && (
                 <div key={i} className="absolute rounded border-2" style={{ left: `${d.box[0] * 100}%`, top: `${d.box[1] * 100}%`, width: `${d.box[2] * 100}%`, height: `${d.box[3] * 100}%`, borderColor: SEV[d.severity] }}>
-                  <span className={`absolute left-0 whitespace-nowrap rounded px-1 text-[11px] font-semibold text-white ${d.box[1] < 0.06 ? "top-0" : "-top-5"}`} style={{ background: SEV[d.severity] }}>{i + 1} · {KIND[d.kind]?.[ar ? 1 : 0]}</span>
+                  <span className={`absolute left-0 whitespace-nowrap rounded px-1 text-[11px] font-semibold text-white ${d.box[1] < 0.06 ? "top-0" : "-top-5"}`} style={{ background: SEV[d.severity] }}>{i + 1}, {KIND[d.kind]?.[ar ? 1 : 0]}</span>
                 </div>
               ))}
             </div>
@@ -76,7 +76,7 @@ export function PhotoInspector({ demos, sites, lang, live, restricted }: { demos
                   <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold text-white" style={{ background: SEV[o.detection.severity] }}>{i + 1}</span>
                   <div className="min-w-0 flex-1 text-sm">
                     <div className="font-medium">{o.detection.label}</div>
-                    <div className="text-xs text-muted">{KIND[o.detection.kind]?.[ar ? 1 : 0]} · {o.detection.severity.toLowerCase()} · {Math.round(o.detection.confidence * 100)}%{o.detection.suggestion && ` · ${o.detection.suggestion}`}</div>
+                    <div className="text-xs text-muted">{KIND[o.detection.kind]?.[ar ? 1 : 0]}, {o.detection.severity.toLowerCase()}, {Math.round(o.detection.confidence * 100)}%{o.detection.suggestion && `, ${o.detection.suggestion}`}</div>
                     <div className={`mt-1 ${o.actionId && undone.has(o.actionId) ? "text-muted line-through" : "text-tgreen-strong"}`}>→ {o.did} {o.href && <Link href={o.href} className="text-brand">{L("open", "فتح")}</Link>}</div>
                   </div>
                   {o.actionId && !undone.has(o.actionId) && (

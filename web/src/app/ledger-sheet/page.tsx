@@ -17,9 +17,9 @@ export default async function Sheet({ searchParams }: { searchParams: Promise<{ 
     <div className="mx-auto max-w-[210mm] bg-white p-6 text-[11px] text-black print:p-0">
       <div className="mb-3 flex items-start justify-between border-b-2 border-black pb-2">
         <div>
-          <div className="text-lg font-bold">RGS — Paper tag log · سجل البطاقات الورقي</div>
-          <div>{z.site.contract.client.name} · {z.site.code} · <b>{z.code}</b> — {z.name}</div>
-          <div className="mt-1 font-semibold">NO ELECTRONICS ZONE — fill by hand with the pen provided. Scan this sheet at the gate cabin on exit. · منطقة يمنع فيها الأجهزة</div>
+          <div className="text-lg font-bold">RGS: Paper tag log, سجل البطاقات الورقي</div>
+          <div>{z.site.contract.client.name}, {z.site.code}, <b>{z.code}</b>: {z.name}</div>
+          <div className="mt-1 font-semibold">NO ELECTRONICS ZONE: fill by hand with the pen provided. Scan this sheet at the gate cabin on exit., منطقة يمنع فيها الأجهزة</div>
         </div>
         <div className="text-end"><div className="[&_svg]:h-10 [&_svg]:w-48" dangerouslySetInnerHTML={{ __html: code128Svg(sheet, 40, 1) }} /><div className="font-mono">{sheet}</div><div className="mt-1 print:hidden"><PrintButton label="Print" className="" /></div></div>
       </div>
@@ -33,7 +33,7 @@ export default async function Sheet({ searchParams }: { searchParams: Promise<{ 
           {Array.from({ length: 4 }).map((_, i) => <tr key={`b${i}`}><td className="border border-black px-1">+</td><td className="border border-black px-1 h-6" colSpan={1}>____-____-___-____</td><td className="border border-black" /><td className="border border-black" /><td className="border border-black" /><td className="border border-black" /><td className="border border-black" /></tr>)}
         </tbody>
       </table>
-      <div className="mt-3 grid grid-cols-2 gap-6"><div>Permit holder signature: ______________ time out: _____</div><div>Gate cabin: sheet scanned by ______________ — the tag-reader agent reads it, matches it to the register and seals the reads; uncertain digits go to the supervisor.</div></div>
+      <div className="mt-3 grid grid-cols-2 gap-6"><div>Permit holder signature: ______________ time out: _____</div><div>Gate cabin: sheet scanned by ______________: the tag-reader agent reads it, matches it to the register and seals the reads; uncertain digits go to the supervisor.</div></div>
     </div>
   );
 }

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Users } from "lucide-react";
 import { prisma } from "@/lib/db";
 import { requireSession, visibleSiteIds, isClient } from "@/lib/session";
-import { tr } from "@/lib/i18n";
+import { tr, none } from "@/lib/i18n";
 import { evaluate, certEn, certAr } from "@/lib/eligibility";
 import { maskId, canSeePII } from "@/lib/mask";
 import { Btn, Card, Kpi, PageHeader, Pill, Table, Td, fmtDate } from "@/components/ui";
@@ -79,9 +79,9 @@ export default async function Workforce({ searchParams }: { searchParams: Promis
               <Td>{w.trade.replaceAll("_", " ").toLowerCase()}</Td>
               {!isClient(s) && <Td>{w.nationality}{w.saudi && <> <Pill tone="good">{ar ? "سعودي" : "Saudi"}</Pill></>}</Td>}
               {!isClient(s) && <Td className="font-mono text-xs">{maskId(w.iqamaNo, s)}</Td>}
-              <Td>{st?.code ?? "—"}</Td>
-              <Td>{e ? <Pill tone={TONE[e.status]}>{e.status === "GREEN" ? (ar ? "مؤهل" : "Eligible") : e.status === "AMBER" ? (ar ? "تحذير" : "Warning") : (ar ? "غير مؤهل" : "Ineligible")}</Pill> : "—"}{!isClient(s) && e && e.reasons[0] && <div className="text-[11px] text-muted">{ar ? e.reasons[0].ar : e.reasons[0].en}</div>}</Td>
-              {!isClient(s) && <Td className="text-xs">{next ? `${ar ? certAr(next.type) : certEn(next.type)} · ${fmtDate(next.expiresAt, s.lang)}` : "—"}{expired > 0 && <div className="text-[11px] text-tred">{expired} {ar ? "منتهية" : "expired"}</div>}</Td>}
+              <Td>{st?.code ?? none(s.lang)}</Td>
+              <Td>{e ? <Pill tone={TONE[e.status]}>{e.status === "GREEN" ? (ar ? "مؤهل" : "Eligible") : e.status === "AMBER" ? (ar ? "تحذير" : "Warning") : (ar ? "غير مؤهل" : "Ineligible")}</Pill> : none(s.lang)}{!isClient(s) && e && e.reasons[0] && <div className="text-[11px] text-muted">{ar ? e.reasons[0].ar : e.reasons[0].en}</div>}</Td>
+              {!isClient(s) && <Td className="text-xs">{next ? `${ar ? certAr(next.type) : certEn(next.type)}, ${fmtDate(next.expiresAt, s.lang)}` : none(s.lang)}{expired > 0 && <div className="text-[11px] text-tred">{expired} {ar ? "منتهية" : "expired"}</div>}</Td>}
             </tr>
           ))}
         </Table>

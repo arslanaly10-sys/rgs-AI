@@ -3,7 +3,7 @@ import { Plus, QrCode } from "lucide-react";
 import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/db";
 import { requireSession, visibleSiteIds } from "@/lib/session";
-import { tr, label } from "@/lib/i18n";
+import { tr, label, none } from "@/lib/i18n";
 import { Btn, Card, PageHeader, Pill, Table, Td, TagPill, fmtDate, Empty } from "@/components/ui";
 
 export default async function Scaffolds({ searchParams }: { searchParams: Promise<{ site?: string; tag?: string; status?: string; q?: string }> }) {
@@ -44,7 +44,7 @@ export default async function Scaffolds({ searchParams }: { searchParams: Promis
           {["GREEN", "YELLOW", "RED", "NONE"].map((c) => <Link key={c} href={q("tag", sp.tag === c ? undefined : c)} className={sp.tag === c ? "ring-2 ring-brand rounded" : ""}><TagPill color={c} text={label(c, s.lang)} /></Link>)}
           <form className="ms-auto"><input name="q" defaultValue={sp.q} placeholder={t("search")} className="rounded-md border border-line px-2 py-1" />{sp.site && <input type="hidden" name="site" value={sp.site} />}</form>
         </div>
-        {list.length === 0 ? <Empty>—</Empty> : (
+        {list.length === 0 ? <Empty>{none(s.lang)}</Empty> : (
           <Table head={[t("tag"), t("site"), t("type"), t("location"), t("status"), t("tag"), t("expires"), ""]}>
             {list.map((x) => {
               const expired = x.inUse && x.tagExpiresAt && x.tagExpiresAt < now;

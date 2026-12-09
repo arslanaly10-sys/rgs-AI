@@ -21,7 +21,7 @@ export default async function Dependencies() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title={client ? L("Dependencies — what RGS needs from you", "الاعتماديات — ما تحتاجه RGS منكم") : L("Dependencies on the client", "الاعتماديات على العميل")}
+        title={client ? L("Dependencies: what RGS needs from you", "الاعتماديات: ما تحتاجه RGS منكم") : L("Dependencies on the client", "الاعتماديات على العميل")}
         sub={L(
           "Isolations, permits, gate passes, scope freezes and steel releases that RGS cannot start without. Mark one done and the escalation agent re-plans tomorrow's crews within minutes; while it is late, standby time is logged so the cost of waiting is visible to both sides.",
           "العزل والتصاريح وتصاريح البوابة وتجميد النطاق. عند إنجاز أحدها يعيد الوكيل تخطيط الطواقم خلال دقائق، وأثناء التأخير تُسجل ساعات الانتظار.",
@@ -34,7 +34,7 @@ export default async function Dependencies() {
         <Kpi label={L("Third parties", "أطراف ثالثة")} value={String(third.length)} sub={L("MEP, EPC, utilities", "المقاولون الآخرون")} />
       </div>
       <Card title={client ? L("Owed by your team", "مطلوبة من فريقكم") : L("Owed by the client", "مطلوبة من العميل")}>
-        {mine.length ? <CommitmentTable rows={mine} lang={s.lang} canAct={canAct} /> : <Empty>{L("Nothing outstanding — thank you.", "لا شيء معلق — شكراً لكم.")}</Empty>}
+        {mine.length ? <CommitmentTable rows={mine} lang={s.lang} canAct={canAct} /> : <Empty>{L("Nothing outstanding: thank you.", "لا شيء معلق: شكراً لكم.")}</Empty>}
       </Card>
       {third.length > 0 && (
         <Card title={L("Owed by third parties", "مطلوبة من أطراف ثالثة")}>

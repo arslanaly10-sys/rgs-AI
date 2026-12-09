@@ -29,7 +29,7 @@ export const PKG_STATUS: Record<string, { en: string; ar: string; tone: "neutral
   PERMIT_PENDING: { en: "Awaiting permit", ar: "بانتظار التصريح", tone: "warn" },
   IN_PROGRESS: { en: "In progress", ar: "قيد التنفيذ", tone: "info" },
   QA_HOLD: { en: "QA hold point", ar: "نقطة توقف للجودة", tone: "bad" },
-  COMPLETED: { en: "Completed — awaiting handover", ar: "مكتمل — بانتظار التسليم", tone: "warn" },
+  COMPLETED: { en: "Completed: awaiting handover", ar: "مكتمل: بانتظار التسليم", tone: "warn" },
   HANDED_OVER: { en: "Handed over", ar: "تم التسليم", tone: "good" },
 };
 export const PKG_FLOW = ["PLANNED", "PERMIT_PENDING", "IN_PROGRESS", "QA_HOLD", "COMPLETED", "HANDED_OVER"];
@@ -53,11 +53,11 @@ export function itpFor(service: ServiceLine, system: string): T[] {
   if (service === "FIREPROOFING") {
     const intu = /intumescent|epoxy/i.test(system);
     return [
-      { kind: "SURFACE_PREP", name: "Blast cleaning & surface profile", nameAr: "التنظيف بالسفع وخشونة السطح", criteria: "Sa 2½, profile 50–75 µm, salts < 20 mg/m²", hold: true, witness: true },
+      { kind: "SURFACE_PREP", name: "Blast cleaning & surface profile", nameAr: "التنظيف بالسفع وخشونة السطح", criteria: "Sa 2½, profile 50 to 75 µm, salts < 20 mg/m²", hold: true, witness: true },
       { kind: "PRIMER", name: "Primer dry film thickness", nameAr: "سماكة طبقة البرايمر الجافة", criteria: "≥ 75 µm DFT, cured per data sheet" },
       intu
         ? { kind: "CARBON_MESH", name: "Reinforcement mesh at edges & flanges", nameAr: "شبكة التسليح عند الحواف", criteria: "Mesh embedded at mid-thickness where specified" }
-        : { kind: "MESH", name: "Galvanised mesh & pins", nameAr: "شبكة مجلفنة ومسامير التثبيت", criteria: "Mesh fixed at 300 mm centres, 10–15 mm stand-off" },
+        : { kind: "MESH", name: "Galvanised mesh & pins", nameAr: "شبكة مجلفنة ومسامير التثبيت", criteria: "Mesh fixed at 300 mm centres, 10 to 15 mm stand-off" },
       { kind: "DFT", name: intu ? "Intumescent thickness (gauge)" : "Cementitious thickness (pin gauge)", nameAr: "قياس سماكة طبقة الحماية", criteria: intu ? "≥ 6.5 mm (rating per manufacturer table)" : "≥ 32 mm for the specified fire rating", hold: true, witness: true },
       { kind: "ADHESION", name: "Adhesion / bond test", nameAr: "اختبار الالتصاق", criteria: intu ? "Pull-off ≥ 1.5 MPa" : "Bond ≥ 10 kPa, no hollow areas on tap test" },
       { kind: "TOPCOAT", name: "Topcoat & sealing at terminations", nameAr: "الطبقة النهائية وإحكام النهايات", criteria: "Topcoat continuous, terminations chamfered and sealed" },

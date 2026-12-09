@@ -47,7 +47,7 @@ export default async function Channels({ searchParams }: { searchParams: Promise
         <div className="mx-auto w-full max-w-[560px]">
           <div className="overflow-hidden rounded-[28px] border-[10px] border-ink shadow-xl">
             <div className="flex items-center gap-2 px-4 py-3 text-white" style={{ background: ch.color }}>
-              <KindIcon kind={cur?.channel ?? "WHATSAPP"} className="h-5 w-5" /><div className="min-w-0"><div className="truncate font-semibold">{cur?.name ?? L("New conversation", "محادثة جديدة")}</div><div className="text-[11px] opacity-80">{ch.en} · {L("RGS agent answers 24/7", "وكيل RGS يرد على مدار الساعة")}</div></div>
+              <KindIcon kind={cur?.channel ?? "WHATSAPP"} className="h-5 w-5" /><div className="min-w-0"><div className="truncate font-semibold">{cur?.name ?? L("New conversation", "محادثة جديدة")}</div><div className="text-[11px] opacity-80">{ch.en}, {L("RGS agent answers 24/7", "وكيل RGS يرد على مدار الساعة")}</div></div>
             </div>
             <div className="h-[440px] space-y-2 overflow-auto p-3" style={{ background: ch.bg }}>
               {conv.map((m) => (
@@ -67,7 +67,7 @@ export default async function Channels({ searchParams }: { searchParams: Promise
               <Composer key={sel} personas={personas} photos={photos} defaultAs={client ? s.user.id : personas.some((p) => p.id === sel?.split(":")[1]) ? sel!.split(":")[1] : "u-sup"} defaultChannel={cur?.channel ?? "WHATSAPP"} chips={chips} lang={s.lang} />
             </div>
           </div>
-          <p className="mt-3 text-center text-xs text-muted">{L("Real channels connect through signed webhooks: POST /api/hooks/whatsapp · /teams · /email (WhatsApp Business Cloud API, Teams bot, inbound email).", "تتصل القنوات الحقيقية عبر Webhooks موقعة.")}</p>
+          <p className="mt-3 text-center text-xs text-muted">{L("Real channels connect through signed webhooks: POST /api/hooks/whatsapp, /teams, /email (WhatsApp Business Cloud API, Teams bot, inbound email).", "تتصل القنوات الحقيقية عبر Webhooks موقعة.")}</p>
         </div>
       </div>
     </div>

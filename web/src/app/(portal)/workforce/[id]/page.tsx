@@ -6,6 +6,7 @@ import { evaluate, certEn, certAr } from "@/lib/eligibility";
 import { maskId, canSeeMedicalDetail, canSeePII } from "@/lib/mask";
 import { setBiometricConsent } from "@/app/actions/ops";
 import { Btn, Card, PageHeader, Pill, Table, Td, fmtDate } from "@/components/ui";
+import { none } from "@/lib/i18n";
 
 const TONE = { GREEN: "good", AMBER: "warn", RED: "bad" } as const;
 
@@ -23,7 +24,7 @@ export default async function WorkerProfile({ params }: { params: Promise<{ id: 
 
   return (
     <>
-      <PageHeader title={ar ? w.nameAr : w.name} sub={`${w.empNo} · ${w.trade.replaceAll("_", " ").toLowerCase()} · ${w.nationality}`} actions={<>{!isClient(s) && <Btn href={`/workforce/${w.id}/badge`} variant="secondary">{ar ? "طباعة بطاقة الهوية (RFID / باركود / QR)" : "Print ID badge (RFID / barcode / QR)"}</Btn>}{isHR && <Btn href={`/assistant/extract?worker=${w.id}`} variant="secondary"><ScanLine className="h-4 w-4" />{ar ? "إضافة شهادة من صورة (ذكاء اصطناعي)" : "Add certificate from image (AI)"}</Btn>}</>} />
+      <PageHeader title={ar ? w.nameAr : w.name} sub={`${w.empNo}, ${w.trade.replaceAll("_", " ").toLowerCase()}, ${w.nationality}`} actions={<>{!isClient(s) && <Btn href={`/workforce/${w.id}/badge`} variant="secondary">{ar ? "طباعة بطاقة الهوية (RFID / باركود / QR)" : "Print ID badge (RFID / barcode / QR)"}</Btn>}{isHR && <Btn href={`/assistant/extract?worker=${w.id}`} variant="secondary"><ScanLine className="h-4 w-4" />{ar ? "إضافة شهادة من صورة (ذكاء اصطناعي)" : "Add certificate from image (AI)"}</Btn>}</>} />
       <div className="grid gap-4 lg:grid-cols-3">
         <div className="space-y-4 lg:col-span-2">
           <Card title={ar ? "الأهلية حسب الموقع (قواعد ثابتة)" : "Eligibility by site (deterministic rules)"}>
@@ -35,7 +36,7 @@ export default async function WorkerProfile({ params }: { params: Promise<{ id: 
                     <Td className="font-medium">{st.code}{st.offshore && <div className="text-[11px] text-muted">{ar ? "بحري" : "offshore"}</div>}</Td>
                     <Td className="text-xs">{st.requiredCerts.map((c) => (ar ? certAr(c) : certEn(c))).join(", ")}</Td>
                     <Td><Pill tone={TONE[e.status]}>{e.status === "GREEN" ? (ar ? "مؤهل" : "Eligible") : e.status === "AMBER" ? (ar ? "تحذير" : "Warning") : (ar ? "محظور" : "Blocked")}</Pill></Td>
-                    <Td className="text-xs text-muted">{e.reasons.map((r) => (ar ? r.ar : r.en)).join(" · ") || "—"}</Td>
+                    <Td className="text-xs text-muted">{e.reasons.map((r) => (ar ? r.ar : r.en)).join(", ") || none(s.lang)}</Td>
                   </tr>
                 );
               })}
@@ -59,7 +60,7 @@ export default async function WorkerProfile({ params }: { params: Promise<{ id: 
           </Card>
           <Card title={ar ? "سجل الطواقم" : "Crew history"}>
             <ul className="divide-y divide-line text-sm">
-              {w.crew.map((c) => <li key={c.id} className="flex justify-between py-1.5"><span>{c.site.code} · {ar ? c.site.nameAr : c.site.name}</span><span className="text-muted">{fmtDate(c.date, s.lang)}</span></li>)}
+              {w.crew.map((c) => <li key={c.id} className="flex justify-between py-1.5"><span>{c.site.code}, {ar ? c.site.nameAr : c.site.name}</span><span className="text-muted">{fmtDate(c.date, s.lang)}</span></li>)}
             </ul>
           </Card>
         </div>
@@ -90,7 +91,7 @@ export default async function WorkerProfile({ params }: { params: Promise<{ id: 
                 {ar ? "يُخزَّن قالب رقمي فقط، لا صورة. بديل غير حيوي (بطاقة + رقم سري) متاح دائمًا. يُحذف القالب عند انتهاء الخدمة." : "Only a template is stored, never an image. A non-biometric fallback (badge + PIN) is always available. Templates are deleted on exit."}
               </div>
             </div>
-            <div className="mt-3 text-sm">{activeConsent ? <Pill tone="good">{ar ? "موافقة صريحة منذ" : "Explicit consent since"} {fmtDate(activeConsent.givenAt, s.lang)}</Pill> : <Pill>{ar ? "لا توجد موافقة — يستخدم البطاقة والرقم السري" : "No consent — uses badge + PIN"}</Pill>}</div>
+            <div className="mt-3 text-sm">{activeConsent ? <Pill tone="good">{ar ? "موافقة صريحة منذ" : "Explicit consent since"} {fmtDate(activeConsent.givenAt, s.lang)}</Pill> : <Pill>{ar ? "لا توجد موافقة: يستخدم البطاقة والرقم السري" : "No consent: uses badge + PIN"}</Pill>}</div>
             {isHR && s.tier === "RESTRICTED" && (
               <form action={setBiometricConsent.bind(null, w.id, !activeConsent)} className="mt-3">
                 <Btn variant={activeConsent ? "secondary" : "primary"}>{activeConsent ? (ar ? "تسجيل سحب الموافقة" : "Record consent withdrawal") : (ar ? "تسجيل الموافقة الصريحة" : "Record explicit consent")}</Btn>

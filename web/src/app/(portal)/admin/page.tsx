@@ -5,6 +5,7 @@ import { requireSession, isClient } from "@/lib/session";
 import { inviteUser, setUserActive, setClientRole, resetDemo } from "@/app/actions/admin";
 import { Btn, Card, PageHeader, Pill, Table, Td } from "@/components/ui";
 import { AdminTabs } from "./AdminTabs";
+import { none } from "@/lib/i18n";
 
 const CLIENT_ROLES = [["viewer", "Viewer", "مشاهد"], ["approver", "Approver", "معتمِد"], ["requester", "Requester", "مقدم طلبات"], ["finance", "Finance (invoices)", "المالية (الفواتير)"], ["site_inspector", "Site inspector (terminal co-sign)", "مفتش موقع (توقيع مشترك)"]] as const;
 const RGS_ROLES = ["SUPERVISOR", "INSPECTOR", "HR", "STOREKEEPER", "RGS_MANAGER"];
@@ -20,7 +21,7 @@ export default async function Admin() {
   return (
     <>
       <PageHeader title={ar ? "الإدارة" : "Administration"}
-        sub={client ? (ar ? `إدارة مستخدمي ${s.user.org.name} — يتحكم مسؤول العميل في مستخدميه` : `Manage ${s.user.org.name} users — the client admin controls their own people`) : (ar ? "المستخدمون والأجهزة والمزامنة" : "Users, devices and sync")}
+        sub={client ? (ar ? `إدارة مستخدمي ${s.user.org.name}: يتحكم مسؤول العميل في مستخدميه` : `Manage ${s.user.org.name} users: the client admin controls their own people`) : (ar ? "المستخدمون والأجهزة والمزامنة" : "Users, devices and sync")}
         actions={!client ? <form action={resetDemo}><Btn variant="secondary"><RotateCcw className="h-4 w-4" />{ar ? "إعادة ضبط بيانات العرض" : "Reset demo data"}</Btn></form> : undefined} />
       <AdminTabs active="users" ar={ar} client={client} />
       {canEdit && (
@@ -57,7 +58,7 @@ export default async function Admin() {
                 ) : <div className="mt-1 text-xs text-muted">{u.clientRole}</div>)}
               </Td>
               <Td className="font-mono text-xs">{u.badgeId}</Td>
-              <Td className="text-xs">{u.siteIds.join(", ") || "—"}</Td>
+              <Td className="text-xs">{u.siteIds.join(", ") || none(s.lang)}</Td>
               <Td><Pill tone={u.active ? "good" : "neutral"}>{u.active ? (ar ? "نشط" : "active") : (ar ? "معطل" : "inactive")}</Pill></Td>
               <Td>{canEdit && u.id !== s.user.id && <form action={setUserActive.bind(null, u.id, !u.active)}><Btn variant="ghost">{u.active ? (ar ? "تعطيل" : "Deactivate") : (ar ? "تفعيل" : "Reactivate")}</Btn></form>}</Td>
             </tr>

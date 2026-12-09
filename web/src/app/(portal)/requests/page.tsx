@@ -4,6 +4,7 @@ import { requireSession, visibleSiteIds, isClient } from "@/lib/session";
 import { commentRequest, createServiceRequest, setRequestStatus } from "@/app/actions/ops";
 import { Btn, Card, Empty, Kpi, PageHeader, Pill, fmtDateTime } from "@/components/ui";
 import { SERVICES, SERVICE_ORDER } from "@/lib/services";
+import { none } from "@/lib/i18n";
 
 const KIND: Record<string, { en: string; ar: string; tone: "info" | "warn" | "bad" | "neutral" }> = {
   NEW_SCAFFOLD: { en: "New scaffold", ar: "سقالة جديدة", tone: "info" },
@@ -46,7 +47,7 @@ export default async function Requests() {
         <Kpi label={L("Open", "مفتوحة")} value={String(count("OPEN"))} tone={count("OPEN") ? "warn" : "good"} />
         <Kpi label={L("In progress", "قيد التنفيذ")} value={String(count("ACCEPTED"))} />
         <Kpi label={L("Closed", "مغلقة")} value={String(count("CLOSED"))} tone="good" />
-        <Kpi label={L("Response SLA met", "الالتزام بزمن الاستجابة")} value={responded.length ? `${Math.round((onTime / responded.length) * 100)}%` : "—"} sub={`${L("avg", "متوسط")} ${avgResp.toFixed(1)} h`} tone={onTime === responded.length ? "good" : "warn"} />
+        <Kpi label={L("Response SLA met", "الالتزام بزمن الاستجابة")} value={responded.length ? `${Math.round((onTime / responded.length) * 100)}%` : none(s.lang)} sub={`${L("avg", "متوسط")} ${avgResp.toFixed(1)} h`} tone={onTime === responded.length ? "good" : "warn"} />
         <Kpi label={L("SLA breaches", "تجاوزات الاتفاقية")} value={String(breaches)} tone={breaches ? "bad" : "good"} />
       </div>
 
@@ -81,7 +82,7 @@ export default async function Requests() {
                       {r.workOrderNo && <span className="font-mono text-[11px] text-muted">{r.workOrderNo}</span>}
                     </div>
                     <p className="mt-1 text-sm" dir="auto">{r.description}</p>
-                    <div className="text-xs text-muted">{users.get(r.createdById) ?? "—"} · {r.org.name} · {fmtDateTime(r.createdAt, s.lang)}</div>
+                    <div className="text-xs text-muted">{users.get(r.createdById) ?? none(s.lang)}, {r.org.name}, {fmtDateTime(r.createdAt, s.lang)}</div>
                     {comments.length > 0 && (
                       <ul className="mt-2 space-y-1 border-s-2 border-line ps-3">
                         {comments.map((c, i) => <li key={i} className="text-xs"><b>{c.by}</b> <span className="text-muted">({c.org}, {fmtDateTime(new Date(c.at), s.lang)})</span> <span dir="auto">{c.text}</span></li>)}
@@ -95,12 +96,12 @@ export default async function Requests() {
                     )}
                   </div>
                   <div className="text-xs">
-                    <div className="text-muted">{L("Response SLA", "زمن الاستجابة")} · {r.slaHours} h</div>
+                    <div className="text-muted">{L("Response SLA", "زمن الاستجابة")}, {r.slaHours} h</div>
                     {x.open ? (
                       x.breached ? <Pill tone="bad">{L(`Breached by ${Math.round(-x.left)} h`, `متجاوز بـ ${Math.round(-x.left)} ساعة`)}</Pill> : <Pill tone="warn">{L(`${Math.round(x.left)} h left`, `متبقٍ ${Math.round(x.left)} ساعة`)}</Pill>
                     ) : r.acceptedAt ? (
                       <Pill tone={x.breached ? "bad" : "good"}>{L(`Responded in ${x.h.toFixed(1)} h`, `استجيب خلال ${x.h.toFixed(1)} ساعة`)}</Pill>
-                    ) : <span className="text-muted">—</span>}
+                    ) : <span className="text-muted">{none(s.lang)}</span>}
                     {r.closedAt && <div className="mt-1 text-muted">{L("Closed", "أغلق")} {fmtDateTime(r.closedAt, s.lang)}</div>}
                   </div>
                   <div className="flex flex-col items-start gap-1">

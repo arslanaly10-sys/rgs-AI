@@ -194,12 +194,12 @@ export function Sidebar({
   );
   const accountCard = (compact: boolean) => (
     <div className={`border-t border-white/10 ${compact ? "flex flex-col items-center gap-2 py-3" : "p-3"}`}>
-      <div className={`flex items-center gap-2.5 ${compact ? "" : "rounded-lg bg-white/5 p-2"}`} title={compact ? `${account.name} · ${account.role}` : undefined}>
+      <div className={`flex items-center gap-2.5 ${compact ? "" : "rounded-lg bg-white/5 p-2"}`} title={compact ? `${account.name}, ${account.role}` : undefined}>
         <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-accent-strong text-xs font-semibold text-white" aria-hidden>{initials}</span>
         {!compact && (
           <div className="min-w-0 flex-1 text-xs">
             <div className="truncate font-medium text-white">{account.name}</div>
-            <div className="truncate text-white/60">{account.role} · {account.org}</div>
+            <div className="truncate text-white/60">{account.role}, {account.org}</div>
             <div className="truncate font-mono text-[11px] text-white/45">{account.ids}</div>
           </div>
         )}

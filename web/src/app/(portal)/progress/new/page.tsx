@@ -13,7 +13,7 @@ export default async function NewReport() {
       <PageHeader title={ar ? "التقرير اليومي للموقع" : "Daily site report"} sub={ar ? "الصور تُلتقط على الأجهزة المعتمدة فقط" : "Photos are captured on approved devices only"} />
       <Card>
         <form action={createReport} className="grid gap-4">
-          <label className="text-sm">{ar ? "الموقع" : "Site"}<select name="siteId" className={f}>{sites.map((x) => <option key={x.id} value={x.id}>{x.code} — {ar ? x.nameAr : x.name}</option>)}</select></label>
+          <label className="text-sm">{ar ? "الموقع" : "Site"}<select name="siteId" className={f}>{sites.map((x) => <option key={x.id} value={x.id}>{x.code}: {ar ? x.nameAr : x.name}</option>)}</select></label>
           <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
             <label className="text-sm">{ar ? "منصوبة م³" : "Erected m³"}<input name="erected" type="number" className={f} /></label>
             <label className="text-sm">{ar ? "مفكوكة م³" : "Dismantled m³"}<input name="dismantled" type="number" className={f} /></label>

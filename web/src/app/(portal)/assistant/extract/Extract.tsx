@@ -3,6 +3,7 @@ import { useActionState } from "react";
 import { Loader2, ScanLine } from "lucide-react";
 import { extractDocument, approveExtraction, type ExtractResult } from "@/app/actions/ai";
 import { AiBadge } from "@/components/Ai";
+import { none } from "@/lib/i18n";
 
 const CERTS = ["", "SCAFFOLDER_L1", "SCAFFOLDER_L2", "SCAFFOLD_INSPECTOR", "H2S", "CSE", "WORK_AT_HEIGHT", "PERMIT_RECEIVER", "OFFSHORE_BOSIET"];
 
@@ -37,10 +38,10 @@ export function Extract({ workerId, lang }: { workerId: string; lang: "en" | "ar
             <dl className="mt-3 grid grid-cols-3 gap-2 text-sm">
               <dt className="text-muted">{ar ? "نوع المستند" : "Document"}</dt><dd className="col-span-2">{d.docType}</dd>
               <dt className="text-muted">{ar ? "الاسم" : "Holder"}</dt><dd className="col-span-2">{d.holderName}</dd>
-              <dt className="text-muted">{ar ? "رقم الهوية" : "ID no."}</dt><dd className="col-span-2 font-mono">{d.idNumber || "—"}</dd>
+              <dt className="text-muted">{ar ? "رقم الهوية" : "ID no."}</dt><dd className="col-span-2 font-mono">{d.idNumber || none(lang)}</dd>
             </dl>
             <div className="mt-3 grid grid-cols-2 gap-2 text-sm">
-              <label>{ar ? "نوع الشهادة" : "Certificate type"}<select name="certType" defaultValue={d.certType} className="mt-1 w-full rounded border border-line px-2 py-1">{CERTS.map((c) => <option key={c} value={c}>{c || (ar ? "— بدون شهادة —" : "— not a certificate —")}</option>)}</select></label>
+              <label>{ar ? "نوع الشهادة" : "Certificate type"}<select name="certType" defaultValue={d.certType} className="mt-1 w-full rounded border border-line px-2 py-1">{CERTS.map((c) => <option key={c} value={c}>{c || (ar ? "(بدون شهادة)" : "(not a certificate)")}</option>)}</select></label>
               <label>{ar ? "رقم الشهادة" : "Certificate no."}<input name="certNumber" defaultValue={d.certNumber} className="mt-1 w-full rounded border border-line px-2 py-1" /></label>
               <label>{ar ? "تاريخ الإصدار" : "Issued"}<input type="date" name="issuedAt" defaultValue={d.issuedAt} className="mt-1 w-full rounded border border-line px-2 py-1" /></label>
               <label>{ar ? "تاريخ الانتهاء" : "Expires"}<input type="date" name="expiresAt" defaultValue={d.expiresAt} className="mt-1 w-full rounded border border-line px-2 py-1" /></label>

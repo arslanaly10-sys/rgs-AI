@@ -4,6 +4,7 @@ import { requireSession, isClient } from "@/lib/session";
 import { setDeviceRegistered } from "@/app/actions/admin";
 import { Btn, Card, PageHeader, Pill, Table, Td, fmtDateTime } from "@/components/ui";
 import { AdminTabs } from "../AdminTabs";
+import { none } from "@/lib/i18n";
 
 export default async function Devices() {
   const s = await requireSession();
@@ -21,8 +22,8 @@ export default async function Devices() {
             <tr key={d.id} className={d.registered ? "" : "bg-red-50/60"}>
               <Td><div className="font-mono text-xs">{d.id}</div><div className="text-xs text-muted">{d.name}</div></Td>
               <Td className="text-xs">{d.kind.replace("_", " ")}</Td>
-              <Td>{d.site?.code ?? "—"}</Td>
-              <Td className="text-xs">{d.exRating ?? "—"}</Td>
+              <Td>{d.site?.code ?? none(s.lang)}</Td>
+              <Td className="text-xs">{d.exRating ?? none(s.lang)}</Td>
               <Td>{d.mdm ? <Pill tone="good">MDM</Pill> : <Pill tone="bad">{ar ? "غير مُدار" : "unmanaged"}</Pill>}</Td>
               <Td className="text-xs">{fmtDateTime(d.lastSeen, s.lang)}</Td>
               <Td>{d.registered ? <Pill tone="good">{ar ? "مسجل" : "registered"}</Pill> : <Pill tone="bad">{ar ? "محظور" : "blocked"}</Pill>}</Td>
@@ -33,7 +34,7 @@ export default async function Devices() {
       </Card>
       {blocked.length > 0 && (
         <Card title={ar ? "محاولات اتصال محظورة" : "Blocked connection attempts"} className="mt-4">
-          <ul className="space-y-1 text-sm">{blocked.map((b) => <li key={b.id}><span className="font-mono text-xs">{b.entityId}</span> · {fmtDateTime(b.at, s.lang)} {b.badgeId && `· badge ${b.badgeId}`}</li>)}</ul>
+          <ul className="space-y-1 text-sm">{blocked.map((b) => <li key={b.id}><span className="font-mono text-xs">{b.entityId}</span>, {fmtDateTime(b.at, s.lang)} {b.badgeId && `(badge ${b.badgeId})`}</li>)}</ul>
         </Card>
       )}
     </>

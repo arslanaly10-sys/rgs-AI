@@ -7,6 +7,7 @@ import { Btn, Card, Kpi, PageHeader, Pill, Table, Td, fmtDateTime } from "@/comp
 import { Photo } from "@/components/Photo";
 import { insideNow } from "@/lib/access-db";
 import { accountFor, endMuster, startMuster } from "@/app/actions/access";
+import { none } from "@/lib/i18n";
 
 export default async function Access({ searchParams }: { searchParams: Promise<{ site?: string }> }) {
   const s = await requireSession();
@@ -27,7 +28,7 @@ export default async function Access({ searchParams }: { searchParams: Promise<{
   const muster = await prisma.muster.findFirst({ where: { siteId: site.id }, orderBy: { startedAt: "desc" } });
   const live = muster && !muster.endedAt ? muster : null;
   const pii = canSeePII(s) || (!client && s.tier === "COMMERCIAL" && ["ADMIN", "RGS_MANAGER", "SUPERVISOR", "HR"].includes(s.user.role));
-  const who = (w?: { name: string; empNo: string; trade: string } | null) => (w ? (pii ? w.name : `${w.empNo} · ${w.trade.replaceAll("_", " ").toLowerCase()}`) : L("Unregistered card", "بطاقة غير مسجلة"));
+  const who = (w?: { name: string; empNo: string; trade: string } | null) => (w ? (pii ? w.name : `${w.empNo}, ${w.trade.replaceAll("_", " ").toLowerCase()}`) : L("Unregistered card", "بطاقة غير مسجلة"));
   const allInside = Array.from(inside.entries()).flatMap(([z, l]) => l.map((x) => ({ ...x, zoneId: z })));
   const denied = events.filter((e) => e.result === "DENIED");
   const canOperate = ["ADMIN", "RGS_MANAGER", "SUPERVISOR", "HR", "CLIENT_INSPECTOR", "CLIENT_ADMIN"].includes(s.user.role);
@@ -36,20 +37,20 @@ export default async function Access({ searchParams }: { searchParams: Promise<{
 
   return (
     <>
-      <PageHeader title={L("Access control — restricted zones", "التحكم بالدخول — المناطق المقيّدة")} sub={L("RFID, barcode and QR badge readers at client gates and process areas. Rules check gate pass, induction, certificates, medical, crew roster, live permit, occupancy and anti-passback.", "قارئات بطاقات RFID والباركود وQR عند بوابات العميل ومناطق المعالجة. تتحقق القواعد من تصريح البوابة والتعريف والشهادات والطبي والطاقم والتصريح والسعة ومنع التمرير المزدوج.")}
+      <PageHeader title={L("Access control: restricted zones", "التحكم بالدخول: المناطق المقيّدة")} sub={L("RFID, barcode and QR badge readers at client gates and process areas. Rules check gate pass, induction, certificates, medical, crew roster, live permit, occupancy and anti-passback.", "قارئات بطاقات RFID والباركود وQR عند بوابات العميل ومناطق المعالجة. تتحقق القواعد من تصريح البوابة والتعريف والشهادات والطبي والطاقم والتصريح والسعة ومنع التمرير المزدوج.")}
         actions={<>{canOperate && <Btn href={`/kiosk/gate?zone=${siteZones.find((z) => z.level !== "GENERAL")?.id ?? siteZones[0].id}`}><ScanLine className="h-4 w-4" />{L("Open gate reader", "فتح قارئ البوابة")}</Btn>}<Btn href="/api/export/access" variant="secondary"><Download className="h-4 w-4" />{L("Access log CSV", "سجل الدخول CSV")}</Btn></>} />
       <div className="mb-4 flex flex-wrap gap-2">
         {sites.map((x) => <Link key={x.id} href={`/access?site=${x.id}`} className={`rounded-full border px-3 py-1 text-xs ${x.id === site.id ? "border-brand bg-brand text-white" : "border-line bg-white"}`}>{x.code}</Link>)}
       </div>
 
       {live ? (
-        <Card className="mb-4 border-red-300" title={`${L("MUSTER IN PROGRESS", "تجمع طوارئ جارٍ")} — ${site.code}`}
+        <Card className="mb-4 border-red-300" title={`${L("MUSTER IN PROGRESS", "تجمع طوارئ جارٍ")}: ${site.code}`}
           actions={canMuster ? <form action={endMuster.bind(null, live.id)}><Btn variant="danger">{L("End muster", "إنهاء التجمع")}</Btn></form> : undefined}>
           <div className="mb-3 flex flex-wrap items-center gap-6">
             <div><div className="text-xs text-muted">{L("Inside zones at alarm", "داخل المناطق عند الإنذار")}</div><div className="tabular text-3xl font-bold">{allInside.length}</div></div>
             <div><div className="text-xs text-muted">{L("Accounted for", "تم حصرهم")}</div><div className="tabular text-3xl font-bold text-green-700">{allInside.filter((x) => live.accountedIds.includes(x.workerId)).length}</div></div>
             <div><div className="text-xs text-muted">{L("MISSING", "مفقودون")}</div><div className="tabular text-3xl font-bold text-tred">{allInside.filter((x) => !live.accountedIds.includes(x.workerId)).length}</div></div>
-            <div className="text-xs text-muted">{live.reason} · {L("started", "بدأ")} {fmtDateTime(live.startedAt, s.lang)} · {live.startedBy}</div>
+            <div className="text-xs text-muted">{live.reason}, {L("started", "بدأ")} {fmtDateTime(live.startedAt, s.lang)}, {live.startedBy}</div>
           </div>
           <div className="grid gap-1 sm:grid-cols-2 lg:grid-cols-3">
             {allInside.map((x) => {
@@ -77,7 +78,7 @@ export default async function Access({ searchParams }: { searchParams: Promise<{
         <Kpi label={L("Inside controlled zones", "داخل المناطق الخاضعة للتحكم")} value={String(allInside.length)} />
         <Kpi label={L("Entries today", "دخول اليوم")} value={String(events.filter((e) => e.direction === "IN" && e.result === "GRANTED").length)} />
         <Kpi label={L("Denied today", "رفض اليوم")} value={String(denied.length)} tone={denied.length ? "warn" : "good"} />
-        <Kpi label={L("Readers online", "القارئات المتصلة")} value={`${siteZones.length}/${siteZones.length}`} tone="good" sub={Array.from(new Set(siteZones.map((z) => z.readerKind))).join(" · ")} />
+        <Kpi label={L("Readers online", "القارئات المتصلة")} value={`${siteZones.length}/${siteZones.length}`} tone="good" sub={Array.from(new Set(siteZones.map((z) => z.readerKind))).join(", ")} />
       </div>
 
       <div className="mb-4 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
@@ -86,12 +87,12 @@ export default async function Access({ searchParams }: { searchParams: Promise<{
           const pct = Math.min(100, (n / z.maxOccupancy) * 100);
           return (
             <section key={z.id} className="overflow-hidden rounded-lg border border-line bg-white">
-              <Photo src={z.photo} alt={z.name} className="h-32" caption={`${z.code} · ${z.readerKind}`} />
+              <Photo src={z.photo} alt={z.name} className="h-32" caption={`${z.code}, ${z.readerKind}`} />
               <div className="p-4">
                 <div className="flex items-start justify-between gap-2"><div className="font-medium">{ar ? z.nameAr : z.name}</div><Pill tone={LEVEL[z.level].tone}>{ar ? LEVEL[z.level].ar : LEVEL[z.level].en}</Pill></div>
                 <div className="mt-2 flex items-end justify-between"><span className="tabular text-2xl font-semibold">{n}<span className="text-sm font-normal text-muted"> / {z.maxOccupancy}</span></span><span className="text-xs text-muted">{L("inside now", "بالداخل الآن")}</span></div>
                 <div className="mt-1 h-2 rounded-full bg-gray-100"><div className={`h-2 rounded-full ${pct >= 100 ? "bg-tred" : pct > 80 ? "bg-tyellow" : "bg-tgreen"}`} style={{ width: `${pct}%` }} /></div>
-                <div className="mt-2 text-[11px] text-muted">{[...z.requiredCerts.map((c) => c.replaceAll("_", " ")), z.requiresPermit ? L("permit", "تصريح") : null].filter(Boolean).join(" · ") || L("gate pass + induction", "تصريح بوابة + تعريف")}</div>
+                <div className="mt-2 text-[11px] text-muted">{[...z.requiredCerts.map((c) => c.replaceAll("_", " ")), z.requiresPermit ? L("permit", "تصريح") : null].filter(Boolean).join(", ") || L("gate pass + induction", "تصريح بوابة + تعريف")}</div>
                 {canOperate && <Btn href={`/kiosk/gate?zone=${z.id}`} variant="ghost" className="mt-2 !px-0 text-xs">{L("Open reader", "فتح القارئ")}</Btn>}
               </div>
             </section>
@@ -101,7 +102,7 @@ export default async function Access({ searchParams }: { searchParams: Promise<{
 
       <div className="grid gap-4 lg:grid-cols-2">
         <Card title={L("Denied attempts today", "محاولات مرفوضة اليوم")}>
-          {denied.length === 0 ? <p className="text-sm text-muted">—</p> : (
+          {denied.length === 0 ? <p className="text-sm text-muted">{none(s.lang)}</p> : (
             <Table head={[L("Time", "الوقت"), L("Zone", "المنطقة"), L("Badge", "البطاقة"), L("Why", "السبب")]}>
               {denied.map((e) => <tr key={e.id}><Td className="whitespace-nowrap text-xs">{fmtDateTime(e.at, s.lang)}</Td><Td className="text-xs">{e.zone.code}</Td><Td className="text-xs">{who(e.worker)}<div className="font-mono text-[11px] text-muted">{e.credential} {e.raw}</div></Td><Td className="text-xs text-tred">{e.reasons.join("; ")}</Td></tr>)}
             </Table>

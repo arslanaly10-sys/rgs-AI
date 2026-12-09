@@ -17,14 +17,14 @@ export default async function Sync() {
   const latest = async (scaffoldId: string) => prisma.inspection.findFirst({ where: { scaffoldId }, orderBy: { signedAt: "desc" } });
   return (
     <>
-      <PageHeader title={ar ? "العمل دون اتصال والمزامنة" : "Offline operation & sync"} sub={ar ? "تستمر عُقد المواقع البحرية في العمل عند انقطاع الاتصال وتزامن لاحقًا" : "Offshore site nodes keep working when the link drops and sync later — conflicts never silently overwrite a tag decision"} />
+      <PageHeader title={ar ? "العمل دون اتصال والمزامنة" : "Offline operation & sync"} sub={ar ? "تستمر عُقد المواقع البحرية في العمل عند انقطاع الاتصال وتزامن لاحقًا" : "Offshore site nodes keep working when the link drops and sync later: conflicts never silently overwrite a tag decision"} />
       <AdminTabs active="sync" ar={ar} client={false} />
       {await Promise.all(sites.map(async (site) => {
         const queued = site.offlineQueue.filter((i) => !i.syncedAt && !i.conflict);
         const conflicts = site.offlineQueue.filter((i) => !i.syncedAt && i.conflict);
         const synced = site.offlineQueue.filter((i) => i.syncedAt);
         return (
-          <Card key={site.id} className="mb-4" title={`${site.code} — ${ar ? site.nameAr : site.name}`}
+          <Card key={site.id} className="mb-4" title={`${site.code}: ${ar ? site.nameAr : site.name}`}
             actions={
               <div className="flex gap-2">
                 <form action={setSiteOnline.bind(null, site.id, !site.online)}>
@@ -34,13 +34,13 @@ export default async function Sync() {
               </div>
             }>
             <div className="mb-3 flex items-center gap-2 text-sm">
-              {site.online ? <Pill tone="good"><Wifi className="h-3 w-3" />{ar ? "متصل" : "online"}</Pill> : <Pill tone="bad"><WifiOff className="h-3 w-3" />{ar ? "دون اتصال — تُحفظ التوقيعات في العقدة" : "offline — signatures stored on the site node"}</Pill>}
+              {site.online ? <Pill tone="good"><Wifi className="h-3 w-3" />{ar ? "متصل" : "online"}</Pill> : <Pill tone="bad"><WifiOff className="h-3 w-3" />{ar ? "دون اتصال: تُحفظ التوقيعات في العقدة" : "offline: signatures stored on the site node"}</Pill>}
               <span className="text-muted">{ar ? "عند الانقطاع: افتح سقالة في هذا الموقع كمفتش وقّع الفحص، فيُضاف إلى الطابور." : "While offline, sign an inspection here as the inspector and it joins this queue."}</span>
             </div>
             <div className="grid gap-3 lg:grid-cols-3">
               <div>
                 <h4 className="mb-1 text-xs font-semibold text-muted">{ar ? "في الطابور" : "Queued"} ({queued.length})</h4>
-                {queued.map((i) => { const p = i.payload as P; return <div key={i.id} className="mb-1 rounded border border-line p-2 text-xs"><Link className="font-mono text-brand underline" href={`/scaffolds/${p.scaffoldId}`}>{p.tagNo}</Link> <TagPill color={p.result} text={p.result} /><div className="text-muted">{fmtDateTime(new Date(p.signedAt), s.lang)} · {p.deviceId}</div></div>; })}
+                {queued.map((i) => { const p = i.payload as P; return <div key={i.id} className="mb-1 rounded border border-line p-2 text-xs"><Link className="font-mono text-brand underline" href={`/scaffolds/${p.scaffoldId}`}>{p.tagNo}</Link> <TagPill color={p.result} text={p.result} /><div className="text-muted">{fmtDateTime(new Date(p.signedAt), s.lang)}, {p.deviceId}</div></div>; })}
               </div>
               <div>
                 <h4 className="mb-1 text-xs font-semibold text-red-700">{ar ? "تعارضات" : "Conflicts"} ({conflicts.length})</h4>
@@ -65,7 +65,7 @@ export default async function Sync() {
               </div>
               <div>
                 <h4 className="mb-1 text-xs font-semibold text-muted">{ar ? "تمت المزامنة" : "Synced"} ({synced.length})</h4>
-                {synced.map((i) => { const p = i.payload as P; return <div key={i.id} className="mb-1 text-xs"><span className="font-mono">{p.tagNo}</span> · {fmtDateTime(i.syncedAt, s.lang)}</div>; })}
+                {synced.map((i) => { const p = i.payload as P; return <div key={i.id} className="mb-1 text-xs"><span className="font-mono">{p.tagNo}</span>, {fmtDateTime(i.syncedAt, s.lang)}</div>; })}
               </div>
             </div>
           </Card>

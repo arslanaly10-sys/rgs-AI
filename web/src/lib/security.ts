@@ -7,7 +7,7 @@ export function sessionSecret(): string {
   const s = process.env.SESSION_SECRET;
   if (s && s.length >= 32) return s;
   if (process.env.NODE_ENV === "production" && process.env.RGS_ALLOW_DEV_SECRET !== "1") throw new Error("SESSION_SECRET (32+ chars) must be set in production");
-  if (!warned) { warned = true; console.warn("[security] SESSION_SECRET not set — using the demo development secret"); }
+  if (!warned) { warned = true; console.warn("[security] SESSION_SECRET not set: using the demo development secret"); }
   return DEV_SECRET;
 }
 

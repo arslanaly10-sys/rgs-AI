@@ -34,7 +34,7 @@ export async function simulatePortal(zoneId: string) {
   const { s, z, tags } = await zoneFor(zoneId);
   const got = sample(tags, 6);
   const dev = `PORTAL-${z.code}`;
-  const batchId = await newBatch("GATE_PORTAL", z.siteId, z.id, { deviceId: dev, ref: `${dev} · exit lane`, by: "Fixed reader (no operator)", count: got.length, note: "Simulated crew exit through the portal antenna" });
+  const batchId = await newBatch("GATE_PORTAL", z.siteId, z.id, { deviceId: dev, ref: `${dev}, exit lane`, by: "Fixed reader (no operator)", count: got.length, note: "Simulated crew exit through the portal antenna" });
   await appendScans(got.map((t) => ({ tagId: t.id, raw: t.epc, method: "GATE_PORTAL", userName: "Fixed reader (no operator)", deviceId: dev, tier: "RESTRICTED", purpose: "AUDIT", result: "FOUND", zoneId: z.id, batchId, syncedAt: new Date() })));
   await prisma.assetTag.updateMany({ where: { id: { in: got.map((t) => t.id) } }, data: { lastScanAt: new Date() } });
   await audit(s, "PORTAL_READ", "ReadBatch", batchId, { zone: z.code, reads: got.length });
@@ -46,7 +46,7 @@ export async function dockExReader(zoneId: string) {
   const { s, z, tags } = await zoneFor(zoneId);
   const got = sample(tags, 8);
   const dev = `EXR-${z.siteId.toUpperCase()}-02`;
-  const batchId = await newBatch("EX_READER", z.siteId, z.id, { deviceId: dev, ref: `${dev} (ATEX/IECEx Zone 1, no camera, no radio)`, by: s.user.name, count: got.length, note: "Docked at gate cabin — offline reads synced" });
+  const batchId = await newBatch("EX_READER", z.siteId, z.id, { deviceId: dev, ref: `${dev} (ATEX/IECEx Zone 1, no camera, no radio)`, by: s.user.name, count: got.length, note: "Docked at gate cabin: offline reads synced" });
   const t0 = Date.now() - 3 * 3600000;
   await appendScans(got.map((t, i) => ({ tagId: t.id, raw: t.epc, method: "EX_READER", userId: s.user.id, userName: s.user.name, deviceId: dev, tier: "RESTRICTED", purpose: "INSPECTION", result: "FOUND", zoneId: z.id, batchId, syncedAt: new Date(), at: new Date(t0 + i * 900000) })));
   await audit(s, "EX_READER_SYNC", "ReadBatch", batchId, { zone: z.code, reads: got.length });
@@ -89,7 +89,7 @@ export async function uploadPaperLog(zoneId: string, form: FormData): Promise<vo
       reads = r.rows;
       how = "Live vision model";
     } catch (e) {
-      how = `AI unavailable (${aiErrorMessage(e)}) — scripted demo read`;
+      how = `AI unavailable (${aiErrorMessage(e)}): scripted demo read`;
     }
   }
   if (!reads.length) {
@@ -107,7 +107,7 @@ export async function uploadPaperLog(zoneId: string, form: FormData): Promise<vo
   const uncertain = rows.filter((x) => !x.tag || x.r.confidence < 0.7).length;
   const sheet = `PL-${z.siteId.toUpperCase()}-${String(Date.now()).slice(-4)}`;
   const batchId = await newBatch("PAPER_LOG", z.siteId, z.id, { ref: `Paper tag log sheet ${sheet}`, by: `Tag-reader agent (OCR) for ${s.user.name}`, count: rows.length, uncertain, status: uncertain ? "NEEDS_REVIEW" : "SYNCED", agent: true, note: `${how}. ${rows.filter((x) => x.corrected).length} digit(s) auto-corrected against the register.` });
-  await appendScans(rows.map((x) => ({ tagId: x.tag?.id ?? null, raw: x.r.tagNo, method: "PAPER_LOG", userId: s.user.id, userName: "Tag-reader agent", tier: "RESTRICTED", purpose: "AUDIT", result: x.tag ? "FOUND" : "UNKNOWN", zoneId: z.id, batchId, syncedAt: new Date(), note: [x.r.remark, x.corrected ? `auto-corrected → ${x.tag!.tagNo}` : "", x.ambiguous ? "ambiguous digit — confirm" : "", x.r.confidence < 0.7 ? `confidence ${Math.round(x.r.confidence * 100)}%` : ""].filter(Boolean).join(" · ") })));
+  await appendScans(rows.map((x) => ({ tagId: x.tag?.id ?? null, raw: x.r.tagNo, method: "PAPER_LOG", userId: s.user.id, userName: "Tag-reader agent", tier: "RESTRICTED", purpose: "AUDIT", result: x.tag ? "FOUND" : "UNKNOWN", zoneId: z.id, batchId, syncedAt: new Date(), note: [x.r.remark, x.corrected ? `auto-corrected → ${x.tag!.tagNo}` : "", x.ambiguous ? "ambiguous digit: confirm" : "", x.r.confidence < 0.7 ? `confidence ${Math.round(x.r.confidence * 100)}%` : ""].filter(Boolean).join(", ") })));
   await audit(s, "PAPER_LOG_OCR", "ReadBatch", batchId, { zone: z.code, rows: rows.length, uncertain }, { ai: true });
   revalidatePath("/ledger");
 }

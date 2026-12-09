@@ -5,6 +5,7 @@ import { Btn, Card, Kpi, PageHeader, Pill, fmtDate, sar } from "@/components/ui"
 import { STAGES, STAGE_LABEL } from "@/lib/crm";
 import { addOpportunity, moveOpportunity, toggleCheck } from "@/app/actions/crm";
 import { CheckSquare, Square } from "lucide-react";
+import { none } from "@/lib/i18n";
 
 export default async function Crm() {
   const s = await requireSession();
@@ -19,12 +20,12 @@ export default async function Crm() {
   const M = (n: number) => `SAR ${(n / 1e6).toFixed(1)} M`;
   return (
     <div className="space-y-6">
-      <PageHeader title={L("Tenders & pipeline", "المناقصات وخط الفرص")} sub={L("Every bid RGS is chasing, its weighted value and its tender-compliance checklist (vendor registration, IKTVA, Nitaqat, ZATCA, ISO, HSE record). The portal's own delivery record — on-time commitments, NCR closure, TRIR — is the evidence pack for the next bid.", "كل مناقصة تسعى لها RGS وقيمتها المرجحة وقائمة الامتثال. سجل الأداء في البوابة هو ملف الأدلة للعطاء القادم.")} />
+      <PageHeader title={L("Tenders & pipeline", "المناقصات وخط الفرص")} sub={L("Every bid RGS is chasing, its weighted value and its tender-compliance checklist (vendor registration, IKTVA, Nitaqat, ZATCA, ISO, HSE record). The portal's own delivery record (on-time commitments, NCR closure, TRIR) is the evidence pack for the next bid.", "كل مناقصة تسعى لها RGS وقيمتها المرجحة وقائمة الامتثال. سجل الأداء في البوابة هو ملف الأدلة للعطاء القادم.")} />
       <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
         <Kpi label={L("Open pipeline", "الفرص المفتوحة")} value={M(open.reduce((a, o) => a + o.valueSar, 0))} sub={`${open.length} ${L("opportunities", "فرصة")}`} />
         <Kpi label={L("Weighted", "المرجح")} value={M(weighted)} />
         <Kpi label={L("Bids due in 14 days", "عطاءات خلال 14 يوماً")} value={String(dueSoon.length)} tone={dueSoon.length ? "warn" : "neutral"} />
-        <Kpi label={L("Win rate (value)", "نسبة الفوز (بالقيمة)")} value={won.length + lost.length ? `${Math.round((won.reduce((a, o) => a + o.valueSar, 0) / [...won, ...lost].reduce((a, o) => a + o.valueSar, 0)) * 100)}%` : "—"} sub={`${won.length} ${L("won", "فوز")} · ${lost.length} ${L("lost", "خسارة")}`} />
+        <Kpi label={L("Win rate (value)", "نسبة الفوز (بالقيمة)")} value={won.length + lost.length ? `${Math.round((won.reduce((a, o) => a + o.valueSar, 0) / [...won, ...lost].reduce((a, o) => a + o.valueSar, 0)) * 100)}%` : none(s.lang)} sub={`${won.length} ${L("won", "فوز")}, ${lost.length} ${L("lost", "خسارة")}`} />
         <Kpi label={L("Won this year", "الفوز هذا العام")} value={M(won.reduce((a, o) => a + o.valueSar, 0))} tone="good" />
       </div>
       <div className="flex gap-3 overflow-x-auto pb-2">
@@ -32,7 +33,7 @@ export default async function Crm() {
           const col = opps.filter((o) => o.stage === st);
           return (
             <div key={st} className="w-72 shrink-0 rounded-lg bg-slate-50 p-2">
-              <div className="mb-2 flex items-baseline justify-between px-1 text-sm font-semibold"><span>{STAGE_LABEL[st][ar ? 1 : 0]}</span><span className="text-xs font-normal text-muted">{col.length} · {M(col.reduce((a, o) => a + o.valueSar, 0))}</span></div>
+              <div className="mb-2 flex items-baseline justify-between px-1 text-sm font-semibold"><span>{STAGE_LABEL[st][ar ? 1 : 0]}</span><span className="text-xs font-normal text-muted">{col.length}, {M(col.reduce((a, o) => a + o.valueSar, 0))}</span></div>
               <div className="space-y-2">
                 {col.map((o) => {
                   const cl = o.checklist as { item: string; done: boolean }[];
@@ -42,7 +43,7 @@ export default async function Crm() {
                     <details key={o.id} className="rounded border border-line bg-white p-2 text-sm">
                       <summary className="cursor-pointer list-none">
                         <div className="font-medium">{o.title}</div>
-                        <div className="text-xs text-muted">{o.client} · <span className="font-mono">{o.number}</span></div>
+                        <div className="text-xs text-muted">{o.client}, <span className="font-mono">{o.number}</span></div>
                         <div className="mt-1 flex flex-wrap items-center gap-1 text-xs">
                           <span className="font-medium tabular-nums">{sar(o.valueSar)}</span><Pill>{o.probability}%</Pill>
                           {o.bidDue && <Pill tone={late ? "bad" : "neutral"}>{L("due", "استحقاق")} {fmtDate(o.bidDue, s.lang)}</Pill>}
@@ -50,7 +51,7 @@ export default async function Crm() {
                         </div>
                       </summary>
                       <div className="mt-2 space-y-2 border-t border-line pt-2">
-                        <div className="text-xs text-slate-600">{o.service} · {o.source} · {L("owner", "المسؤول")} {o.owner}</div>
+                        <div className="text-xs text-slate-600">{o.service}, {o.source}, {L("owner", "المسؤول")} {o.owner}</div>
                         {o.notes && <div className="rounded bg-violet-50 p-1.5 text-xs text-violet-800">{o.notes}</div>}
                         {o.lostReason && <div className="text-xs text-tred">{L("Lost", "خسارة")}: {o.lostReason}</div>}
                         <ul className="space-y-0.5 text-xs">{cl.map((c, i) => (

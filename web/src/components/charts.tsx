@@ -66,9 +66,9 @@ export function Donut({ data, center, sub, unit = "", tableLabel = "View as tabl
         <svg viewBox="0 0 180 180" className="h-[180px] w-[180px]" role="img" aria-label={data.map((d) => `${d.label} ${d.value}`).join(", ")} onMouseLeave={() => setHover(null)}>
           {arcs.map((a, i) => a && <path data-arc key={i} d={a.path} fill={data[i].color} fillRule="evenodd" opacity={hover == null || hover === i ? 1 : 0.35} onMouseEnter={() => setHover(i)} className="cursor-default transition-opacity" />)}
           <text x={C} y={C - 2} textAnchor="middle" className="fill-ink text-[22px] font-semibold">{h ? fmt(h.value) : center}</text>
-          <text x={C} y={C + 16} textAnchor="middle" className="fill-muted text-[11px]">{h ? `${h.label} · ${Math.round((h.value / total) * 100)}%` : sub}</text>
+          <text x={C} y={C + 16} textAnchor="middle" className="fill-muted text-[11px]">{h ? `${h.label}, ${Math.round((h.value / total) * 100)}%` : sub}</text>
         </svg>
-        {h && arcs[hover!] && <Tip x={arcs[hover!]!.tx} y={arcs[hover!]!.ty}><b>{h.label}</b> · {fmt(h.value)}{unit} ({Math.round((h.value / total) * 100)}%)</Tip>}
+        {h && arcs[hover!] && <Tip x={arcs[hover!]!.tx} y={arcs[hover!]!.ty}><b>{h.label}</b>, {fmt(h.value)}{unit} ({Math.round((h.value / total) * 100)}%)</Tip>}
       </div>
       <Legend items={data.map((d) => ({ label: d.label, color: d.color, value: `${fmt(d.value)}${unit}` }))} />
       <TableView label={tableLabel} head={["", "#", "%"]} rows={data.map((d) => [d.label, d.value, `${Math.round((d.value / total) * 100)}%`])} />

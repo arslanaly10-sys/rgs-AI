@@ -26,8 +26,8 @@ export default async function Screen() {
       <header className="mb-5 flex flex-wrap items-center gap-4">
         <div className="grid h-10 w-10 place-items-center rounded bg-accent font-bold">RGS</div>
         <div>
-          <div className="text-xl font-semibold">{L("Control room", "غرفة التحكم")} · {s.user.org.name}</div>
-          <div className="text-sm text-white/60">{now.toLocaleString(ar ? "ar-SA" : "en-GB", { weekday: "long", day: "2-digit", month: "long", hour: "2-digit", minute: "2-digit" })} · {L("Riyadh time · refreshes every minute", "بتوقيت الرياض · تحديث كل دقيقة")}</div>
+          <div className="text-xl font-semibold">{L("Control room", "غرفة التحكم")}, {s.user.org.name}</div>
+          <div className="text-sm text-white/60">{now.toLocaleString(ar ? "ar-SA" : "en-GB", { weekday: "long", day: "2-digit", month: "long", hour: "2-digit", minute: "2-digit" })}, {L("Riyadh time, refreshes every minute", "بتوقيت الرياض، تحديث كل دقيقة")}</div>
         </div>
         <Link href={s.user.org.type === "RGS" ? "/command" : "/client"} className="ms-auto rounded border border-white/20 px-3 py-1.5 text-sm text-white/80 hover:bg-white/10">{L("Exit screen", "خروج")}</Link>
       </header>
@@ -55,14 +55,14 @@ export default async function Screen() {
                 <div className="text-lg font-semibold">{r.code}</div>
                 <div className="text-sm font-medium" style={{ color: RAG_STYLE[r.overall].dot }}>{ar ? RAG_STYLE[r.overall].ar : RAG_STYLE[r.overall].en}</div>
               </div>
-              <div className="text-sm text-white/60">{ar ? r.nameAr : r.name} · {r.client}</div>
+              <div className="text-sm text-white/60">{ar ? r.nameAr : r.name}, {r.client}</div>
               <div className="mt-3 h-2 overflow-hidden rounded-full bg-white/10"><div className="h-full bg-sky-400" style={{ width: `${r.progressPct}%` }} /></div>
               <div className="mt-3 grid grid-cols-4 gap-2 text-center text-xs">
                 {[[L("progress", "التقدم"), `${r.progressPct}%`], [L("on site", "بالموقع"), r.counts.inside], [L("red tags", "حمراء"), r.counts.redTags], [L("NCR", "عدم مطابقة"), r.counts.openNcr]].map(([k, v]) => (
                   <div key={String(k)} className="rounded bg-white/5 py-1.5"><div className="text-lg font-semibold tabular-nums">{v}</div><div className="text-white/50">{k}</div></div>
                 ))}
               </div>
-              <div className="mt-2 text-xs text-white/60">{r.schedule.why}{w ? ` · ${L("wind", "الرياح")} ${w.speedMs} / ${L("gust", "هبات")} ${w.gustMs} m/s` : ""}</div>
+              <div className="mt-2 text-xs text-white/60">{r.schedule.why}{w ? `, ${L("wind", "الرياح")} ${w.speedMs} / ${L("gust", "هبات")} ${w.gustMs} m/s` : ""}</div>
             </div>
           );
         })}

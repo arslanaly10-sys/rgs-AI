@@ -25,7 +25,7 @@ export default async function Ticket({ params }: { params: Promise<{ id: string 
   return (
     <div className="space-y-6">
       <Link href="/support" className="text-sm text-brand">← {L("All tickets", "كل التذاكر")}</Link>
-      <PageHeader title={t.subject} sub={`${t.number} · ${CATEGORY_LABEL[t.category]?.[ar ? 1 : 0]}${site ? ` · ${site.code}` : ""} · ${L("raised by", "رفعها")} ${t.raisedByName} ${L("via", "عبر")} ${t.channel.toLowerCase()}`} />
+      <PageHeader title={t.subject} sub={`${t.number}, ${CATEGORY_LABEL[t.category]?.[ar ? 1 : 0]}${site ? `, ${site.code}` : ""}, ${L("raised by", "رفعها")} ${t.raisedByName} ${L("via", "عبر")} ${t.channel.toLowerCase()}`} />
       <div className="flex flex-wrap gap-2">
         <Pill tone={t.priority === "P1" ? "bad" : t.priority === "P2" ? "warn" : "info"}>{PRIORITY_LABEL[t.priority]?.[ar ? 1 : 0]}</Pill>
         <Pill tone={t.status === "RESOLVED" || closed ? "good" : "info"}>{label(t.status, s.lang)}</Pill>
@@ -36,7 +36,7 @@ export default async function Ticket({ params }: { params: Promise<{ id: string 
         <ol className="space-y-3">
           {msgs.map((m, i) => (
             <li key={i} className={`max-w-3xl rounded-lg border border-transparent p-3 text-sm ${SIDE[m.side]} ${m.side === "CLIENT" ? "" : "ms-auto"}`}>
-              <div className="mb-1 text-xs text-muted">{m.side === "AGENT" && <Bot className="me-1 inline-block h-3.5 w-3.5 align-[-2px]" aria-hidden />}<b>{m.from}</b> · {fmtDateTime(new Date(m.at), s.lang)}</div>
+              <div className="mb-1 text-xs text-muted">{m.side === "AGENT" && <Bot className="me-1 inline-block h-3.5 w-3.5 align-[-2px]" aria-hidden />}<b>{m.from}</b>, {fmtDateTime(new Date(m.at), s.lang)}</div>
               <div className="whitespace-pre-line">{m.text}</div>
             </li>
           ))}
@@ -61,7 +61,7 @@ export default async function Ticket({ params }: { params: Promise<{ id: string 
             <span>{L("RGS says this is fixed. How did we do?", "تقول RGS إن المشكلة حُلت. ما تقييمكم؟")}</span>
             <select name="rating" defaultValue="5" className="rounded border border-line px-2 py-1" aria-label={L("Rating", "التقييم")}>{[5, 4, 3, 2, 1].map((n) => <option key={n} value={n}>{"★".repeat(n)}</option>)}</select>
             <Btn>{L("Confirm & close", "تأكيد وإغلاق")}</Btn>
-            <span className="text-xs text-muted">{L("Not fixed? Just reply above — it reopens.", "لم تُحل؟ رد أعلاه وستعاد فتحها.")}</span>
+            <span className="text-xs text-muted">{L("Not fixed? Just reply above: it reopens.", "لم تُحل؟ رد أعلاه وستعاد فتحها.")}</span>
           </form>
         )}
       </Card>

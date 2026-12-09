@@ -12,6 +12,7 @@ import { AgentFeed } from "@/components/AgentFeed";
 import { Card, Kpi, PageHeader, Pill, fmtDate, fmtDateTime, sar, Meta } from "@/components/ui";
 import { RagPill, ContactCard } from "@/components/blocks";
 import { Photo } from "@/components/Photo";
+import { none } from "@/lib/i18n";
 
 const PHASE: Record<string, { en: string; ar: string }> = {
   PRE_MOB: { en: "Before mobilisation", ar: "قبل التجهيز" }, MOBILISE: { en: "Mobilising", ar: "التجهيز" }, EXECUTE: { en: "In execution", ar: "قيد التنفيذ" },
@@ -57,7 +58,7 @@ export default async function ClientHome() {
               <div key={k} className="rounded-lg bg-surface p-3">
                 <div className="mb-1.5 text-xs font-semibold text-muted">{label}</div>
                 <ul className="space-y-1.5 text-sm">
-                  {items.length ? items.map((it, i) => <li key={i} className="flex gap-2"><span className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${toneCls[it.tone]}`} /><Link href={it.href} className="hover:text-brand">{ar ? it.ar : it.en}</Link></li>) : <li className="text-muted">—</li>}
+                  {items.length ? items.map((it, i) => <li key={i} className="flex gap-2"><span className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${toneCls[it.tone]}`} /><Link href={it.href} className="hover:text-brand">{ar ? it.ar : it.en}</Link></li>) : <li className="text-muted">{none(s.lang)}</li>}
                 </ul>
               </div>
             ))}
@@ -130,7 +131,7 @@ export default async function ClientHome() {
                     <Link2 className={`mt-0.5 h-4 w-4 shrink-0 ${d.status === "MISSED" ? "text-tred" : "text-amber-600"}`} />
                     <span className="flex-1">
                       <span className="block font-medium">{d.title}</span>
-                      <span className="block text-xs text-muted">{d.site.code} · {d.impact}</span>
+                      <span className="block text-xs text-muted">{d.site.code}, {d.impact}</span>
                     </span>
                     <Pill tone={d.status === "MISSED" ? "bad" : "warn"}>{d.status === "MISSED" ? L("Missed", "فائت") : fmtDate(d.dueAt, s.lang)}</Pill>
                   </Link>
@@ -154,7 +155,7 @@ export default async function ClientHome() {
           <Card title={L("Recently", "مؤخراً")} actions={<Link href="/activity" className="text-sm text-brand">{L("What changed", "ما الذي تغيّر")}</Link>}>
             <ul className="space-y-1.5 text-xs">
               {activity.map((a, i) => (
-                <li key={i} className="flex gap-2"><Eye className="mt-0.5 h-3.5 w-3.5 shrink-0 text-muted" /><Link href={a.href} className="hover:underline"><b className="font-medium">{ar ? a.ar : a.en}</b> · {a.title} · {fmtDateTime(a.at, s.lang)}</Link></li>
+                <li key={i} className="flex gap-2"><Eye className="mt-0.5 h-3.5 w-3.5 shrink-0 text-muted" /><Link href={a.href} className="hover:underline"><b className="font-medium">{ar ? a.ar : a.en}</b>, {a.title}, {fmtDateTime(a.at, s.lang)}</Link></li>
               ))}
             </ul>
           </Card>

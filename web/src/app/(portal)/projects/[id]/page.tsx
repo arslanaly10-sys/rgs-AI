@@ -65,11 +65,11 @@ export default async function Project360({ params }: { params: Promise<{ id: str
         {imgOr(h.photo, { offshore: h.offshore }) && <img src={imgOr(h.photo, { offshore: h.offshore })} alt="" className="absolute inset-0 h-full w-full object-cover opacity-40" />}
         <div className="relative flex flex-wrap items-end gap-4 p-5">
           <div className="min-w-0 flex-1">
-            <div className="font-mono text-xs opacity-80">{site.code} · {site.area}{site.offshore ? ` · ${L("offshore", "بحري")}` : ""}</div>
+            <div className="font-mono text-xs opacity-80">{site.code}, {site.area}{site.offshore ? `, ${L("offshore", "بحري")}` : ""}</div>
             <h1 className="text-2xl font-semibold">{ar ? site.nameAr : site.name}</h1>
             <div className="text-sm opacity-90">
-              {L("Contract", "العقد")} {site.contract.code} · {site.contract.client.name}
-              {owner && <> · {L("asset owner", "مالك الأصل")} {ar ? owner.nameAr : owner.name}</>}
+              {L("Contract", "العقد")} {site.contract.code}, {site.contract.client.name}
+              {owner && <>, {L("asset owner", "مالك الأصل")} {ar ? owner.nameAr : owner.name}</>}
             </div>
           </div>
           <div className="text-end">
@@ -84,7 +84,7 @@ export default async function Project360({ params }: { params: Promise<{ id: str
             return (
               <Link key={p.id} href={`/lifecycle?site=${id}`} className="block">
                 <div className={`h-1.5 rounded ${i < ph ? "bg-emerald-400" : i === ph ? "bg-sky-300" : "bg-white/25"}`} />
-                <div className={`mt-1 ${i === ph ? "font-semibold" : "opacity-80"}`}>{p.short[ar ? 1 : 0]}{v !== null && ` · ${v}%`}</div>
+                <div className={`mt-1 ${i === ph ? "font-semibold" : "opacity-80"}`}>{p.short[ar ? 1 : 0]}{v !== null && `, ${v}%`}</div>
               </Link>
             );
           })}
@@ -108,13 +108,13 @@ export default async function Project360({ params }: { params: Promise<{ id: str
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         <Kpi label={L("Waiting on your signature", "بانتظار توقيعكم")} value={String(signoffs.length)} href="/signoffs" tone={signoffs.length ? "warn" : "good"} />
         <Kpi label={L("Open promises (both ways)", "وعود مفتوحة (الطرفان)")} value={String(openCommit.length)} href="/milestones" />
-        <Kpi label={L("Open NCRs · punch", "عدم مطابقة · ملاحظات")} value={`${ncrs.length} · ${punch}`} href="/handover" tone={ncrs.some((n) => n.severity !== "MINOR") ? "warn" : "neutral"} />
-        {money ? <Kpi label={L("Certified to date", "المعتمد حتى الآن")} value={sar(certified)} sub={`${L("contract", "العقد")} ${sar(site.contract.valueSar)} · VO ${sar(voApproved)}`} href="/commercial" />
+        <Kpi label={L("Open NCRs, punch", "عدم مطابقة، ملاحظات")} value={`${ncrs.length}, ${punch}`} href="/handover" tone={ncrs.some((n) => n.severity !== "MINOR") ? "warn" : "neutral"} />
+        {money ? <Kpi label={L("Certified to date", "المعتمد حتى الآن")} value={sar(certified)} sub={`${L("contract", "العقد")} ${sar(site.contract.valueSar)}, VO ${sar(voApproved)}`} href="/commercial" />
           : <Kpi label={L("Crew on site today", "الطاقم اليوم")} value={String(h.counts.crewToday)} sub={L("commercials not shown to the asset owner", "لا تعرض البيانات التجارية للمالك")} />}
       </div>
 
       <div className="grid gap-4 lg:grid-cols-3">
-        <Card title={L("Scope — work packages", "النطاق — حزم العمل")} className="lg:col-span-2">
+        <Card title={L("Scope: work packages", "النطاق: حزم العمل")} className="lg:col-span-2">
           {pkgs.length ? (
             <Table head={[L("Package", "الحزمة"), L("Service", "الخدمة"), L("Progress", "التقدم"), L("ITP", "الفحص"), L("Due", "الموعد"), L("Status", "الحالة")]}>
               {pkgs.map((p) => {
@@ -131,7 +131,7 @@ export default async function Project360({ params }: { params: Promise<{ id: str
                 );
               })}
             </Table>
-          ) : <Empty>{L("Scaffolding-only project — see scaffold tags.", "مشروع سقالات فقط — راجع بطاقات السقالات.")}</Empty>}
+          ) : <Empty>{L("Scaffolding-only project: see scaffold tags.", "مشروع سقالات فقط: راجع بطاقات السقالات.")}</Empty>}
           <div className="mt-2 flex flex-wrap gap-3 text-sm">
             <Link href="/scaffolds" className="text-brand">{L("Scaffold tags", "بطاقات السقالات")} ({h.counts.tags})</Link>
             <Link href="/tags" className="text-brand">{L("Asset tags", "بطاقات الأصول")}</Link>
@@ -145,7 +145,7 @@ export default async function Project360({ params }: { params: Promise<{ id: str
               {signoffs.slice(0, 7).map((x) => (
                 <li key={`${x.kind}-${x.id}`} className="flex gap-2">
                   <Pill tone={x.urgent ? "bad" : "neutral"}>{ar ? x.ar : x.en}</Pill>
-                  <Link href={x.href} className="min-w-0 flex-1 truncate text-brand">{x.ref} · {x.title}</Link>
+                  <Link href={x.href} className="min-w-0 flex-1 truncate text-brand">{x.ref}, {x.title}</Link>
                 </li>
               ))}
             </ul>
@@ -153,7 +153,7 @@ export default async function Project360({ params }: { params: Promise<{ id: str
         </Card>
       </div>
 
-      <Card title={L("Promises both ways — RGS commitments and client dependencies", "الوعود بين الطرفين — التزامات RGS واعتماديات العميل")}>
+      <Card title={L("Promises both ways: RGS commitments and client dependencies", "الوعود بين الطرفين: التزامات RGS واعتماديات العميل")}>
         {openCommit.length ? <CommitmentTable rows={openCommit} lang={s.lang} canAct={canAct} /> : <Empty>{L("All clear.", "لا شيء مفتوح.")}</Empty>}
       </Card>
 
@@ -182,7 +182,7 @@ export default async function Project360({ params }: { params: Promise<{ id: str
                     <span className="min-w-0 flex-1 truncate">{n.title}</span>
                     <Pill tone={n.severity === "MINOR" ? "neutral" : "bad"}>{n.severity.toLowerCase()}</Pill>
                   </div>
-                  <div className="text-xs text-muted">{n.raisedName} · {n.status.replaceAll("_", " ").toLowerCase()} · {L("due", "الموعد")} {fmtDate(n.dueAt, s.lang)}</div>
+                  <div className="text-xs text-muted">{n.raisedName}, {n.status.replaceAll("_", " ").toLowerCase()}, {L("due", "الموعد")} {fmtDate(n.dueAt, s.lang)}</div>
                 </li>
               ))}
             </ul>
@@ -219,12 +219,12 @@ export default async function Project360({ params }: { params: Promise<{ id: str
                 {feedback.slice(-6).map((f) => (
                   <div key={f.id} className="flex flex-1 flex-col items-center gap-1">
                     <span className="text-[11px] text-slate-600">{avg(f).toFixed(1)}</span>
-                    <div className="w-full rounded-t bg-brand" style={{ height: `${(avg(f) / 5) * 64}px` }} title={`${f.period}: ${avg(f).toFixed(1)} / 5 · NPS ${f.nps}`} />
+                    <div className="w-full rounded-t bg-brand" style={{ height: `${(avg(f) / 5) * 64}px` }} title={`${f.period}: ${avg(f).toFixed(1)} / 5, NPS ${f.nps}`} />
                     <span className="text-[11px] text-muted">{f.period.slice(5)}</span>
                   </div>
                 ))}
               </div>
-              {last && <p className="mt-2 text-xs text-slate-600">{L("Latest", "الأحدث")} {last.period}: {avg(last).toFixed(1)} / 5 · {L("would recommend", "التوصية")} {last.nps}/10{last.comment && <> — “{last.comment}”</>}</p>}
+              {last && <p className="mt-2 text-xs text-slate-600">{L("Latest", "الأحدث")} {last.period}: {avg(last).toFixed(1)} / 5, {L("would recommend", "التوصية")} {last.nps}/10{last.comment && <>: “{last.comment}”</>}</p>}
             </div>
           ) : <Empty>{L("No scores yet.", "لا تقييمات بعد.")}</Empty>}
           {client && !viewOnly && (
@@ -237,7 +237,7 @@ export default async function Project360({ params }: { params: Promise<{ id: str
                     <select name={k} defaultValue="4" className="mt-0.5 w-full rounded border border-line px-1 py-1">{[5, 4, 3, 2, 1].map((n) => <option key={n} value={n}>{n}</option>)}</select>
                   </label>
                 ))}
-                <label className="col-span-2 text-xs">{L("Would you recommend RGS? (0–10)", "هل توصون بـ RGS؟ (0–10)")}<input type="number" name="nps" min={0} max={10} defaultValue={8} className="mt-0.5 w-full rounded border border-line px-1 py-1" /></label>
+                <label className="col-span-2 text-xs">{L("Would you recommend RGS? (0 to 10)", "هل توصون بـ RGS؟ (0 to 10)")}<input type="number" name="nps" min={0} max={10} defaultValue={8} className="mt-0.5 w-full rounded border border-line px-1 py-1" /></label>
                 <textarea name="comment" rows={2} placeholder={L("Anything we should hear?", "ملاحظات؟")} className="col-span-2 rounded border border-line px-1 py-1 text-xs" />
                 <div className="col-span-2"><Btn>{L("Send score", "إرسال التقييم")}</Btn></div>
               </form>

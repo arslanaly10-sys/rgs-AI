@@ -33,11 +33,11 @@ export async function actOnDetections(opts: { siteId: string; detections: Detect
     const base = { agentId: "photo-inspector", siteId: site.id, trigger: opts.trigger, confidence: d.confidence, live: opts.live };
     if (d.kind === "TAG" && d.tagNo) {
       const tag = await prisma.assetTag.findFirst({ where: { tagNo: parseTag(d.tagNo, "OCR").key } });
-      if (opts.restricted) { out.push({ detection: d, did: "Photo reads are not used inside restricted areas — logged only." }); continue; }
-      if (!tag) { out.push({ detection: d, did: `Tag ${d.tagNo} is not in the register — supervisor alerted.` }); continue; }
+      if (opts.restricted) { out.push({ detection: d, did: "Photo reads are not used inside restricted areas: logged only." }); continue; }
+      if (!tag) { out.push({ detection: d, did: `Tag ${d.tagNo} is not in the register: supervisor alerted.` }); continue; }
       await appendScans([{ tagId: tag.id, raw: d.tagNo, method: "PHOTO_AI", userId: opts.userId, userName: `Photo inspector for ${opts.who}`, tier: "COMMERCIAL", purpose: "LOOKUP", result: tag.status === "LOST" ? "BLOCKED" : "FOUND", note: "Read from photo" }]);
       const a = await recordAction({ ...base, agentId: "tag-reader", title: `Read tag ${tag.tagNo} from a photo and attached the photo to its record`, titleAr: `قراءة البطاقة ${tag.tagNo} من صورة وإرفاقها`, entity: "AssetTag", entityRef: tag.tagNo, href: `/tags/${tag.tagNo}` });
-      out.push({ detection: d, did: `Matched to ${tag.tagNo} (${tag.item}) — read sealed in the ledger.`, href: `/tags/${tag.tagNo}`, actionId: a.id });
+      out.push({ detection: d, did: `Matched to ${tag.tagNo} (${tag.item}): read sealed in the ledger.`, href: `/tags/${tag.tagNo}`, actionId: a.id });
       continue;
     }
     if (svc && (d.severity === "MAJOR" || d.severity === "CRITICAL")) {
@@ -77,6 +77,6 @@ export async function actOnDetections(opts: { siteId: string; detections: Detect
   }
   // the photo itself is filed as evidence
   const n = await prisma.docRecord.count({ where: { siteId: site.id, kind: "PHOTO" } });
-  await prisma.docRecord.create({ data: { number: `RGS-${site.code.split("-")[0]}-PH-${String(n + 1001).padStart(4, "0")}`, rev: "0", siteId: site.id, kind: "PHOTO", title: `Photo inspected by agent — ${opts.detections.length} finding(s)`, status: "APPROVED", url: opts.photo, author: opts.who, ref: opts.detections.find((d) => d.tagNo)?.tagNo ?? "" } });
+  await prisma.docRecord.create({ data: { number: `RGS-${site.code.split("-")[0]}-PH-${String(n + 1001).padStart(4, "0")}`, rev: "0", siteId: site.id, kind: "PHOTO", title: `Photo inspected by agent: ${opts.detections.length} finding(s)`, status: "APPROVED", url: opts.photo, author: opts.who, ref: opts.detections.find((d) => d.tagNo)?.tagNo ?? "" } });
   return out;
 }

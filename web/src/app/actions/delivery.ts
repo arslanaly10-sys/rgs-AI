@@ -30,14 +30,14 @@ export async function setCommitmentStatus(id: string, status: "OPEN" | "AT_RISK"
     if (isOwnerViewer(s) || s.user.role === "CLIENT_INSPECTOR") throw new Error("Your role is view-only here");
   } else if (!RGS_LEAD.includes(s.user.role) && s.user.role !== "INSPECTOR") throw new Error("Not allowed");
   const note = String(form?.get("note") ?? "").slice(0, 300);
-  await prisma.commitment.update({ where: { id }, data: { status, doneAt: status === "DONE" ? new Date() : null, impact: note ? `${c.impact}${c.impact ? " · " : ""}${note}` : c.impact } });
+  await prisma.commitment.update({ where: { id }, data: { status, doneAt: status === "DONE" ? new Date() : null, impact: note ? `${c.impact}${c.impact ? ", " : ""}${note}` : c.impact } });
   await audit(s, "COMMITMENT_STATUS", "Commitment", id, { from: c.status, to: status, note });
   if (c.kind === "DEPENDENCY" && (await agentCanRun("escalation"))) {
     if (status === "DONE") {
-      await recordAction({ agentId: "escalation", siteId: c.siteId, trigger: "EVENT", title: `Dependency cleared: ${c.title} — crews re-planned`, titleAr: `تمت إزالة الاعتماد: ${c.title} — أعيد تخطيط الطواقم`, detail: `${s.user.name} marked it done. Tomorrow's crew plan for ${c.site.code} updated and the supervisor told on WhatsApp.`, entity: "Commitment", entityRef: c.id, href: "/dependencies", live: true });
+      await recordAction({ agentId: "escalation", siteId: c.siteId, trigger: "EVENT", title: `Dependency cleared: ${c.title}: crews re-planned`, titleAr: `تمت إزالة الاعتماد: ${c.title}: أعيد تخطيط الطواقم`, detail: `${s.user.name} marked it done. Tomorrow's crew plan for ${c.site.code} updated and the supervisor told on WhatsApp.`, entity: "Commitment", entityRef: c.id, href: "/dependencies", live: true });
     } else if (status === "AT_RISK") {
-      const msg = await prisma.outboxMessage.create({ data: { channel: "EMAIL", to: "Sameer Khan (RGS project manager)", subject: `${c.site.code}: client dependency at risk — ${c.title}`, body: note || c.impact || "No note given." } });
-      await recordAction({ agentId: "escalation", siteId: c.siteId, trigger: "EVENT", title: `Dependency at risk: ${c.title} — PM alerted, standby cost clock started`, titleAr: `اعتماد معرض للخطر: ${c.title} — تم تنبيه مدير المشروع`, detail: "Standby hours will be logged against this dependency so the delay is visible in the next claim.", entity: "Commitment", entityRef: c.id, href: "/dependencies", live: true, undo: [{ model: "outboxMessage", id: msg.id, op: "delete" }, { model: "commitment", id: c.id, op: "update", data: { status: c.status, impact: c.impact } }] });
+      const msg = await prisma.outboxMessage.create({ data: { channel: "EMAIL", to: "Sameer Khan (RGS project manager)", subject: `${c.site.code}: client dependency at risk: ${c.title}`, body: note || c.impact || "No note given." } });
+      await recordAction({ agentId: "escalation", siteId: c.siteId, trigger: "EVENT", title: `Dependency at risk: ${c.title}: PM alerted, standby cost clock started`, titleAr: `اعتماد معرض للخطر: ${c.title}: تم تنبيه مدير المشروع`, detail: "Standby hours will be logged against this dependency so the delay is visible in the next claim.", entity: "Commitment", entityRef: c.id, href: "/dependencies", live: true, undo: [{ model: "outboxMessage", id: msg.id, op: "delete" }, { model: "commitment", id: c.id, op: "update", data: { status: c.status, impact: c.impact } }] });
     }
   }
   refresh(`/projects/${c.siteId}`);
@@ -75,8 +75,8 @@ export async function issueInstruction(form: FormData) {
   if (auto) {
     await recordAction({
       agentId: "instruction-intake", siteId, trigger: "EVENT", live: true,
-      title: `${number} acknowledged${cost ? " — cost impact flagged, VO to be drafted" : ""}${time ? " — schedule impact flagged" : ""}`,
-      titleAr: `تم استلام ${number}${cost ? " — أثر مالي، سيتم إعداد أمر تغيير" : ""}`,
+      title: `${number} acknowledged${cost ? "; cost impact flagged, VO to be drafted" : ""}${time ? "; schedule impact flagged" : ""}`,
+      titleAr: `تم استلام ${number}${cost ? ": أثر مالي، سيتم إعداد أمر تغيير" : ""}`,
       detail: `Issued by ${s.user.name}. Routed to the ${service.toLowerCase()} supervisor; ${cost ? "RGS will draft a variation for your approval before any extra work is charged." : "no extra cost expected."}`,
       entity: "Instruction", entityRef: ins.id, href: `/instructions#${ins.id}`, confidence: 0.86,
       undo: [{ model: "instruction", id: ins.id, op: "update", data: { status: "ISSUED", ackAt: null, ackBy: null } }],
@@ -127,7 +127,7 @@ export async function instructionToVariation(id: string) {
   await audit(s, "INSTRUCTION_TO_VO", "Variation", vo.id, { instruction: i.number, amountSar });
   await recordAction({
     agentId: "instruction-intake", siteId: i.siteId, trigger: "EVENT", live: true,
-    title: `Drafted ${number} from ${i.number} — SAR ${amountSar.toLocaleString("en-US")} (${hours} h)`, titleAr: `تمت صياغة ${number} من ${i.number}`,
+    title: `Drafted ${number} from ${i.number}: SAR ${amountSar.toLocaleString("en-US")} (${hours} h)`, titleAr: `تمت صياغة ${number} من ${i.number}`,
     detail: `Estimate basis: ${(vo.evidence as { basis: string }).basis}. Needs RGS manager approval before the client sees it.`,
     entity: "Variation", entityRef: vo.id, href: `/progress#vo-${vo.id}`, confidence: 0.74,
     undo: [{ model: "instruction", id: i.id, op: "update", data: { status: i.status, variationNo: null } }, { model: "variation", id: vo.id, op: "delete" }],
@@ -153,8 +153,8 @@ export async function reviewDocument(id: string, form: FormData) {
     const msg = await prisma.outboxMessage.create({ data: { channel: "EMAIL", to: `${d.author} (author)`, subject: `${d.number} rev ${d.rev} returned code ${code}`, body: comment } });
     await recordAction({
       agentId: "doc-controller", siteId: d.siteId, trigger: "EVENT", live: true,
-      title: `${d.number} rev ${d.rev} code ${code} — comments sent to ${d.author}, revision ${code === "C" ? "required" : "tracked"}`,
-      titleAr: `${d.number} رمز ${code} — أرسلت الملاحظات إلى المؤلف`,
+      title: `${d.number} rev ${d.rev} code ${code}: comments sent to ${d.author}, revision ${code === "C" ? "required" : "tracked"}`,
+      titleAr: `${d.number} رمز ${code}: أرسلت الملاحظات إلى المؤلف`,
       detail: `Comment register opened. ${code === "C" ? "Work covered by this document stays on hold until the next revision is approved." : "Work may proceed; comments to be closed in the next revision."}`,
       entity: "DocRecord", entityRef: d.id, href: `/docreview#${d.id}`, undo: [{ model: "outboxMessage", id: msg.id, op: "delete" }],
     });
@@ -192,7 +192,7 @@ export async function addPunch(form: FormData) {
   const p = await prisma.punchItem.create({ data: { siteId: pkg.siteId, packageId, service: pkg.service, ref: String(form.get("ref") ?? ""), text, category, raisedBy: `${s.user.name} (${s.user.org.name})` } });
   await audit(s, "PUNCH_RAISED", "PunchItem", p.id, { pkg: pkg.number, category });
   if (await agentCanRun("handover-builder")) {
-    await recordAction({ agentId: "handover-builder", siteId: pkg.siteId, trigger: "EVENT", live: true, title: `Punch item added to ${pkg.number} (cat ${category}) — assigned to the ${pkg.service.toLowerCase()} supervisor`, titleAr: `أضيف بند ملاحظات إلى ${pkg.number}`, detail: category === "A" ? "Cat A blocks handover; the dossier will regenerate when it is verified." : "Cat B can be closed after handover.", entity: "PunchItem", entityRef: p.id, href: `/handover?pkg=${pkg.id}`, undo: [{ model: "punchItem", id: p.id, op: "delete" }] });
+    await recordAction({ agentId: "handover-builder", siteId: pkg.siteId, trigger: "EVENT", live: true, title: `Punch item added to ${pkg.number} (cat ${category}): assigned to the ${pkg.service.toLowerCase()} supervisor`, titleAr: `أضيف بند ملاحظات إلى ${pkg.number}`, detail: category === "A" ? "Cat A blocks handover; the dossier will regenerate when it is verified." : "Cat B can be closed after handover.", entity: "PunchItem", entityRef: p.id, href: `/handover?pkg=${pkg.id}`, undo: [{ model: "punchItem", id: p.id, op: "delete" }] });
   }
   refresh("/handover", `/projects/${pkg.siteId}`);
 }
@@ -219,13 +219,13 @@ export async function submitFeedback(form: FormData) {
   const n = (k: string, max = 5) => Math.max(0, Math.min(max, Math.round(Number(form.get(k) ?? 0))));
   const period = new Date().toISOString().slice(0, 7);
   const data = { safety: n("safety"), quality: n("quality"), schedule: n("schedule"), comms: n("comms"), nps: n("nps", 10), comment: String(form.get("comment") ?? "").slice(0, 600), byName: `${s.user.name} (${s.user.org.name})` };
-  if ([data.safety, data.quality, data.schedule, data.comms].some((x) => x < 1)) throw new Error("Score every area 1–5");
+  if ([data.safety, data.quality, data.schedule, data.comms].some((x) => x < 1)) throw new Error("Score every area 1 to 5");
   const prev = await prisma.clientFeedback.findFirst({ where: { siteId, period } });
   if (prev) await prisma.clientFeedback.update({ where: { id: prev.id }, data });
   else await prisma.clientFeedback.create({ data: { siteId, period, ...data } });
   await audit(s, "CLIENT_FEEDBACK", "Site", siteId, { period, ...data });
   if (Math.min(data.safety, data.quality, data.schedule, data.comms) <= 2 && (await agentCanRun("escalation"))) {
-    await recordAction({ agentId: "escalation", siteId, trigger: "EVENT", live: true, title: `Low client score this month — GM call booked with ${s.user.name}`, titleAr: "تقييم منخفض من العميل — تم حجز مكالمة مع المدير العام", detail: "Any area scored 2 or lower goes straight to the general manager.", entity: "Site", entityRef: siteId, href: `/projects/${siteId}` });
+    await recordAction({ agentId: "escalation", siteId, trigger: "EVENT", live: true, title: `Low client score this month: GM call booked with ${s.user.name}`, titleAr: "تقييم منخفض من العميل: تم حجز مكالمة مع المدير العام", detail: "Any area scored 2 or lower goes straight to the general manager.", entity: "Site", entityRef: siteId, href: `/projects/${siteId}` });
   }
   refresh(`/projects/${siteId}`, "/trust");
 }

@@ -39,7 +39,7 @@ export async function recordTest(testId: string, form: FormData) {
   if (result === "FAIL") {
     await prisma.workPackage.update({ where: { id: pkg.id }, data: { status: "QA_HOLD", holdReason: `${t.name}: ${value || "failed"}` } });
   } else if (t.holdPoint && t.clientWitness) {
-    await prisma.workPackage.update({ where: { id: pkg.id }, data: { status: "QA_HOLD", holdReason: `${t.name} passed — awaiting client witness sign-off` } });
+    await prisma.workPackage.update({ where: { id: pkg.id }, data: { status: "QA_HOLD", holdReason: `${t.name} passed: awaiting client witness sign-off` } });
   } else if (pkg.status === "QA_HOLD") {
     const others = pkg.tests.filter((x) => x.id !== testId);
     if (!others.some((x) => x.result === "FAIL" || (x.result === "PASS" && x.clientWitness && !x.witnessedBy))) {

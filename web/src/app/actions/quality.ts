@@ -57,8 +57,8 @@ export async function raiseNcr(form: FormData) {
     const hint = HINTS[service][(title.length + description.length) % 3];
     await recordAction({
       agentId: "ncr-drafter", siteId, trigger: "EVENT", live: true, confidence: 0.7,
-      title: `${number} logged — due ${new Date(ncr.dueAt).toISOString().slice(0, 10)}, likely cause: ${hint.toLowerCase()}`,
-      titleAr: `تم تسجيل ${number} — السبب المحتمل مقترح`,
+      title: `${number} logged: due ${new Date(ncr.dueAt).toISOString().slice(0, 10)}, likely cause: ${hint.toLowerCase()}`,
+      titleAr: `تم تسجيل ${number}: السبب المحتمل مقترح`,
       detail: `Compared with ${similar} past ${service.toLowerCase()} NCRs. ${tag ? `Linked to tag ${tag.tagNo} (${tag.item}). ` : ""}Assigned to the QA/QC manager${severity !== "MINOR" ? "; QA manager and project manager notified" : ""}. The suggested cause is a starting point for the investigation, not a conclusion.`,
       entity: "Ncr", entityRef: ncr.id, href: `/findings#${number}`,
       undo: [{ model: "ncr", id: ncr.id, op: "delete" }],
@@ -101,7 +101,7 @@ export async function verifyNcr(id: string, accept: boolean, form: FormData) {
   await prisma.ncr.update({ where: { id }, data: accept ? { status: "CLOSED", closedAt: new Date() } : { status: "CORRECTIVE", correction: `${n.correction}\n[Not accepted by ${s.user.name}: ${note}]` } });
   await audit(s, accept ? "NCR_CLOSED" : "NCR_REJECTED", "Ncr", n.number, { note });
   if (!accept && (await agentCanRun("escalation"))) {
-    await recordAction({ agentId: "escalation", siteId: n.siteId, trigger: "EVENT", live: true, title: `${n.number} correction not accepted — back to QA with a 48 h target`, titleAr: `لم يُقبل تصحيح ${n.number}`, detail: note, entity: "Ncr", entityRef: n.id, href: `/findings#${n.number}` });
+    await recordAction({ agentId: "escalation", siteId: n.siteId, trigger: "EVENT", live: true, title: `${n.number} correction not accepted: back to QA with a 48 h target`, titleAr: `لم يُقبل تصحيح ${n.number}`, detail: note, entity: "Ncr", entityRef: n.id, href: `/findings#${n.number}` });
   }
   refresh(`/projects/${n.siteId}`);
 }
@@ -151,7 +151,7 @@ export async function issueDocument(form: FormData) {
   if (await agentCanRun("doc-controller")) {
     await recordAction({
       agentId: "doc-controller", siteId, trigger: "EVENT", live: true,
-      title: evidence ? `${number} filed as evidence${ref ? ` against ${ref}` : ""}` : `${number} rev ${rev} issued for review — transmittal sent, reply due in 5 days${prev ? `, rev ${prev.rev} superseded` : ""}`,
+      title: evidence ? `${number} filed as evidence${ref ? ` against ${ref}` : ""}` : `${number} rev ${rev} issued for review: transmittal sent, reply due in 5 days${prev ? `, rev ${prev.rev} superseded` : ""}`,
       titleAr: evidence ? `أُرشف ${number} كدليل` : `صدر ${number} مراجعة ${rev} للمراجعة`,
       detail: evidence ? "Indexed by site, service and tag; visible to the client in Photos & videos." : `Numbered per the project document plan, ${prev ? "previous revision marked superseded everywhere it was linked, " : ""}client reviewers notified by email and in My sign-offs.`,
       entity: "DocRecord", entityRef: doc.id, href: evidence ? "/evidence" : `/docreview#${doc.id}`,

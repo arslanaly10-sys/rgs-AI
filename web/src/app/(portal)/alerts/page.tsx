@@ -19,7 +19,7 @@ export default async function Alerts() {
   const sev = (x: string) => (x === "CRITICAL" ? t("critical") : x === "WARNING" ? t("warning") : t("info"));
   return (
     <>
-      <PageHeader title={t("alerts")} sub={ar ? "تنبيهات مبنية على قواعد ثابتة — ليست ذكاءً اصطناعيًا" : "Rule-based alerts — deterministic, not AI"} />
+      <PageHeader title={t("alerts")} sub={ar ? "تنبيهات مبنية على قواعد ثابتة: ليست ذكاءً اصطناعيًا" : "Rule-based alerts: deterministic, not AI"} />
       <div className="grid gap-4 lg:grid-cols-3">
         <Card className="lg:col-span-2">
           {alerts.length === 0 ? <Empty>{t("noAlerts")}</Empty> : (

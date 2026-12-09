@@ -54,7 +54,7 @@ export async function rechainScans(db: PrismaClient = prisma) {
 }
 
 export const DEVICE_RULE: Record<string, { en: string; ar: string; tone: "neutral" | "warn" | "restricted"; allowed: string[]; how: string; howAr: string }> = {
-  ANY: { en: "Any device", ar: "أي جهاز", tone: "neutral", allowed: ["RFID", "NFC", "BARCODE", "QR", "OCR", "MANUAL"], how: "Phones and tablets allowed — any read method.", howAr: "الهواتف والأجهزة اللوحية مسموحة — أي طريقة قراءة." },
+  ANY: { en: "Any device", ar: "أي جهاز", tone: "neutral", allowed: ["RFID", "NFC", "BARCODE", "QR", "OCR", "MANUAL"], how: "Phones and tablets allowed: any read method.", howAr: "الهواتف والأجهزة اللوحية مسموحة: أي طريقة قراءة." },
   CAMERA_FREE: { en: "Camera-free", ar: "بدون كاميرا", tone: "warn", allowed: ["RFID", "NFC", "BARCODE", "MANUAL", "EX_READER", "GATE_PORTAL"], how: "Only registered camera-less devices (Zone-1 tablet, laser scanner, RFID). QR camera and photo OCR are blocked.", howAr: "فقط الأجهزة المسجلة بدون كاميرا. قراءة QR بالكاميرا وOCR محظورة." },
   NO_ELECTRONICS: { en: "No electronics", ar: "ممنوع الأجهزة الإلكترونية", tone: "restricted", allowed: ["GATE_PORTAL", "EX_READER", "PAPER_LOG", "VISUAL"], how: "Nothing powered goes in except Ex-certified readers on permit. Passive tags are read by the fixed portal at the fence, by docked Ex readers, by the paper tag log (OCR'd by the agent outside), and by eye (colour tag).", howAr: "لا يدخل أي جهاز إلا قارئات معتمدة Ex بتصريح. تُقرأ البطاقات السلبية عند بوابة السياج، أو بالقارئات عند الإرساء، أو بسجل ورقي يقرأه الوكيل خارجاً، أو بالعين (لون البطاقة)." },
 };

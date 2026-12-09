@@ -5,8 +5,8 @@
 export const DOCUMENTS = [
   {
     id: "doc-scaff-proc",
-    title: "SAMPLE — Scaffold Safety Procedure (GI 8.001-style)",
-    titleAr: "نموذج — إجراء سلامة السقالات (على غرار GI 8.001)",
+    title: "SAMPLE: Scaffold Safety Procedure (GI 8.001-style)",
+    titleAr: "نموذج: إجراء سلامة السقالات (على غرار GI 8.001)",
     kind: "PROCEDURE",
     sharedWith: ["*"],
     body: `§1 Scope. This sample procedure covers the design, erection, inspection, modification and dismantling of base-supported, mobile and underhung scaffolds on client sites.
@@ -20,8 +20,8 @@ export const DOCUMENTS = [
   },
   {
     id: "doc-ms-erect",
-    title: "SAMPLE — Method Statement: Scaffold Erection in Process Areas",
-    titleAr: "نموذج — بيان طريقة العمل: تركيب السقالات في مناطق المعالجة",
+    title: "SAMPLE: Method Statement: Scaffold Erection in Process Areas",
+    titleAr: "نموذج: بيان طريقة العمل: تركيب السقالات في مناطق المعالجة",
     kind: "METHOD_STATEMENT",
     sharedWith: ["*"],
     body: `§1 Permits. Work in process areas requires a valid cold-work permit issued under the client's work-permit system. The permit receiver must hold a current permit-receiver certificate.
@@ -33,8 +33,8 @@ export const DOCUMENTS = [
   },
   {
     id: "doc-arc-contract",
-    title: "SAMPLE — Contract ARC-MS-2026-014 extract (maintenance scaffolding)",
-    titleAr: "نموذج — مقتطف العقد ARC-MS-2026-014 (سقالات الصيانة)",
+    title: "SAMPLE: Contract ARC-MS-2026-014 extract (maintenance scaffolding)",
+    titleAr: "نموذج: مقتطف العقد ARC-MS-2026-014 (سقالات الصيانة)",
     kind: "CONTRACT",
     sharedWith: ["rgs", "aramco"],
     body: `§7.1 Standby. Where the company suspends work for reasons not attributable to the contractor, standby is payable at SAR 300 per person-hour after the first 2 hours of each occurrence.
@@ -45,8 +45,8 @@ export const DOCUMENTS = [
   },
   {
     id: "doc-sdr-contract",
-    title: "SAMPLE — Contract SDR-TA-2026-03 extract (turnaround)",
-    titleAr: "نموذج — مقتطف العقد SDR-TA-2026-03 (الإيقاف الدوري)",
+    title: "SAMPLE: Contract SDR-TA-2026-03 extract (turnaround)",
+    titleAr: "نموذج: مقتطف العقد SDR-TA-2026-03 (الإيقاف الدوري)",
     kind: "CONTRACT",
     sharedWith: ["rgs", "sadara"],
     body: `§7.3 Allowance. The first 4 hours of standby per occurrence are included in the lump sum and are not claimable.
@@ -55,8 +55,8 @@ export const DOCUMENTS = [
   },
   {
     id: "doc-ar-summary",
-    title: "SAMPLE — ملخص قواعد البطاقات (Arabic tag rules summary)",
-    titleAr: "نموذج — ملخص قواعد بطاقات السقالات",
+    title: "SAMPLE: ملخص قواعد البطاقات (Arabic tag rules summary)",
+    titleAr: "نموذج: ملخص قواعد بطاقات السقالات",
     kind: "PROCEDURE",
     sharedWith: ["*"],
     body: `§1 البطاقة الخضراء تعني أن السقالة آمنة للاستخدام.

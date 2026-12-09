@@ -21,7 +21,7 @@ Look at the photo and list every finding. Kinds:
 - FIREPROOFING: delamination, cracking, exposed steel, thin coats.
 - WATERPROOFING: blisters, unsealed laps, upstands under 150 mm, ponding, punctures.
 - PPE: missing helmet, glasses, gloves, harness at height, hi-vis.
-- DOCUMENT: delivery notes, permits, inspection sheets — summarise the key numbers.
+- DOCUMENT: delivery notes, permits, inspection sheets: summarise the key numbers.
 - OK: nothing wrong.
 Severity INFO | MINOR | MAJOR | CRITICAL (CRITICAL = stop work now). Give a box [x, y, w, h] in 0..1 of the image for each, and a one-line suggestion. Never guess tag numbers you cannot read.`;
 

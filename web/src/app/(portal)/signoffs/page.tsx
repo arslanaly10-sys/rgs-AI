@@ -6,6 +6,7 @@ import { clientDecision } from "@/app/actions/ops";
 import { certifyValuation } from "@/app/actions/commercial";
 import { witnessTest, acceptHandover } from "@/app/actions/services";
 import { reviewDocument, acknowledgeInstruction } from "@/app/actions/delivery";
+import { none } from "@/lib/i18n";
 
 const KINDS = ["CLAIM", "VO", "ITP", "HANDOVER", "DOC", "SI"] as const;
 const KIND_LABEL: Record<string, [string, string, string]> = {
@@ -13,7 +14,7 @@ const KIND_LABEL: Record<string, [string, string, string]> = {
   VO: ["Change orders to approve", "أوامر تغيير للموافقة", "Already approved by an RGS manager, with evidence. Nothing is charged until you approve."],
   ITP: ["ITP witness & hold points", "نقاط الفحص والتوقف", "RGS has passed the test; your witness signature releases the hold."],
   HANDOVER: ["Handovers to accept", "تسليمات للقبول", "Work complete and tested. Check the dossier and punch list before you accept."],
-  DOC: ["Documents to review", "مستندات للمراجعة", "Code A approved · B approved with comments · C revise and resubmit."],
+  DOC: ["Documents to review", "مستندات للمراجعة", "Code A approved, B approved with comments, C revise and resubmit."],
   SI: ["Your instructions waiting for RGS", "تعليماتكم بانتظار RGS", "Shown so you can chase; RGS must acknowledge."],
 };
 
@@ -82,15 +83,15 @@ export default async function SignOffs() {
       <PageHeader
         title={client ? L("My sign-offs", "توقيعاتي") : L("Waiting on client signatures", "بانتظار توقيعات العميل")}
         sub={L(
-          "Every signature the project is waiting for, in one inbox, oldest first. Each one can be done here in a click — and each is sealed in the audit trail with your name and time.",
-          "كل توقيع ينتظره المشروع في صندوق واحد، الأقدم أولاً. يمكن إنجاز كل منها هنا بنقرة — ويُختم في سجل التدقيق باسمكم والوقت.",
+          "Every signature the project is waiting for, in one inbox, oldest first. Each one can be done here in a click: and each is sealed in the audit trail with your name and time.",
+          "كل توقيع ينتظره المشروع في صندوق واحد، الأقدم أولاً. يمكن إنجاز كل منها هنا بنقرة: ويُختم في سجل التدقيق باسمكم والوقت.",
         )}
       />
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         <Kpi label={L("Waiting", "بانتظار")} value={String(items.length)} tone={items.length > 6 ? "warn" : "neutral"} />
         <Kpi label={L("Urgent", "عاجل")} value={String(items.filter((i) => i.urgent).length)} sub={L("hold points, overdue reviews, claims", "نقاط توقف ومراجعات متأخرة")} tone={items.some((i) => i.urgent) ? "warn" : "good"} />
         <Kpi label={L("Oldest", "الأقدم")} value={`${oldest} d`} tone={oldest > 7 ? "bad" : oldest > 3 ? "warn" : "good"} />
-        {commercial ? <Kpi label={L("Value waiting", "القيمة المعلقة")} value={sar(money)} /> : <Kpi label={L("Commercial items", "البنود التجارية")} value="—" sub={L("not shown in the owner view", "غير معروضة لمالك الأصل")} />}
+        {commercial ? <Kpi label={L("Value waiting", "القيمة المعلقة")} value={sar(money)} /> : <Kpi label={L("Commercial items", "البنود التجارية")} value={none(s.lang)} sub={L("not shown in the owner view", "غير معروضة لمالك الأصل")} />}
       </div>
       {items.length === 0 && <Card><Empty>{L("Nothing waiting for a signature.", "لا شيء بانتظار التوقيع.")}</Empty></Card>}
       {KINDS.map((k) => {
@@ -110,8 +111,8 @@ export default async function SignOffs() {
                       {i.urgent && <Pill tone="bad">{L("urgent", "عاجل")}</Pill>}
                     </div>
                     <div className="text-xs text-muted">
-                      {sites.get(i.siteId) ?? ""} · {L("since", "منذ")} {fmtDate(i.since, s.lang)} ({age(i.since)} {L("d", "يوم")})
-                      {i.amountSar !== undefined && <> · {sar(i.amountSar)}</>}
+                      {sites.get(i.siteId) ?? ""}, {L("since", "منذ")} {fmtDate(i.since, s.lang)} ({age(i.since)} {L("d", "يوم")})
+                      {i.amountSar !== undefined && <>, {sar(i.amountSar)}</>}
                     </div>
                   </div>
                   {action(i)}

@@ -2,6 +2,7 @@ import { prisma } from "@/lib/db";
 import { requireSession, isClient } from "@/lib/session";
 import { Card, PageHeader, Pill } from "@/components/ui";
 import { Check, X } from "lucide-react";
+import { none } from "@/lib/i18n";
 
 // Trust is earned from evidence, level by level. Each level widens what the agents may do without a person
 // in the loop and how deeply the portal plugs into the client's systems.
@@ -49,7 +50,7 @@ export default async function Trust() {
     const crit: Crit[] = [
       { en: "No recordable injury in 12 months", ar: "لا إصابات مسجلة خلال 12 شهراً", ok: inc === 0, val: `${inc}` },
       { en: "RGS commitments kept on time ≥ 90 %", ar: "التزامات RGS في موعدها ≥ 90٪", ok: onTime >= 0.9, val: `${Math.round(onTime * 100)} %` },
-      { en: "Client score ≥ 4.0 / 5 (last 3 months)", ar: "تقييم العميل ≥ 4.0 / 5", ok: score >= 4, val: score ? score.toFixed(1) : "—" },
+      { en: "Client score ≥ 4.0 / 5 (last 3 months)", ar: "تقييم العميل ≥ 4.0 / 5", ok: score >= 4, val: score ? score.toFixed(1) : none(s.lang) },
       { en: "NCRs closed by due date ≥ 80 %", ar: "إغلاق عدم المطابقة في الموعد ≥ 80٪", ok: ncrOk >= 0.8, val: `${Math.round(ncrOk * 100)} %` },
       { en: "Agent actions undone < 3 %", ar: "إجراءات الوكلاء الملغاة < 3٪", ok: undoRate < 0.03, val: `${(undoRate * 100).toFixed(1)} % ${L(`of ${total}`, `من ${total}`)}` },
       { en: "Client dependencies met ≥ 85 %", ar: "اعتماديات العميل المنجزة ≥ 85٪", ok: depsOk >= 0.85, val: `${Math.round(depsOk * 100)} %` },
@@ -80,7 +81,7 @@ export default async function Trust() {
         ))}
       </div>
       {cards.map(({ o, crit, met, level, need, sites }) => (
-        <Card key={o.id} title={`${ar ? o.nameAr : o.name} · ${sites.join(", ")}`} actions={<Pill tone={level >= 3 ? "good" : level === 2 ? "info" : "neutral"}>{L("Level", "المستوى")} {level} — {ar ? LEVELS[level - 1].ar : LEVELS[level - 1].en}</Pill>}>
+        <Card key={o.id} title={`${ar ? o.nameAr : o.name}, ${sites.join(", ")}`} actions={<Pill tone={level >= 3 ? "good" : level === 2 ? "info" : "neutral"}>{L("Level", "المستوى")} {level}: {ar ? LEVELS[level - 1].ar : LEVELS[level - 1].en}</Pill>}>
           <div className="mb-3 flex gap-1" aria-label={L(`Level ${level} of 4`, `المستوى ${level} من 4`)}>
             {LEVELS.map((lv) => <div key={lv.n} className={`h-2 flex-1 rounded ${lv.n <= level ? "bg-brand" : "bg-slate-200"}`} />)}
           </div>

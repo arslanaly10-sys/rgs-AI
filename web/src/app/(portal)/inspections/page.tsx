@@ -4,6 +4,7 @@ import { requireSession, scopedSiteIds, isClient } from "@/lib/session";
 import { Btn, Card, Kpi, PageHeader, Pill, Table, Td, Empty, TagPill, fmtDate, fmtDateTime } from "@/components/ui";
 import { SERVICES, svc } from "@/lib/services";
 import { witnessTest } from "@/app/actions/services";
+import { none } from "@/lib/i18n";
 
 
 export default async function Inspections() {
@@ -39,8 +40,8 @@ export default async function Inspections() {
       <PageHeader
         title={L("Inspections & tests", "الفحوصات والاختبارات")}
         sub={L(
-          "Scaffold inspections and every ITP test across insulation, fireproofing and waterproofing — what is due, what failed, and the hold and witness points waiting for your inspector. The ITP scheduler agent books witness slots and reminds both sides.",
-          "فحوصات السقالات وكل اختبارات خطط الفحص — المستحق والفاشل ونقاط التوقف والشهادة بانتظار مفتشكم. يحجز وكيل الجدولة مواعيد الشهادة ويذكّر الطرفين.",
+          "Scaffold inspections and every ITP test across insulation, fireproofing and waterproofing: what is due, what failed, and the hold and witness points waiting for your inspector. The ITP scheduler agent books witness slots and reminds both sides.",
+          "فحوصات السقالات وكل اختبارات خطط الفحص: المستحق والفاشل ونقاط التوقف والشهادة بانتظار مفتشكم. يحجز وكيل الجدولة مواعيد الشهادة ويذكّر الطرفين.",
         )}
       />
       <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
@@ -59,8 +60,8 @@ export default async function Inspections() {
                 <span className="h-2.5 w-2.5 rounded-full" style={{ background: SERVICES[t.package.service].color }} aria-hidden />
                 <Link href={`/services/${t.packageId}`} className="font-mono text-xs text-brand">{t.package.number}</Link>
                 <span className="font-medium">{ar ? t.nameAr : t.name}</span>
-                {t.holdPoint && <Pill tone="bad">{L("hold point — work stopped", "نقطة توقف — العمل متوقف")}</Pill>}
-                <span className="text-xs text-muted">{t.package.site.code} · {t.value ?? ""} · {L("passed by RGS", "نجح لدى RGS")} {fmtDate(t.at, s.lang)}</span>
+                {t.holdPoint && <Pill tone="bad">{L("hold point: work stopped", "نقطة توقف: العمل متوقف")}</Pill>}
+                <span className="text-xs text-muted">{t.package.site.code}, {t.value ?? ""}, {L("passed by RGS", "نجح لدى RGS")} {fmtDate(t.at, s.lang)}</span>
                 <span className="ms-auto">{witness && <form action={witnessTest.bind(null, t.id)}><Btn>{L("Sign as witnessed", "توقيع الشهادة")}</Btn></form>}</span>
               </li>
             ))}
@@ -77,7 +78,7 @@ export default async function Inspections() {
                   <Td><Link href={`/scaffolds/${x.id}`} className="font-mono text-xs text-brand">{x.tagNo}</Link><div className="text-xs text-muted">{x.site.code}</div></Td>
                   <Td className="text-xs">{ar ? x.locationAr : x.location}</Td>
                   <Td><TagPill color={x.tagColor} text={x.tagColor.toLowerCase()} /></Td>
-                  <Td className={`text-xs ${x.tagExpiresAt && x.tagExpiresAt.getTime() < now ? "font-semibold text-tred" : ""}`}>{x.tagExpiresAt ? fmtDateTime(x.tagExpiresAt, s.lang) : "—"}</Td>
+                  <Td className={`text-xs ${x.tagExpiresAt && x.tagExpiresAt.getTime() < now ? "font-semibold text-tred" : ""}`}>{x.tagExpiresAt ? fmtDateTime(x.tagExpiresAt, s.lang) : none(s.lang)}</Td>
                   <Td className="text-xs">{x.inspectionReason ?? (x.tagColor === "RED" ? L("failed last inspection", "فشل في آخر فحص") : L("7-day re-inspection", "إعادة فحص كل 7 أيام"))}</Td>
                 </tr>
               ))}
@@ -89,7 +90,7 @@ export default async function Inspections() {
             <Table head={[L("Package", "الحزمة"), L("Next test", "الاختبار التالي"), L("Acceptance", "معيار القبول"), ""]}>
               {next.map((t) => (
                 <tr key={t.id} className="border-t border-line">
-                  <Td><Link href={`/services/${t.packageId}`} className="font-mono text-xs text-brand">{t.package.number}</Link><div className="text-xs text-muted">{t.package.site.code} · {svc(t.package.service, s.lang)}</div></Td>
+                  <Td><Link href={`/services/${t.packageId}`} className="font-mono text-xs text-brand">{t.package.number}</Link><div className="text-xs text-muted">{t.package.site.code}, {svc(t.package.service, s.lang)}</div></Td>
                   <Td>{ar ? t.nameAr : t.name}</Td>
                   <Td className="text-xs text-slate-600">{t.criteria}</Td>
                   <Td>{t.result === "FAIL" ? <Pill tone="bad">{L("failed", "فشل")}</Pill> : t.holdPoint ? <Pill tone="warn">{L("hold", "توقف")}</Pill> : t.clientWitness ? <Pill tone="info">{L("witness", "شهادة")}</Pill> : null}</Td>
@@ -109,7 +110,7 @@ export default async function Inspections() {
               <Td className="text-xs">{r.form}</Td>
               <Td><TagPill color={r.result} text={r.result.toLowerCase()} /></Td>
               <Td className="text-xs">{who.get(r.inspectorId) ?? r.inspectorId}{r.deviceId && <div className="font-mono text-[11px] text-muted">{r.deviceId}</div>}</Td>
-              <Td className="text-xs">{r.coSignedById ? `${who.get(r.coSignedById) ?? ""}${r.coSignedAt ? ` · ${fmtDate(r.coSignedAt, s.lang)}` : ""}` : "—"}</Td>
+              <Td className="text-xs">{r.coSignedById ? `${who.get(r.coSignedById) ?? ""}${r.coSignedAt ? `, ${fmtDate(r.coSignedAt, s.lang)}` : ""}` : none(s.lang)}</Td>
               <Td className="max-w-xs text-xs text-slate-600">{r.notes}</Td>
             </tr>
           ))}

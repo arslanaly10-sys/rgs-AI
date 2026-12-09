@@ -28,8 +28,8 @@ export async function approveForPayment(id: string) {
     const due = new Date((v.invoicedAt ?? new Date()).getTime() + v.contract.paymentTermsDays * 86_400_000);
     await recordAction({
       agentId: "payment-chaser", siteId: v.contract.sites[0]?.id, trigger: "EVENT", live: true,
-      title: `${v.invoiceNo} approved for payment by ${s.user.name} — reminders stopped, receipt expected ${due.toISOString().slice(0, 10)}`,
-      titleAr: `اعتُمدت ${v.invoiceNo} للدفع — أوقفت التذكيرات`,
+      title: `${v.invoiceNo} approved for payment by ${s.user.name}: reminders stopped, receipt expected ${due.toISOString().slice(0, 10)}`,
+      titleAr: `اعتُمدت ${v.invoiceNo} للدفع: أوقفت التذكيرات`,
       detail: "Approval mirrored to Oracle AR; the cash forecast now counts this invoice as committed.",
       entity: "Valuation", entityRef: v.id, href: `/billing/${v.id}`,
       undo: [{ model: "valuation", id: v.id, op: "update", data: { payApprovedAt: null, payApprovedBy: null } }],
@@ -50,9 +50,9 @@ export async function queryInvoice(id: string, form: FormData) {
     const amt = invoiceAmounts(v.netSar);
     await recordAction({
       agentId: "payment-chaser", siteId: v.contract.sites[0]?.id, trigger: "EVENT", live: true,
-      title: `Query on ${v.invoiceNo} (SAR ${amt.total.toLocaleString("en-US")}) — reminders paused, sent to the QS with the valuation evidence`,
-      titleAr: `استفسار على ${v.invoiceNo} — أوقفت التذكيرات وأُحيل للمساح`,
-      detail: `“${note}” — target reply within 2 working days.`, entity: "Valuation", entityRef: v.id, href: `/billing/${v.id}`,
+      title: `Query on ${v.invoiceNo} (SAR ${amt.total.toLocaleString("en-US")}): reminders paused, sent to the QS with the valuation evidence`,
+      titleAr: `استفسار على ${v.invoiceNo}: أوقفت التذكيرات وأُحيل للمساح`,
+      detail: `“${note}”: target reply within 2 working days.`, entity: "Valuation", entityRef: v.id, href: `/billing/${v.id}`,
     });
   }
   refresh(id);

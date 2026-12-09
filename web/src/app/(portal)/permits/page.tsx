@@ -5,10 +5,11 @@ import { Btn, Card, PageHeader, Pill, fmtDateTime } from "@/components/ui";
 import { PERMIT_TYPE } from "@/lib/services";
 import { windState } from "@/lib/hse";
 import { permitAction, requestPermit } from "@/app/actions/hse";
+import { none } from "@/lib/i18n";
 
 const COLS = [
   { k: "REQUESTED", en: "Requested", ar: "مطلوب", tone: "warn" as const },
-  { k: "ISSUED", en: "Issued — live", ar: "صادر — ساري", tone: "good" as const },
+  { k: "ISSUED", en: "Issued: live", ar: "صادر: ساري", tone: "good" as const },
   { k: "SUSPENDED", en: "Suspended", ar: "معلّق", tone: "bad" as const },
   { k: "CLOSED", en: "Closed", ar: "مغلق", tone: "neutral" as const },
 ];
@@ -38,7 +39,7 @@ export default async function Permits() {
         {sites.map((x) => {
           const w = x.wind[0];
           const st = w ? windState(w.speedMs, w.gustMs, x.windLimitMs) : "OK";
-          return <span key={x.id} className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs ${st === "STOP" ? "border-red-300 bg-red-50 text-red-800" : st === "CAUTION" ? "border-amber-300 bg-amber-50 text-amber-900" : "border-line bg-white"}`}><Wind className="h-3.5 w-3.5" />{x.code} · {w ? `${w.gustMs} m/s` : "—"} {st === "STOP" ? L("STOP", "إيقاف") : st === "CAUTION" ? L("caution", "تحذير") : ""}</span>;
+          return <span key={x.id} className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs ${st === "STOP" ? "border-red-300 bg-red-50 text-red-800" : st === "CAUTION" ? "border-amber-300 bg-amber-50 text-amber-900" : "border-line bg-white"}`}><Wind className="h-3.5 w-3.5" />{x.code}, {w ? `${w.gustMs} m/s` : none(s.lang)} {st === "STOP" ? L("STOP", "إيقاف") : st === "CAUTION" ? L("caution", "تحذير") : ""}</span>;
         })}
       </div>
 
@@ -47,7 +48,7 @@ export default async function Permits() {
           <form action={requestPermit} className="grid gap-2 md:grid-cols-[140px_190px_200px_1fr_auto_auto] md:items-end">
             <label className="text-xs">{L("Site", "الموقع")}<select name="siteId" className="mt-1 block w-full rounded-md border border-line px-2 py-1.5 text-sm">{sites.map((x) => <option key={x.id} value={x.id}>{x.code}</option>)}</select></label>
             <label className="text-xs">{L("Type", "النوع")}<select name="type" className="mt-1 block w-full rounded-md border border-line px-2 py-1.5 text-sm">{Object.entries(PERMIT_TYPE).map(([k, v]) => <option key={k} value={k}>{ar ? v.ar : v.en}</option>)}</select></label>
-            <label className="text-xs">{L("Restricted zone (optional)", "منطقة مقيّدة (اختياري)")}<select name="zoneId" className="mt-1 block w-full rounded-md border border-line px-2 py-1.5 text-sm"><option value="">—</option>{zones.map((z) => <option key={z.id} value={z.id}>{z.code}</option>)}</select></label>
+            <label className="text-xs">{L("Restricted zone (optional)", "منطقة مقيّدة (اختياري)")}<select name="zoneId" className="mt-1 block w-full rounded-md border border-line px-2 py-1.5 text-sm"><option value="">{none(s.lang)}</option>{zones.map((z) => <option key={z.id} value={z.id}>{z.code}</option>)}</select></label>
             <label className="text-xs">{L("Scope of work", "نطاق العمل")}<input name="description" required dir="auto" className="mt-1 block w-full rounded-md border border-line px-2 py-1.5 text-sm" /></label>
             <label className="flex items-center gap-1 pb-2 text-xs"><input type="checkbox" name="gas" />{L("Gas test", "اختبار غاز")}</label>
             <Btn>{L("Request", "طلب")}</Btn>
@@ -62,7 +63,7 @@ export default async function Permits() {
             <section key={c.k} className="rounded-lg border border-line bg-surface/60 p-2">
               <div className="mb-2 flex items-center justify-between px-1"><Pill tone={c.tone}>{ar ? c.ar : c.en}</Pill><span className="tabular text-xs text-muted">{list.length}</span></div>
               <div className="space-y-2">
-                {list.length === 0 && <div className="py-6 text-center text-xs text-muted">—</div>}
+                {list.length === 0 && <div className="py-6 text-center text-xs text-muted">{none(s.lang)}</div>}
                 {list.map((p) => (
                   <article key={p.id} className="rounded-md border border-line bg-white p-3 text-xs">
                     <div className="flex items-center justify-between"><span className="font-mono">{p.number}</span><span className="text-muted">{p.site.code}</span></div>

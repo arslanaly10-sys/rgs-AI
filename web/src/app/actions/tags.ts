@@ -23,7 +23,7 @@ async function view(tagId: string): Promise<TagView> {
   const zone = t.zoneId ? await prisma.zone.findUnique({ where: { id: t.zoneId } }) : null;
   const v: TagView = {
     id: t.id, tagNo: t.tagNo, epc: t.epc, service: t.service, status: t.status, item: t.item, itemAr: t.itemAr, detail: t.detail, site: t.site.code, siteId: t.siteId,
-    zone: zone ? `${zone.code} · ${zone.name}` : null, restricted: !!zone && zone.level !== "GENERAL",
+    zone: zone ? `${zone.code}, ${zone.name}` : null, restricted: !!zone && zone.level !== "GENERAL",
     scans: t.scans.map((x) => ({ at: x.at.toISOString(), method: x.method, userName: x.userName, purpose: x.purpose })),
   };
   if (t.scaffoldId) {
@@ -61,7 +61,7 @@ export async function scanTag(raw: string, method: string, purpose = "LOOKUP", n
   if (tag.status === "LOST" || tag.status === "REMOVED") {
     await appendScans([{ ...base, tagId: tag.id, result: "BLOCKED", note: `Tag is ${tag.status}` }]);
     await prisma.alert.create({ data: { severity: "WARNING", kind: "BLOCKED_TAG", siteId: tag.siteId, title: `${tag.status === "LOST" ? "Lost" : "Retired"} tag read: ${tag.tagNo}`, titleAr: `قراءة بطاقة ${tag.status === "LOST" ? "مفقودة" : "مُزالة"}: ${tag.tagNo}`, body: `Read by ${s.user.name} via ${m}. Check the item and issue a replacement tag.`, audience: ["ADMIN", "RGS_MANAGER", "SUPERVISOR"] } });
-    return { ok: false, result: "BLOCKED", method: m, key: p.key, message: `Tag ${tag.tagNo} is ${tag.status === "LOST" ? "reported lost" : "retired"} — do not rely on it. A replacement tag is required.`, tag: await view(tag.id) };
+    return { ok: false, result: "BLOCKED", method: m, key: p.key, message: `Tag ${tag.tagNo} is ${tag.status === "LOST" ? "reported lost" : "retired"}: do not rely on it. A replacement tag is required.`, tag: await view(tag.id) };
   }
   await appendScans([{ ...base, tagId: tag.id, result: "FOUND" }]);
   await prisma.assetTag.update({ where: { id: tag.id }, data: { lastScanAt: new Date() } });
@@ -83,7 +83,7 @@ export async function ocrTagPhoto(dataUrl: string): Promise<{ ok: boolean; text:
       schema: obj({ tagNo: str, confidence: { type: "number" } }),
     });
     await prisma.aiAction.create({ data: { kind: "EXTRACT", route: routeFor(s), input: { purpose: "tag OCR" }, output: r, confidence: r.confidence, sources: [{ type: "photo", name: "tag photo" }], status: "PENDING", createdById: s.user.id } });
-    return { ok: !!r.tagNo, text: r.tagNo, message: r.tagNo ? `Read “${r.tagNo}” (confidence ${Math.round(r.confidence * 100)}%). Confirm before it is used.` : "The number was not legible — type it instead." };
+    return { ok: !!r.tagNo, text: r.tagNo, message: r.tagNo ? `Read “${r.tagNo}” (confidence ${Math.round(r.confidence * 100)}%). Confirm before it is used.` : "The number was not legible: type it instead." };
   } catch (e) {
     return { ok: false, text: "", message: `${aiErrorMessage(e)} Type the number printed on the tag instead.` };
   }

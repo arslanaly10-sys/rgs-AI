@@ -3,6 +3,7 @@ import { prisma } from "@/lib/db";
 import { requireSession, scopedSiteIds } from "@/lib/session";
 import { cuiFor, WET, CUI_MIN, CUI_MAX, type CuiState } from "@/lib/cui";
 import { Card, Kpi, PageHeader, Pill, Table, Td } from "@/components/ui";
+import { none } from "@/lib/i18n";
 
 const TONE = { RISK: "bad", WATCH: "warn", OK: "good", OUT_OF_RANGE: "neutral" } as const;
 const LABEL = { RISK: ["CUI risk", "خطر تآكل"], WATCH: ["Watch", "مراقبة"], OK: ["Dry", "جاف"], OUT_OF_RANGE: ["Outside CUI range", "خارج نطاق التآكل"] } as const;
@@ -55,7 +56,7 @@ export default async function Cui() {
         <Kpi label={L("Watch", "مراقبة")} value={String(n("WATCH"))} />
         <Kpi label={L("Outside CUI range", "خارج النطاق")} value={String(n("OUT_OF_RANGE"))} sub={L("too hot to stay wet", "حار جداً")} />
       </div>
-      <Card title={L("Sensors — moisture last 14 days (dashed line = 20 %)", "الحساسات — الرطوبة آخر 14 يوماً (الخط المتقطع = 20٪)")}>
+      <Card title={L("Sensors: moisture last 14 days (dashed line = 20 %)", "الحساسات: الرطوبة آخر 14 يوماً (الخط المتقطع = 20٪)")}>
         <Table head={[L("Item", "البند"), L("Sensor", "الحساس"), L("Steel °C", "الحديد °م"), L("Moisture", "الرطوبة"), L("Trend", "الاتجاه"), L("Status", "الحالة"), L("Agent", "الوكيل")]}>
           {rows.map(({ t, c }) => (
             <tr key={t.id} className="border-t border-line">
@@ -69,7 +70,7 @@ export default async function Cui() {
               <Td className="whitespace-nowrap">{c.latest} %{c.wetHours > 0 && <div className="text-xs text-muted">{c.wetHours} h {L("wet", "رطب")}</div>}</Td>
               <Td><Spark c={c} /></Td>
               <Td><Pill tone={TONE[c.level]}>{LABEL[c.level][ar ? 1 : 0]}</Pill><div className="mt-1 max-w-xs text-xs text-muted">{c.why}</div></Td>
-              <Td className="text-xs">{c.level === "RISK" ? <Pill tone="ai">{L("inspection request opened", "فُتح طلب فحص")}</Pill> : c.level === "WATCH" ? L("re-check in 24 h", "إعادة الفحص خلال 24 س") : "—"}</Td>
+              <Td className="text-xs">{c.level === "RISK" ? <Pill tone="ai">{L("inspection request opened", "فُتح طلب فحص")}</Pill> : c.level === "WATCH" ? L("re-check in 24 h", "إعادة الفحص خلال 24 س") : none(s.lang)}</Td>
             </tr>
           ))}
         </Table>

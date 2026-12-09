@@ -7,7 +7,7 @@ import { navFor } from "@/lib/nav";
 import { Sidebar, MobileMenuButton, ProjectSwitcher } from "./SideNav";
 import { pendingSignOffs } from "@/lib/signoffs";
 import { prisma } from "@/lib/db";
-import { tr, label } from "@/lib/i18n";
+import { tr, label, none } from "@/lib/i18n";
 import { logout, setSite } from "@/app/actions/auth";
 import { LangToggle, RoleSwitcher } from "./ShellClient";
 import { GuidedDemo } from "./GuidedDemo";
@@ -47,7 +47,7 @@ export async function Shell({ s, children }: { s: Session; children: React.React
         initialRail={rail}
         brand={{ name: t("appName"), sub: t("appSub"), home: client ? "/client" : "/" }}
         project={<ProjectSwitcher sites={sites.map((x) => ({ id: x.id, code: x.code, name: s.lang === "ar" ? x.nameAr : x.name }))} current={pick} lang={s.lang} action={setSite} />}
-        account={{ name, role: label(s.user.role, s.lang), org, ids: `${s.user.badgeId} · ${s.deviceId ?? "—"}` }}
+        account={{ name, role: label(s.user.role, s.lang), org, ids: `${s.user.badgeId}, ${s.deviceId ?? none(s.lang)}` }}
         signOut={{ label: t("signOut"), action: logout }}
       />
 
@@ -85,7 +85,7 @@ export async function Shell({ s, children }: { s: Session; children: React.React
         <AgentDock lang={s.lang} />
         <footer className="no-print border-t border-line px-6 py-3 text-[11px] text-muted">
           <ClipboardCheck className="me-1 inline h-3 w-3" />
-          Demo build · data is fictional · agents act automatically: every action signed, owned and undoable for 24 h · {s.tier === "RESTRICTED" ? "restricted tier: no internet egress (simulated)" : "commercial tier: in-Kingdom hosting (simulated)"} · <a href="/img/CREDITS.md" className="hover:underline">photo credits</a>
+          Demo build, data is fictional, agents act automatically: every action signed, owned and undoable for 24 h, {s.tier === "RESTRICTED" ? "restricted tier: no internet egress (simulated)" : "commercial tier: in-Kingdom hosting (simulated)"}, <a href="/img/CREDITS.md" className="hover:underline">photo credits</a>
           <Users className="ms-2 me-1 inline h-3 w-3" />{s.user.email}
         </footer>
       </div>

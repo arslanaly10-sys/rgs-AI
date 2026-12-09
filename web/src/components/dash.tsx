@@ -159,7 +159,7 @@ export function TagKey({ items, note }: { items: Segment[]; note: string }) {
   return (
     <p className="-mt-1 mb-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted">
       {items.map((i) => <span key={i.label} className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-sm" style={{ background: i.color }} />{i.label}</span>)}
-      <span>· {note}</span>
+      <span>({note})</span>
     </p>
   );
 }

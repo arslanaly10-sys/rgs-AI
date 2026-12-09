@@ -5,6 +5,7 @@ import { Btn, Card, Kpi, PageHeader, Pill, Table, Td, fmtDate } from "@/componen
 import { SERVICE_ORDER, svc } from "@/lib/services";
 import { issueDocument } from "@/app/actions/quality";
 import { KIND_LABEL } from "@/lib/docs";
+import { none } from "@/lib/i18n";
 
 
 const ST: Record<string, [string, string, "good" | "info" | "bad" | "warn" | "neutral"]> = {
@@ -40,8 +41,8 @@ export default async function Documents({ searchParams }: { searchParams: Promis
       <PageHeader
         title={L("Document register", "سجل المستندات")}
         sub={L(
-          "Every controlled document on your projects — drawings, method statements, risk assessments, ITPs, certificates, reports, photos and videos — with its current revision, review code and full history. The document-controller agent numbers, transmits and supersedes automatically.",
-          "كل المستندات المضبوطة — الرسومات وبيانات الطريقة وتقييمات المخاطر وخطط الفحص والشهادات والتقارير والصور والفيديو — بالمراجعة الحالية ورمز المراجعة والسجل الكامل.",
+          "Every controlled document on your projects (drawings, method statements, risk assessments, ITPs, certificates, reports, photos and videos) with its current revision, review code and full history. The document-controller agent numbers, transmits and supersedes automatically.",
+          "كل المستندات المضبوطة (الرسومات وبيانات الطريقة وتقييمات المخاطر وخطط الفحص والشهادات والتقارير والصور والفيديو) بالمراجعة الحالية ورمز المراجعة والسجل الكامل.",
         )}
         actions={<div className="flex gap-2"><Btn href="/docreview" variant="secondary">{L("To review", "للمراجعة")}</Btn><Btn href="/evidence" variant="secondary">{L("Photos & videos", "الصور والفيديو")}</Btn></div>}
       />
@@ -90,12 +91,12 @@ export default async function Documents({ searchParams }: { searchParams: Promis
             return (
               <tr key={d.id} id={d.id} className="border-t border-line">
                 <Td><span className="font-mono text-xs">{d.number}</span></Td>
-                <Td><span className="font-mono text-xs">{d.rev}</span>{old.length > 0 && <details className="text-[11px] text-muted"><summary className="cursor-pointer">{old.length} {L("earlier", "سابقة")}</summary>{old.map((o) => <div key={o.id}>rev {o.rev} · {o.code || "—"} · {fmtDate(o.issuedAt, s.lang)}</div>)}</details>}</Td>
+                <Td><span className="font-mono text-xs">{d.rev}</span>{old.length > 0 && <details className="text-[11px] text-muted"><summary className="cursor-pointer">{old.length} {L("earlier", "سابقة")}</summary>{old.map((o) => <div key={o.id}>rev {o.rev}, {o.code || none(s.lang)}, {fmtDate(o.issuedAt, s.lang)}</div>)}</details>}</Td>
                 <Td>{d.title}{d.ref && <div className="font-mono text-[11px] text-muted">{d.ref}</div>}</Td>
                 <Td className="text-xs">{KIND_LABEL[d.kind]?.[ar ? 1 : 0] ?? d.kind}</Td>
                 <Td className="text-xs">{d.site.code}</Td>
-                <Td><Pill tone={st[2]}>{d.code ? `${d.code} · ` : ""}{ar ? st[1] : st[0]}</Pill>{d.status === "IFR" && d.dueAt && <div className={`text-[11px] ${d.dueAt.getTime() < Date.now() ? "text-tred" : "text-muted"}`}>{L("reply by", "الرد قبل")} {fmtDate(d.dueAt, s.lang)}</div>}</Td>
-                <Td className="text-xs">{d.reviewer || "—"}{d.reviewedAt && <div className="text-muted">{fmtDate(d.reviewedAt, s.lang)}</div>}</Td>
+                <Td><Pill tone={st[2]}>{d.code ? `${d.code}, ` : ""}{ar ? st[1] : st[0]}</Pill>{d.status === "IFR" && d.dueAt && <div className={`text-[11px] ${d.dueAt.getTime() < Date.now() ? "text-tred" : "text-muted"}`}>{L("reply by", "الرد قبل")} {fmtDate(d.dueAt, s.lang)}</div>}</Td>
+                <Td className="text-xs">{d.reviewer || none(s.lang)}{d.reviewedAt && <div className="text-muted">{fmtDate(d.reviewedAt, s.lang)}</div>}</Td>
                 <Td className="text-xs">{fmtDate(d.issuedAt, s.lang)}<div className="text-muted">{d.author}</div></Td>
                 <Td className="text-xs">{d.url ? <a href={d.url} target="_blank" rel="noopener noreferrer" className="text-brand">{L("Open", "فتح")}</a> : <span className="text-muted">{Math.round(d.sizeKb / 1024 * 10) / 10 || "<0.1"} MB</span>}</Td>
               </tr>

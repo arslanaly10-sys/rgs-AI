@@ -3,6 +3,7 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { CtaBand, ctaPrimary, ctaSecondary } from "@/components/CtaBand";
 import { DEFAULT_VALUE, valueCase, type ValueInputs } from "@/lib/value";
+import { none } from "@/lib/i18n";
 
 type Field = { k: keyof ValueInputs; en: string; ar: string; step?: number; unit?: string };
 const GROUPS: { en: string; ar: string; fields: Field[] }[] = [
@@ -76,7 +77,7 @@ export function ValueEditor({ initial, lang, canSave, measured, save }: { initia
         <div className="rounded-lg border border-violet-200 bg-violet-50 p-3 text-sm">
           <b>{L("Measured in the portal so far:", "ما قيس في البوابة حتى الآن:")}</b> {measured.actions.toLocaleString("en-US")} {L("agent actions in the last 30 days, replacing about", "إجراء للوكلاء خلال 30 يوماً، تعادل حوالي")} {Math.round(measured.hours).toLocaleString("en-US")} {L("hours of manual work. The inputs above are assumptions for the board to challenge. Amber means changed from the default.", "ساعة عمل يدوي. المدخلات أعلاه افتراضات للمجلس. البرتقالي يعني أنها عُدلت.")}
         </div>
-        <p className="text-xs text-muted">ROI {r.roiPct}% {L("in year one", "في السنة الأولى")} · {L("Year-one net after implementation", "صافي السنة الأولى بعد التنفيذ")}: SAR {M(r.year1)}</p>
+        <p className="text-xs text-muted">ROI {r.roiPct}% {L("in year one", "في السنة الأولى")}, {L("Year-one net after implementation", "صافي السنة الأولى بعد التنفيذ")}: SAR {M(r.year1)}</p>
       </div>
     </div>
     <CtaBand id="decision"
@@ -88,7 +89,7 @@ export function ValueEditor({ initial, lang, canSave, measured, save }: { initia
         : L("Platform and implementation cost outweigh the benefit with the figures entered.", "تكلفة المنصة والتنفيذ تفوق الفائدة بالأرقام المدخلة.")}
       stats={[
         { value: `SAR ${M(r.net)}`, label: L("Net a year", "الصافي سنوياً"), tone: r.net < 0 ? "bad" : undefined },
-        { value: pays ? `${r.paybackMonths} ${L("mo", "شهر")}` : "—", label: L("Payback", "الاسترداد") },
+        { value: pays ? `${r.paybackMonths} ${L("mo", "شهر")}` : none(lang), label: L("Payback", "الاسترداد") },
         { value: `SAR ${M(r.threeYear)}`, label: L("3-year net", "الصافي 3 سنوات"), tone: r.threeYear < 0 ? "bad" : undefined },
         { value: `${r.roiPct}%`, label: L("Year-one ROI", "عائد السنة الأولى"), tone: r.roiPct < 0 ? "bad" : undefined },
       ]}

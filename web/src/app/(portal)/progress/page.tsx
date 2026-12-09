@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Camera, Plus } from "lucide-react";
 import { prisma } from "@/lib/db";
 import { requireSession, visibleSiteIds, isClient } from "@/lib/session";
-import { tr } from "@/lib/i18n";
+import { tr, none } from "@/lib/i18n";
 import { Btn, Card, Kpi, PageHeader, Pill, Table, Td, fmtDate } from "@/components/ui";
 import { ProgressTabs } from "./Tabs";
 
@@ -45,8 +45,8 @@ export default async function Progress({ searchParams }: { searchParams: Promise
               <Td className="tabular">{r.dismantledM3}</Td>
               <Td className="tabular">{r.insulationM2}</Td>
               <Td className="tabular">{r.manHours}</Td>
-              <Td>{r.delayHours ? <><Pill tone="warn">{r.delayHours} h</Pill><div className="mt-1 max-w-72 text-xs text-muted">{r.delayReason}</div></> : "—"}</Td>
-              <Td>{r.photos.length ? <span className="inline-flex items-center gap-1 text-xs text-muted"><Camera className="h-3.5 w-3.5" />{r.photos.length}</span> : "—"}</Td>
+              <Td>{r.delayHours ? <><Pill tone="warn">{r.delayHours} h</Pill><div className="mt-1 max-w-72 text-xs text-muted">{r.delayReason}</div></> : none(s.lang)}</Td>
+              <Td>{r.photos.length ? <span className="inline-flex items-center gap-1 text-xs text-muted"><Camera className="h-3.5 w-3.5" />{r.photos.length}</span> : none(s.lang)}</Td>
             </tr>
           ))}
         </Table>

@@ -115,7 +115,7 @@ export async function draftVariation(reportId: string): Promise<AiResult> {
     const a = await prisma.aiAction.create({ data: { kind: "VARIATION_DRAFT", route, input: { reportId }, output: d, confidence: d.confidence, sources: [{ type: "site report", id: r.id }, { type: "contract", clause: d.clause, doc: contractDoc?.id }, { type: "timesheets", count: crew }], status: "PENDING", createdById: s.user.id } });
     await audit(s, "AI_DRAFT_VARIATION", "Variation", v.id, { amountSar: v.amountSar, aiAction: a.id, route }, { ai: true });
     revalidatePath("/progress/variations");
-    return { ok: true, message: `${number} drafted — review before approving.`, actionId: a.id };
+    return { ok: true, message: `${number} drafted: review before approving.`, actionId: a.id };
   } catch (e) {
     return { ok: false, message: aiErrorMessage(e) };
   }

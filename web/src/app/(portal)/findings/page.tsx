@@ -4,6 +4,7 @@ import { Btn, Card, Kpi, PageHeader, Pill, Empty, fmtDate, fmtDateTime, sar } fr
 import { SiteChips } from "@/components/blocks";
 import { SERVICES, SERVICE_ORDER, svc } from "@/lib/services";
 import { raiseNcr, ncrStep, verifyNcr } from "@/app/actions/quality";
+import { none } from "@/lib/i18n";
 
 const STAGES = [
   ["OPEN", "Raised", "مفتوحة"],
@@ -49,14 +50,14 @@ export default async function Findings({ searchParams }: { searchParams: Promise
       <PageHeader
         title={L("Findings & non-conformances", "الملاحظات وعدم المطابقة")}
         sub={L(
-          "Every quality finding from anyone — your inspectors, third-party inspectors, the photo agent, or RGS itself — on one board, from raised to verified closed. The party who raised it is the one who closes it.",
-          "كل ملاحظات الجودة من أي جهة — مفتشوكم أو مفتش طرف ثالث أو وكيل الصور أو RGS نفسها — في لوحة واحدة من الفتح حتى الإغلاق. من فتح الملاحظة هو من يغلقها.",
+          "Every quality finding from anyone (your inspectors, third-party inspectors, the photo agent, or RGS itself) on one board, from raised to verified closed. The party who raised it is the one who closes it.",
+          "كل ملاحظات الجودة من أي جهة (مفتشوكم أو مفتش طرف ثالث أو وكيل الصور أو RGS نفسها) في لوحة واحدة من الفتح حتى الإغلاق. من فتح الملاحظة هو من يغلقها.",
         )}
       />
       <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
         <Kpi label={L("Open", "مفتوحة")} value={String(open.length)} sub={`${open.filter((n) => n.severity !== "MINOR").length} ${L("major / critical", "رئيسية / حرجة")}`} tone={open.some((n) => n.severity === "CRITICAL") ? "bad" : open.length ? "warn" : "good"} />
         <Kpi label={L("Overdue", "متأخرة")} value={String(overdue.length)} tone={overdue.length ? "bad" : "good"} />
-        <Kpi label={L("Closed on time", "أُغلقت في موعدها")} value={`${onTime} %`} sub={`${closed.length} ${L("closed", "مغلقة")} · ${avgClose.toFixed(1)} ${L("days average", "يوم متوسط")}`} tone={onTime >= 80 ? "good" : "warn"} />
+        <Kpi label={L("Closed on time", "أُغلقت في موعدها")} value={`${onTime} %`} sub={`${closed.length} ${L("closed", "مغلقة")}, ${avgClose.toFixed(1)} ${L("days average", "يوم متوسط")}`} tone={onTime >= 80 ? "good" : "warn"} />
         <Kpi label={L("Self-reported by RGS", "إبلاغ ذاتي من RGS")} value={`${selfReported} %`} sub={L("a healthy quality culture finds its own", "ثقافة الجودة السليمة تكتشف أخطاءها")} />
         {money ? <Kpi label={L("Cost of poor quality", "تكلفة ضعف الجودة")} value={sar(coq)} sub={L("rework borne by RGS, not billed", "إعادة عمل تتحملها RGS ولا تُفوتر")} /> : <Kpi label={L("Findings (all time)", "الملاحظات (الإجمالي)")} value={String(ncrs.length)} />}
       </div>
@@ -79,7 +80,7 @@ export default async function Findings({ searchParams }: { searchParams: Promise
             <select name="siteId" aria-label={L("Site", "الموقع")} className="rounded border border-line px-2 py-1.5 text-sm">{sites.map((x) => <option key={x.id} value={x.id}>{x.code}</option>)}</select>
             <select name="service" aria-label={L("Service", "الخدمة")} className="rounded border border-line px-2 py-1.5 text-sm">{SERVICE_ORDER.map((k) => <option key={k} value={k}>{svc(k, s.lang)}</option>)}</select>
             <select name="severity" aria-label={L("Severity", "الخطورة")} className="rounded border border-line px-2 py-1.5 text-sm">
-              <option value="MINOR">{L("Minor — 14 days", "بسيطة — 14 يوماً")}</option><option value="MAJOR">{L("Major — 7 days", "رئيسية — 7 أيام")}</option><option value="CRITICAL">{L("Critical — 48 h", "حرجة — 48 ساعة")}</option>
+              <option value="MINOR">{L("Minor: 14 days", "بسيطة: 14 يوماً")}</option><option value="MAJOR">{L("Major: 7 days", "رئيسية: 7 أيام")}</option><option value="CRITICAL">{L("Critical: 48 h", "حرجة: 48 ساعة")}</option>
             </select>
             <input name="ref" placeholder={L("Tag / scaffold no. (optional)", "رقم البطاقة (اختياري)")} className="rounded border border-line px-2 py-1.5 text-sm md:col-span-3" />
             <input name="title" required minLength={4} placeholder={L("What is wrong, in one line", "ما المشكلة في سطر واحد")} className="rounded border border-line px-2 py-1.5 text-sm md:col-span-6" />
@@ -115,7 +116,7 @@ export default async function Findings({ searchParams }: { searchParams: Promise
                 <Pill tone={SEV_TONE[n.severity as keyof typeof SEV_TONE] ?? "neutral"}>{SEV[n.severity]?.[ar ? 1 : 0] ?? n.severity}</Pill>
                 {late && <Pill tone="bad">{L("overdue", "متأخرة")}</Pill>}
                 {n.raisedName.includes("agent") && <Pill tone="ai">{L("found by agent", "اكتشفها وكيل")}</Pill>}
-                <span className="ms-auto text-xs text-muted">{n.site.code} · {svc(n.service, s.lang)}{n.ref && <> · <a className="font-mono text-brand" href={`/tags/${n.ref}`}>{n.ref}</a></>}</span>
+                <span className="ms-auto text-xs text-muted">{n.site.code}, {svc(n.service, s.lang)}{n.ref && <>, <a className="font-mono text-brand" href={`/tags/${n.ref}`}>{n.ref}</a></>}</span>
               </div>
               <div className="mt-3 flex gap-1" aria-label={L("Stage", "المرحلة")}>
                 {STAGES.map(([k, en, a], i) => (
@@ -128,17 +129,17 @@ export default async function Findings({ searchParams }: { searchParams: Promise
               {n.description && n.description !== n.title && <p className="mt-2 text-sm text-slate-700">{n.description}</p>}
               <dl className="mt-2 grid gap-2 text-sm md:grid-cols-2">
                 <div><dt className="text-xs text-muted">{L("Root cause", "السبب الجذري")}</dt><dd>{n.rootCause || <span className="text-muted">{L("under investigation", "قيد التحقيق")}</span>}</dd></div>
-                <div><dt className="text-xs text-muted">{L("Correction & prevention", "التصحيح والوقاية")}</dt><dd className="whitespace-pre-line">{n.correction || <span className="text-muted">—</span>}</dd></div>
+                <div><dt className="text-xs text-muted">{L("Correction & prevention", "التصحيح والوقاية")}</dt><dd className="whitespace-pre-line">{n.correction || <span className="text-muted">{none(s.lang)}</span>}</dd></div>
               </dl>
               <div className="mt-2 text-xs text-muted">
-                {L("Raised by", "فتحها")} {n.raisedName} ({BY[n.raisedBy]?.[ar ? 1 : 0] ?? n.raisedBy}) · {fmtDate(n.raisedAt, s.lang)} · {L("due", "الموعد")} {fmtDate(n.dueAt, s.lang)}
-                {n.closedAt && <> · {L("closed", "أُغلقت")} {fmtDate(n.closedAt, s.lang)}</>}
-                {money && n.costSar > 0 && <> · {L("rework", "إعادة العمل")} {sar(n.costSar)}</>}
+                {L("Raised by", "فتحها")} {n.raisedName} ({BY[n.raisedBy]?.[ar ? 1 : 0] ?? n.raisedBy}), {fmtDate(n.raisedAt, s.lang)}, {L("due", "الموعد")} {fmtDate(n.dueAt, s.lang)}
+                {n.closedAt && <>, {L("closed", "أُغلقت")} {fmtDate(n.closedAt, s.lang)}</>}
+                {money && n.costSar > 0 && <>, {L("rework", "إعادة العمل")} {sar(n.costSar)}</>}
               </div>
               {tl.length > 0 && (
                 <details className="mt-2 text-xs">
                   <summary className="cursor-pointer text-muted">{L("Sealed history", "السجل المختوم")} ({tl.length})</summary>
-                  <ul className="mt-1 space-y-0.5 text-slate-600">{tl.map((t, i) => <li key={i}>{fmtDateTime(t.at, s.lang)} · {t.userName} · {t.action.replaceAll("_", " ").toLowerCase()}</li>)}</ul>
+                  <ul className="mt-1 space-y-0.5 text-slate-600">{tl.map((t, i) => <li key={i}>{fmtDateTime(t.at, s.lang)}, {t.userName}, {t.action.replaceAll("_", " ").toLowerCase()}</li>)}</ul>
                 </details>
               )}
               {rgsQa && ["OPEN", "ROOT_CAUSE", "CORRECTIVE"].includes(n.status) && (
@@ -151,7 +152,7 @@ export default async function Findings({ searchParams }: { searchParams: Promise
               )}
               {canVerify && (
                 <div className="mt-3 flex flex-wrap gap-2 border-t border-line pt-3">
-                  <form action={verifyNcr.bind(null, n.id, true)}><Btn>{L("Verified — close", "تم التحقق — إغلاق")}</Btn></form>
+                  <form action={verifyNcr.bind(null, n.id, true)}><Btn>{L("Verified: close", "تم التحقق: إغلاق")}</Btn></form>
                   <form action={verifyNcr.bind(null, n.id, false)} className="flex gap-1">
                     <input name="note" required minLength={3} placeholder={L("What is still wrong?", "ما الذي ما زال خاطئاً؟")} className="w-56 rounded border border-line px-2 py-1.5 text-sm" />
                     <Btn variant="danger">{L("Not accepted", "غير مقبول")}</Btn>

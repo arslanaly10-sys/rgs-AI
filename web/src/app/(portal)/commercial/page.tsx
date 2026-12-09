@@ -9,6 +9,7 @@ import { SERIES, STATUS } from "@/lib/palette";
 import { contractPosition, VAL_STATUS, hireDays } from "@/lib/commercial";
 import { SERVICES } from "@/lib/services";
 import { refreshDraft } from "@/app/actions/commercial";
+import { none } from "@/lib/i18n";
 
 export default async function Commercial({ searchParams }: { searchParams: Promise<{ c?: string }> }) {
   const s = await requireSession();
@@ -39,7 +40,7 @@ export default async function Commercial({ searchParams }: { searchParams: Promi
 
   return (
     <>
-      <PageHeader title={client ? L("Contract commercials", "الموقف التجاري للعقد") : L("Commercial — contracts, hire & valuations", "التجاري — العقود والإيجار والمستخلصات")}
+      <PageHeader title={client ? L("Contract commercials", "الموقف التجاري للعقد") : L("Commercial: contracts, hire & valuations", "التجاري: العقود والإيجار والمستخلصات")}
         sub={L("Rate cards, scaffold hire clock, monthly valuations, certification, invoicing and contract burn", "جداول الأسعار وعداد إيجار السقالات والمستخلصات الشهرية والاعتماد والفوترة واستهلاك العقد")}
         actions={<Btn href={`/api/export/valuations?c=${cur.id}`} variant="secondary"><Download className="h-4 w-4" />{L("Export CSV", "تصدير CSV")}</Btn>} />
 
@@ -54,8 +55,8 @@ export default async function Commercial({ searchParams }: { searchParams: Promi
                 <Td className="tabular">{sar(p.certified)}</Td>
                 <Td className="min-w-28"><div className="h-2 rounded-full bg-gray-100"><div className="h-2 rounded-full" style={{ width: `${Math.min(100, p.burn * 100)}%`, background: p.burn > p.elapsed + 0.1 ? STATUS.serious : SERIES[0] }} /></div><div className="tabular text-xs text-muted">{Math.round(p.burn * 100)}%</div></Td>
                 <Td className="tabular text-xs">{Math.round(p.elapsed * 100)}%</Td>
-                <Td className="tabular text-xs">{p.pending ? sar(p.pending) : "—"}</Td>
-                <Td>{p.overdue.length ? <Pill tone="bad">{p.overdue.length} · {sar(p.overdue.reduce((a, v) => a + v.netSar, 0))}</Pill> : <span className="text-xs text-muted">—</span>}</Td>
+                <Td className="tabular text-xs">{p.pending ? sar(p.pending) : none(s.lang)}</Td>
+                <Td>{p.overdue.length ? <Pill tone="bad">{p.overdue.length}, {sar(p.overdue.reduce((a, v) => a + v.netSar, 0))}</Pill> : <span className="text-xs text-muted">{none(s.lang)}</span>}</Td>
               </tr>
             ))}
           </Table>
@@ -65,7 +66,7 @@ export default async function Commercial({ searchParams }: { searchParams: Promi
         <div className="mb-4 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm">{L("Valuations awaiting your certification:", "مستخلصات بانتظار اعتمادك:")} {pending.map((v) => <Link key={v.id} href={`/commercial/valuations/${v.id}`} className="ms-2 font-mono text-brand underline">{v.number}</Link>)}</div>
       )}
 
-      <h2 className="mb-2 text-sm font-semibold text-muted">{cur.code} — {ar ? cur.titleAr : cur.title}</h2>
+      <h2 className="mb-2 text-sm font-semibold text-muted">{cur.code}: {ar ? cur.titleAr : cur.title}</h2>
       <div className="mb-4 grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
         <Kpi label={L("Original value", "القيمة الأصلية")} value={sar(cur.valueSar)} sub={`${fmtDate(cur.startDate, s.lang)} → ${fmtDate(cur.endDate, s.lang)}`} />
         <Kpi label={L("Approved VOs", "أوامر التغيير المعتمدة")} value={sar(pos.voApproved)} sub={pos.voPending ? `${sar(pos.voPending)} ${L("pending", "معلق")}` : undefined} />
@@ -78,7 +79,7 @@ export default async function Commercial({ searchParams }: { searchParams: Promi
       <div className="mb-4 grid gap-4 lg:grid-cols-3">
         <Card title={L("Contract burn vs time", "استهلاك العقد مقابل الوقت")}>
           <Meter value={pos.burn * 100} target={pos.elapsed * 100} label={L("Certified of revised value", "المعتمد من القيمة المعدلة")} sub={`${L("Marker = time elapsed", "العلامة = الوقت المنقضي")} ${Math.round(pos.elapsed * 100)}%`} good={pos.burn <= pos.elapsed + 0.1} />
-          <p className="mt-3 text-xs text-muted">{pos.burn > pos.elapsed + 0.1 ? L("Spending ahead of time — check scope growth and VOs.", "الاستهلاك أسرع من الوقت — راجع نمو النطاق وأوامر التغيير.") : pos.burn < pos.elapsed - 0.12 ? L("Certified value is behind the timeline — check for unbilled work and pending certifications.", "القيمة المعتمدة متأخرة عن الجدول — راجع الأعمال غير المفوترة والاعتمادات المعلقة.") : L("Spend is tracking the contract timeline.", "الاستهلاك يسير مع الجدول الزمني للعقد.")}</p>
+          <p className="mt-3 text-xs text-muted">{pos.burn > pos.elapsed + 0.1 ? L("Spending ahead of time: check scope growth and VOs.", "الاستهلاك أسرع من الوقت: راجع نمو النطاق وأوامر التغيير.") : pos.burn < pos.elapsed - 0.12 ? L("Certified value is behind the timeline: check for unbilled work and pending certifications.", "القيمة المعتمدة متأخرة عن الجدول: راجع الأعمال غير المفوترة والاعتمادات المعلقة.") : L("Spend is tracking the contract timeline.", "الاستهلاك يسير مع الجدول الزمني للعقد.")}</p>
         </Card>
         <Card title={L("Valuations by month (gross)", "المستخلصات حسب الشهر (إجمالي)")} className="lg:col-span-1">
           <Columns tableLabel={tbl} width={340} height={170} labels={monthly.map((v) => monthLabel(v.periodStart))} unit="" series={[{ name: L("Gross SAR", "الإجمالي (ريال)"), color: SERIES[0], values: monthly.map((v) => Math.round(v.grossSar)) }]} />
@@ -102,7 +103,7 @@ export default async function Commercial({ searchParams }: { searchParams: Promi
                 <Td className="tabular text-muted">{sar(v.retentionSar)}</Td>
                 <Td className="tabular font-medium">{sar(v.netSar)}</Td>
                 <Td><Pill tone={VAL_STATUS[v.status].tone}>{ar ? VAL_STATUS[v.status].ar : VAL_STATUS[v.status].en}</Pill>{overdue && <Pill tone="bad">{L("overdue", "متأخر")}</Pill>}</Td>
-                <Td className="font-mono text-xs">{v.invoiceNo ?? "—"}{v.invoicedAt && <div className="font-sans text-muted">{fmtDate(v.invoicedAt, s.lang)}</div>}</Td>
+                <Td className="font-mono text-xs">{v.invoiceNo ?? none(s.lang)}{v.invoicedAt && <div className="font-sans text-muted">{fmtDate(v.invoicedAt, s.lang)}</div>}</Td>
                 <Td><Btn href={`/commercial/valuations/${v.id}`} variant="ghost">{L("Open", "فتح")}</Btn></Td>
               </tr>
             );

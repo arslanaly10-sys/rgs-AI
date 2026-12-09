@@ -6,6 +6,7 @@ import { PrintButton } from "@/app/tag/[id]/PrintButton";
 import { VAL_STATUS, type ValLine } from "@/lib/commercial";
 import { SERVICES } from "@/lib/services";
 import { certifyValuation, invoiceValuation, markPaid, submitValuation } from "@/app/actions/commercial";
+import { none } from "@/lib/i18n";
 
 export default async function ValuationPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -21,12 +22,12 @@ export default async function ValuationPage({ params }: { params: Promise<{ id: 
   const groups = new Map<string, ValLine[]>();
   for (const l of lines) groups.set(l.service, [...(groups.get(l.service) ?? []), l]);
   const svcName = (k: string) => (k === "VARIATION" ? L("Approved variations", "أوامر التغيير المعتمدة") : ar ? SERVICES[k as keyof typeof SERVICES]?.ar ?? k : SERVICES[k as keyof typeof SERVICES]?.en ?? k);
-  const unit = (u: string) => u.replace("m3-week", "m³·wk").replace("m3", "m³").replace("m2", "m²");
+  const unit = (u: string) => u.replace("m3-week", "m³ per week").replace("m3", "m³").replace("m2", "m²");
   const vat = v.netSar * 0.15;
 
   return (
     <div className="mx-auto max-w-5xl">
-      <PageHeader title={`${v.number}`} sub={`${v.contract.code} · ${v.contract.client.name} · ${fmtDate(v.periodStart, s.lang)} → ${fmtDate(new Date(v.periodEnd.getTime() - 1), s.lang)}`}
+      <PageHeader title={`${v.number}`} sub={`${v.contract.code}, ${v.contract.client.name}, ${fmtDate(v.periodStart, s.lang)} → ${fmtDate(new Date(v.periodEnd.getTime() - 1), s.lang)}`}
         actions={<><PrintButton className="" label={L("Print / save PDF", "طباعة / حفظ PDF")} /><Btn href={`/commercial?c=${v.contractId}`} variant="secondary">{L("Back", "رجوع")}</Btn></>} />
       <div className="mb-4 flex flex-wrap items-center gap-3">
         <Pill tone={VAL_STATUS[v.status].tone}>{ar ? VAL_STATUS[v.status].ar : VAL_STATUS[v.status].en}</Pill>
@@ -40,7 +41,7 @@ export default async function ValuationPage({ params }: { params: Promise<{ id: 
         <Card key={k} className="mb-3" title={svcName(k)} actions={<span className="tabular text-sm font-semibold">{sar(ls.reduce((a, l) => a + l.amount, 0))}</span>}>
           <Table head={[L("Code", "الرمز"), L("Description", "الوصف"), L("Basis", "الأساس"), L("Qty", "الكمية"), L("Unit", "الوحدة"), L("Rate", "السعر"), L("Amount (SAR)", "المبلغ (ريال)")]}>
             {ls.map((l, i) => (
-              <tr key={i}><Td className="font-mono text-xs">{l.code}</Td><Td className="text-sm">{l.description}</Td><Td className="text-xs text-muted">{l.ref ?? "—"}</Td><Td className="tabular">{l.qty.toLocaleString("en-US")}</Td><Td className="text-xs">{unit(l.unit)}</Td><Td className="tabular">{l.rate.toLocaleString("en-US")}</Td><Td className="tabular font-medium">{l.amount.toLocaleString("en-US", { maximumFractionDigits: 2 })}</Td></tr>
+              <tr key={i}><Td className="font-mono text-xs">{l.code}</Td><Td className="text-sm">{l.description}</Td><Td className="text-xs text-muted">{l.ref ?? none(s.lang)}</Td><Td className="tabular">{l.qty.toLocaleString("en-US")}</Td><Td className="text-xs">{unit(l.unit)}</Td><Td className="tabular">{l.rate.toLocaleString("en-US")}</Td><Td className="tabular font-medium">{l.amount.toLocaleString("en-US", { maximumFractionDigits: 2 })}</Td></tr>
             ))}
           </Table>
         </Card>

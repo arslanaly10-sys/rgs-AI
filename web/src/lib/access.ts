@@ -25,10 +25,10 @@ export function decideAccess(c: AccessContext): { granted: boolean; reasons: Rea
   const w = c.worker;
   if (!w) return { granted: false, reasons: [{ code: "UNKNOWN_CARD", en: "Card not registered to any worker", ar: "البطاقة غير مسجلة لأي عامل" }], warnings };
   if (c.direction === "OUT") {
-    if (!c.inside) warnings.push({ code: "NO_ENTRY_RECORD", en: "No matching entry — exit logged for the muster list", ar: "لا يوجد تسجيل دخول مطابق — سُجّل الخروج لقائمة التجمع" });
+    if (!c.inside) warnings.push({ code: "NO_ENTRY_RECORD", en: "No matching entry: exit logged for the muster list", ar: "لا يوجد تسجيل دخول مطابق: سُجّل الخروج لقائمة التجمع" });
     return { granted: true, reasons, warnings };
   }
-  if (c.musterActive) reasons.push({ code: "MUSTER", en: "Emergency muster in progress — entry closed", ar: "تجمع طوارئ جارٍ — الدخول مغلق" });
+  if (c.musterActive) reasons.push({ code: "MUSTER", en: "Emergency muster in progress: entry closed", ar: "تجمع طوارئ جارٍ: الدخول مغلق" });
   if (c.inside) reasons.push({ code: "ANTI_PASSBACK", en: "Already inside this zone (anti-passback)", ar: "موجود داخل المنطقة بالفعل (منع التمرير المزدوج)" });
   if (w.rotation !== "ON") reasons.push({ code: "ON_LEAVE", en: "Worker is on leave / off rotation", ar: "العامل في إجازة أو خارج الدوام" });
   if (!w.gatePassNo || !w.gatePassExpiry) reasons.push({ code: "NO_GATE_PASS", en: "No client gate pass on record", ar: "لا يوجد تصريح بوابة من العميل" });
@@ -47,7 +47,7 @@ export function decideAccess(c: AccessContext): { granted: boolean; reasons: Rea
   if (c.zone.requiresPermit) {
     const live = c.permits.filter((p) => p.validFrom.getTime() <= now && p.validTo.getTime() >= now);
     if (live.length === 0) reasons.push({ code: "NO_PERMIT", en: "No live work permit for this zone", ar: "لا يوجد تصريح عمل سارٍ لهذه المنطقة" });
-    else if (live.every((p) => p.status === "SUSPENDED")) reasons.push({ code: "PERMIT_SUSPENDED", en: `Permit ${live[0].number} suspended${live[0].suspendedReason ? ` — ${live[0].suspendedReason}` : ""}`, ar: `التصريح ${live[0].number} معلّق` });
+    else if (live.every((p) => p.status === "SUSPENDED")) reasons.push({ code: "PERMIT_SUSPENDED", en: `Permit ${live[0].number} suspended${live[0].suspendedReason ? `: ${live[0].suspendedReason}` : ""}`, ar: `التصريح ${live[0].number} معلّق` });
   }
   if (c.occupancy >= c.zone.maxOccupancy) reasons.push({ code: "ZONE_FULL", en: `Zone at maximum occupancy (${c.zone.maxOccupancy})`, ar: `المنطقة بلغت الحد الأقصى (${c.zone.maxOccupancy})` });
   return { granted: reasons.length === 0, reasons, warnings };

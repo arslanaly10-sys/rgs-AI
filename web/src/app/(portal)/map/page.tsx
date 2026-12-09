@@ -17,13 +17,13 @@ export default async function MapPage() {
   const zc = Object.fromEntries(zones.map((z) => [z.siteId, z._count]));
   return (
     <div className="space-y-5">
-      <PageHeader title={L("Project map", "خريطة المشاريع")} sub={L("Where RGS is working for you, with live health. Schematic map — no external map service, so it also works on restricted client networks.", "أين تعمل RGS لكم مع الحالة الحية. خريطة تخطيطية بدون خدمات خرائط خارجية لتعمل على الشبكات المقيدة.")} />
+      <PageHeader title={L("Project map", "خريطة المشاريع")} sub={L("Where RGS is working for you, with live health. Schematic map: no external map service, so it also works on restricted client networks.", "أين تعمل RGS لكم مع الحالة الحية. خريطة تخطيطية بدون خدمات خرائط خارجية لتعمل على الشبكات المقيدة.")} />
       <div className="grid gap-6 lg:grid-cols-5">
         <Card className="lg:col-span-3">
           <SiteMap rows={rows} lang={s.lang} />
           <div className="mt-2 flex flex-wrap gap-3 text-xs text-muted">
             {(["GREEN", "AMBER", "RED"] as const).map((k) => <span key={k} className="flex items-center gap-1"><span className="inline-block h-2.5 w-2.5 rounded-full" style={{ background: RAG_STYLE[k].dot }} />{ar ? RAG_STYLE[k].ar : RAG_STYLE[k].en}</span>)}
-            <span>· {L("Positions approximate", "المواقع تقريبية")}</span>
+            <span>{L("Positions approximate", "المواقع تقريبية")}</span>
           </div>
         </Card>
         <div className="space-y-3 lg:col-span-2">

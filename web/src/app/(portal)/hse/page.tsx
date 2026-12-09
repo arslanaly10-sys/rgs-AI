@@ -48,7 +48,7 @@ export default async function Hse({ searchParams }: { searchParams: Promise<{ wi
         <Card title={L("Reports by type (12 months)", "البلاغات حسب النوع (12 شهرًا)")}>
           <Bars tableLabel={tbl} colors={[SERIES[0]]} rows={st.byKind.filter((k) => k.n > 0).map((k) => ({ label: ar ? INC_KIND[k.kind].ar : INC_KIND[k.kind].en, values: [k.n] }))} />
         </Card>
-        <Card className="lg:col-span-2" title={`${L("Wind — last 24 h", "الرياح — آخر 24 ساعة")} · ${windSite?.code ?? ""}`}
+        <Card className="lg:col-span-2" title={`${L("Wind: last 24 h", "الرياح: آخر 24 ساعة")}, ${windSite?.code ?? ""}`}
           actions={<div className="flex gap-1">{sites.map((x) => <Link key={x.id} href={`/hse?wind=${x.id}`} className={`rounded-full px-2 py-0.5 text-[11px] ${x.id === windSite?.id ? "bg-brand text-white" : "bg-surface"}`}>{x.code}</Link>)}</div>}>
           {windSite && (() => {
             const w = windSite.wind;
@@ -58,13 +58,13 @@ export default async function Hse({ searchParams }: { searchParams: Promise<{ wi
               <>
                 <div className="mb-2 flex flex-wrap items-center gap-3 text-sm">
                   <Wind className="h-4 w-4 text-muted" />
-                  {last && <span className="tabular">{L("Now", "الآن")} {last.speedMs} m/s · {L("gust", "هبّة")} {last.gustMs} m/s</span>}
-                  <Pill tone={state === "STOP" ? "bad" : state === "CAUTION" ? "warn" : "good"}>{state === "STOP" ? L("STOP work at height", "أوقف العمل على ارتفاع") : state === "CAUTION" ? L("Caution — near limit", "تحذير — قريب من الحد") : L("Within limit", "ضمن الحد")}</Pill>
+                  {last && <span className="tabular">{L("Now", "الآن")} {last.speedMs} m/s, {L("gust", "هبّة")} {last.gustMs} m/s</span>}
+                  <Pill tone={state === "STOP" ? "bad" : state === "CAUTION" ? "warn" : "good"}>{state === "STOP" ? L("STOP work at height", "أوقف العمل على ارتفاع") : state === "CAUTION" ? L("Caution: near limit", "تحذير: قريب من الحد") : L("Within limit", "ضمن الحد")}</Pill>
                   <span className="text-xs text-muted">{L("Site limit", "حد الموقع")} {windSite.windLimitMs} m/s</span>
                 </div>
                 <Lines tableLabel={tbl} height={170} unit=" m/s" labels={w.map((x) => x.at.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }))}
                   series={[{ name: L("Gust", "الهبّة"), color: SERIES[1], values: w.map((x) => x.gustMs) }, { name: L("Mean speed", "متوسط السرعة"), color: SERIES[0], values: w.map((x) => x.speedMs) }, { name: L("Stop limit", "حد الإيقاف"), color: STATUS.critical, values: w.map(() => windSite.windLimitMs) }]} />
-                {w.filter((x) => x.action).map((x) => <p key={x.id} className="mt-1 text-xs text-tred">{fmtDateTime(x.at, s.lang)} — {x.action}</p>)}
+                {w.filter((x) => x.action).map((x) => <p key={x.id} className="mt-1 text-xs text-tred">{fmtDateTime(x.at, s.lang)}: {x.action}</p>)}
                 {(!client || s.user.role === "CLIENT_INSPECTOR") && (
                   <form action={recordWind.bind(null, windSite.id)} className="mt-3 flex flex-wrap items-end gap-2 border-t border-line pt-3 text-xs">
                     <label>{L("Mean (m/s)", "المتوسط (م/ث)")}<input name="speed" type="number" step="0.1" required className="mt-1 block w-24 rounded border border-line px-2 py-1" /></label>
@@ -101,7 +101,7 @@ export default async function Hse({ searchParams }: { searchParams: Promise<{ wi
                   <Pill tone={INC_KIND[i.kind]?.tone}>{ar ? INC_KIND[i.kind]?.ar : INC_KIND[i.kind]?.en}</Pill>
                   <Pill tone={i.severity === "HIGH" ? "bad" : i.severity === "MEDIUM" ? "warn" : "neutral"}>{i.severity}</Pill>
                   <Pill tone={i.status === "CLOSED" ? "good" : i.status === "OPEN" ? "warn" : "info"}>{i.status}</Pill>
-                  <span className="text-xs text-muted">{i.site.code} · {fmtDate(i.at, s.lang)}</span>
+                  <span className="text-xs text-muted">{i.site.code}, {fmtDate(i.at, s.lang)}</span>
                 </div>
                 <div className="mt-1 font-medium" dir="auto">{i.title}</div>
                 <p className="text-sm text-muted" dir="auto">{i.description}</p>
@@ -113,7 +113,7 @@ export default async function Hse({ searchParams }: { searchParams: Promise<{ wi
                     const late = a.status === "OPEN" && a.dueAt.getTime() < Date.now();
                     return (
                       <li key={a.id} className="flex items-start justify-between gap-2 rounded border border-line px-2 py-1.5 text-xs">
-                        <div><span dir="auto">{a.action}</span><div className="text-muted">{a.owner} · {L("due", "الاستحقاق")} {fmtDate(a.dueAt, s.lang)}</div></div>
+                        <div><span dir="auto">{a.action}</span><div className="text-muted">{a.owner}, {L("due", "الاستحقاق")} {fmtDate(a.dueAt, s.lang)}</div></div>
                         {a.status === "DONE" ? <Pill tone="good">{L("Done", "منجز")}</Pill> : late ? <Pill tone="bad">{L("Overdue", "متأخر")}</Pill> : <Pill tone="warn">{L("Open", "مفتوح")}</Pill>}
                         {a.status === "OPEN" && canInvestigate && <form action={closeCapa.bind(null, a.id)}><button className="rounded bg-surface px-2 py-0.5 hover:bg-line">{L("Close", "إغلاق")}</button></form>}
                       </li>

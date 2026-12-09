@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { none } from "@/lib/i18n";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { requireSession } from "@/lib/session";
@@ -51,7 +52,7 @@ export default async function Compliance() {
           </Card>
         ))}
 
-        <Card title={ar ? "نظام حماية البيانات — طلبات أصحاب البيانات" : "PDPL — data-subject requests"}>
+        <Card title={ar ? "نظام حماية البيانات: طلبات أصحاب البيانات" : "PDPL: data-subject requests"}>
           <Table head={["#", ar ? "صاحب البيانات" : "Subject", ar ? "النوع" : "Type", ar ? "الاستحقاق" : "Due", ar ? "الحالة" : "Status", ""]}>
             {dsrs.map((d) => (
               <tr key={d.id}>
@@ -65,7 +66,7 @@ export default async function Compliance() {
             ))}
           </Table>
           <h4 className="mb-1 mt-4 text-xs font-semibold text-muted">{ar ? "مدد الاحتفاظ" : "Retention schedule"}</h4>
-          <ul className="space-y-1 text-xs">{RETENTION.map((r) => <li key={r[0]} className="flex justify-between gap-2"><span>{ar ? r[1] : r[0]}</span><span className="text-muted">{ar ? r[3] : r[2]} · {r[4]}</span></li>)}</ul>
+          <ul className="space-y-1 text-xs">{RETENTION.map((r) => <li key={r[0]} className="flex justify-between gap-2"><span>{ar ? r[1] : r[0]}</span><span className="text-muted">{ar ? r[3] : r[2]}, {r[4]}</span></li>)}</ul>
         </Card>
       </div>
 
@@ -73,7 +74,7 @@ export default async function Compliance() {
         <p className="mb-3 text-sm text-muted">{ar ? "كل رابط مشفر في المنصة مع خوارزميته وحالة الترحيل إلى خوارزميات ما بعد الكم (ML-KEM / ML-DSA)." : "Every encrypted link in the platform, its algorithm and its migration status to post-quantum algorithms (ML-KEM / ML-DSA). Crypto-agile configuration lets each link switch without a code change."}</p>
         <Table head={[ar ? "الرابط" : "Link", ar ? "الخوارزمية" : "Algorithm", ar ? "المفتاح" : "Key", ar ? "حالة ما بعد الكم" : "PQC status", ar ? "ملاحظة" : "Note"]}>
           {crypto.map((k) => { const p = PQC[k.pqcStatus as keyof typeof PQC] ?? PQC.CLASSICAL; return (
-            <tr key={k.id}><Td className="font-medium">{k.link}</Td><Td className="text-xs">{k.algorithm}</Td><Td className="text-xs">{k.keyBits}</Td><Td><Pill tone={p[0]}>{ar ? p[2] : p[1]}</Pill></Td><Td className="text-xs text-muted">{k.note}</Td></tr>
+            <tr key={k.id}><Td className="font-medium">{k.link}</Td><Td className="text-xs">{k.algorithm}</Td><Td className="text-xs">{k.keyBits && k.keyBits !== "\u2014" ? k.keyBits : none(s.lang)}</Td><Td><Pill tone={p[0]}>{ar ? p[2] : p[1]}</Pill></Td><Td className="text-xs text-muted">{k.note}</Td></tr>
           ); })}
         </Table>
       </Card>

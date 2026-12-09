@@ -7,7 +7,7 @@ const prisma = new PrismaClient();
 (async () => {
   const users = await prisma.user.count().catch(() => 0);
   if (users > 0 && process.env.RGS_RESEED !== "1") {
-    console.log(`Database has ${users} users — keeping data (set RGS_RESEED=1 to reload the demo).`);
+    console.log(`Database has ${users} users, keeping data (set RGS_RESEED=1 to reload the demo).`);
     // Backfill Arabic titles on agent actions seeded before they were translated. Only fills empty ones.
     let filled = 0;
     for (const [title, titleAr] of seededTitleAr()) filled += (await prisma.agentAction.updateMany({ where: { title, titleAr: "" }, data: { titleAr } })).count;

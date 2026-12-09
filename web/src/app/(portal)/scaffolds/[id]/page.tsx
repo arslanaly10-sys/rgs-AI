@@ -4,7 +4,7 @@ import { AlertTriangle, CheckCircle2, Printer, ClipboardCheck } from "lucide-rea
 import QRCode from "qrcode";
 import { prisma } from "@/lib/db";
 import { requireSession, visibleSiteIds, isClient } from "@/lib/session";
-import { tr, label } from "@/lib/i18n";
+import { tr, label, none } from "@/lib/i18n";
 import { transition, coSign, clientScaffoldRequest } from "@/app/actions/scaffolds";
 import { Btn, Card, PageHeader, Pill, Table, Td, TagPill, fmtDate, fmtDateTime } from "@/components/ui";
 
@@ -15,10 +15,10 @@ const ACTIONS: Act[] = [
   { key: "submitDesign", en: "Submit design drawing", ar: "تقديم رسم التصميم", roles: ["RGS_MANAGER", "SUPERVISOR", "ADMIN"], from: ["REQUESTED"] },
   { key: "approveDesign", en: "Approve design", ar: "اعتماد التصميم", roles: ["RGS_MANAGER", "ADMIN"], from: ["DESIGN_PENDING"] },
   { key: "startErection", en: "Start erection (red tag)", ar: "بدء التركيب (بطاقة حمراء)", roles: ["SUPERVISOR", "RGS_MANAGER", "ADMIN"], from: ["DESIGN_APPROVED"] },
-  { key: "haltErection", en: "Halt erection — design not approved", ar: "إيقاف التركيب — التصميم غير معتمد", roles: ["SUPERVISOR", "RGS_MANAGER", "ADMIN", "INSPECTOR"], from: ["ERECTING"], danger: true },
-  { key: "erectionComplete", en: "Erection complete — request inspection", ar: "اكتمل التركيب — طلب فحص", roles: ["SUPERVISOR", "RGS_MANAGER", "ADMIN"], from: ["ERECTING"] },
+  { key: "haltErection", en: "Halt erection: design not approved", ar: "إيقاف التركيب: التصميم غير معتمد", roles: ["SUPERVISOR", "RGS_MANAGER", "ADMIN", "INSPECTOR"], from: ["ERECTING"], danger: true },
+  { key: "erectionComplete", en: "Erection complete: request inspection", ar: "اكتمل التركيب: طلب فحص", roles: ["SUPERVISOR", "RGS_MANAGER", "ADMIN"], from: ["ERECTING"] },
   { key: "startModification", en: "Start modification (red insert)", ar: "بدء التعديل (بطاقة حمراء)", roles: ["SUPERVISOR", "RGS_MANAGER", "ADMIN"], from: ["ACTIVE"] },
-  { key: "modificationComplete", en: "Modification complete — request inspection", ar: "اكتمل التعديل — طلب فحص", roles: ["SUPERVISOR", "RGS_MANAGER", "ADMIN"], from: ["MODIFICATION"] },
+  { key: "modificationComplete", en: "Modification complete: request inspection", ar: "اكتمل التعديل: طلب فحص", roles: ["SUPERVISOR", "RGS_MANAGER", "ADMIN"], from: ["MODIFICATION"] },
   { key: "requestDismantle", en: "Request dismantle", ar: "طلب الفك", roles: ["SUPERVISOR", "RGS_MANAGER", "ADMIN"], from: ["ACTIVE", "INSPECTION_PENDING"] },
   { key: "confirmDismantled", en: "Confirm dismantled", ar: "تأكيد الفك", roles: ["SUPERVISOR", "RGS_MANAGER", "ADMIN"], from: ["DISMANTLE_REQUESTED"] },
 ];
@@ -47,7 +47,7 @@ export default async function ScaffoldDetail({ params, searchParams }: { params:
     <>
       <PageHeader
         title={sc.tagNo}
-        sub={`${ar ? sc.site.nameAr : sc.site.name} · ${ar ? sc.locationAr : sc.location}`}
+        sub={`${ar ? sc.site.nameAr : sc.site.name}, ${ar ? sc.locationAr : sc.location}`}
         actions={<>
           <Btn href={`/tag/${sc.id}`} variant="secondary"><Printer className="h-4 w-4" />{t("print")} {t("qrTag")}</Btn>
           {s.user.role === "INSPECTOR" && sc.designApproved && sc.status !== "DISMANTLED" && sc.status !== "ERECTING" && <Btn href={`/scaffolds/${sc.id}/inspect`}><ClipboardCheck className="h-4 w-4" />{t("inspect")}</Btn>}
@@ -70,7 +70,7 @@ export default async function ScaffoldDetail({ params, searchParams }: { params:
                 </li>
               ))}
             </ol>
-            {sc.status === "MODIFICATION" && <p className="mt-2 text-xs text-muted">{ar ? "قيد التعديل — تعود إلى الفحص قبل الاستخدام." : "Under modification — returns to inspection before use."}</p>}
+            {sc.status === "MODIFICATION" && <p className="mt-2 text-xs text-muted">{ar ? "قيد التعديل: تعود إلى الفحص قبل الاستخدام." : "Under modification: returns to inspection before use."}</p>}
             {acts.length > 0 && (
               <div className="mt-4 flex flex-wrap gap-2 border-t border-line pt-4">
                 {acts.map((a) => (
@@ -92,8 +92,8 @@ export default async function ScaffoldDetail({ params, searchParams }: { params:
                   <Td>{ar ? users[i.inspectorId]?.nameAr : users[i.inspectorId]?.name}</Td>
                   <Td>{i.coSignedById ? <Pill tone="good">{users[i.coSignedById]?.name}</Pill> : canCoSign && i.id === latest?.id ? (
                     <form action={coSign.bind(null, i.id)}><Btn>{t("coSign")}</Btn></form>
-                  ) : "—"}</Td>
-                  <Td className="font-mono text-xs">{i.deviceId ?? "—"}</Td>
+                  ) : none(s.lang)}</Td>
+                  <Td className="font-mono text-xs">{i.deviceId ?? none(s.lang)}</Td>
                 </tr>
               ))}
             </Table>
@@ -119,7 +119,7 @@ export default async function ScaffoldDetail({ params, searchParams }: { params:
               </div>
               {reqs.length > 0 && (
                 <ul className="mt-3 divide-y divide-line text-sm">
-                  {reqs.map((r) => <li key={r.id} className="flex justify-between py-1.5"><span><span className="font-mono text-xs">{r.number}</span> · {r.description}</span><Pill tone={r.status === "OPEN" ? "warn" : "good"}>{r.status}</Pill></li>)}
+                  {reqs.map((r) => <li key={r.id} className="flex justify-between py-1.5"><span><span className="font-mono text-xs">{r.number}</span>, {r.description}</span><Pill tone={r.status === "OPEN" ? "warn" : "good"}>{r.status}</Pill></li>)}
                 </ul>
               )}
             </Card>
@@ -129,11 +129,11 @@ export default async function ScaffoldDetail({ params, searchParams }: { params:
             <ul className="divide-y divide-line text-sm">
               {history.map((h) => (
                 <li key={h.id} className="flex items-center justify-between gap-2 py-1.5">
-                  <span>{h.ai && <Pill tone="ai">AI</Pill>} <b>{h.userName}</b> · {h.action.replaceAll("_", " ").toLowerCase()} <span className="text-xs text-muted">· {h.badgeId ?? ""} · {h.deviceId ?? ""} · {h.tier.toLowerCase()}</span></span>
+                  <span>{h.ai && <Pill tone="ai">AI</Pill>} <b>{h.userName}</b>, {h.action.replaceAll("_", " ").toLowerCase()} <span className="text-xs text-muted">{h.badgeId ?? ""}, {h.deviceId ?? ""}, {h.tier.toLowerCase()}</span></span>
                   <span className="shrink-0 text-xs text-muted">{fmtDateTime(h.at, s.lang)}</span>
                 </li>
               ))}
-              {history.length === 0 && <li className="py-2 text-muted">—</li>}
+              {history.length === 0 && <li className="py-2 text-muted">{none(s.lang)}</li>}
             </ul>
           </Card>
         </div>
@@ -159,7 +159,7 @@ export default async function ScaffoldDetail({ params, searchParams }: { params:
               <dt className="text-muted">{t("height")}</dt><dd className="tabular">{sc.heightM} m</dd>
               <dt className="text-muted">{ar ? "الحجم" : "Volume"}</dt><dd className="tabular">{sc.volumeM3} m³</dd>
               <dt className="text-muted">{ar ? "فئة الحمل" : "Load class"}</dt><dd>{sc.loadClass}</dd>
-              <dt className="text-muted">{ar ? "الرسم" : "Drawing"}</dt><dd className="text-xs">{sc.drawingRef ?? "—"} {sc.designApproved ? <Pill tone="good">{t("designApproved")}</Pill> : <Pill tone="warn">{t("designPending")}</Pill>}</dd>
+              <dt className="text-muted">{ar ? "الرسم" : "Drawing"}</dt><dd className="text-xs">{sc.drawingRef ?? none(s.lang)} {sc.designApproved ? <Pill tone="good">{t("designApproved")}</Pill> : <Pill tone="warn">{t("designPending")}</Pill>}</dd>
               <dt className="text-muted">{t("inUse")}</dt><dd>{sc.inUse ? (ar ? "نعم" : "Yes") : (ar ? "لا" : "No")}</dd>
             </dl>
           </Card>

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { prisma } from "@/lib/db";
 import { requireSession, isClient, visibleSiteIds } from "@/lib/session";
 import { Btn, Card, Empty, Kpi, PageHeader, Pill, Table, Td, fmtDateTime } from "@/components/ui";
-import { label } from "@/lib/i18n";
+import { label, none } from "@/lib/i18n";
 import { CATEGORY_LABEL, PRIORITY_LABEL, SLA_HOURS, slaLeft } from "@/lib/support";
 import { raiseTicket } from "@/app/actions/support";
 
@@ -26,20 +26,20 @@ export default async function Support({ searchParams }: { searchParams: Promise<
   const fr = all.filter((t) => t.firstResponseAt);
   const avgFirst = fr.length ? Math.round(fr.reduce((a, t) => a + (t.firstResponseAt!.getTime() - t.createdAt.getTime()) / 60000, 0) / fr.length) : 0;
   const rated = all.filter((t) => t.rating);
-  const csat = rated.length ? (rated.reduce((a, t) => a + (t.rating ?? 0), 0) / rated.length).toFixed(1) : "—";
+  const csat = rated.length ? (rated.reduce((a, t) => a + (t.rating ?? 0), 0) / rated.length).toFixed(1) : none(s.lang);
   return (
     <div className="space-y-6">
       <PageHeader
         title={client ? L("Support tickets", "تذاكر الدعم") : L("Support desk", "مكتب الدعم")}
         sub={L(
-          "Anything you need from RGS — on site, in the portal or on an invoice. Raise it here, on WhatsApp, Teams or email: it lands in one queue. The concierge agent triages it within seconds and names the person who owns the fix; safety issues phone the duty manager straight away.",
-          "أي شيء تحتاجونه من RGS — في الموقع أو البوابة أو الفواتير. ارفعوه هنا أو عبر واتساب أو تيمز أو البريد: يصل إلى قائمة واحدة. يفرزه وكيل المحادثات خلال ثوانٍ ويحدد المسؤول؛ ومسائل السلامة يُتصل بمدير المناوبة فوراً.",
+          "Anything you need from RGS: on site, in the portal or on an invoice. Raise it here, on WhatsApp, Teams or email: it lands in one queue. The concierge agent triages it within seconds and names the person who owns the fix; safety issues phone the duty manager straight away.",
+          "أي شيء تحتاجونه من RGS: في الموقع أو البوابة أو الفواتير. ارفعوه هنا أو عبر واتساب أو تيمز أو البريد: يصل إلى قائمة واحدة. يفرزه وكيل المحادثات خلال ثوانٍ ويحدد المسؤول؛ ومسائل السلامة يُتصل بمدير المناوبة فوراً.",
         )}
       />
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         <Kpi label={L("Open", "مفتوحة")} value={String(open.length)} sub={`${open.filter((t) => slaLeft(t) < 0).length} ${L("past target", "تجاوزت الهدف")}`} tone={open.some((t) => slaLeft(t) < 0) ? "bad" : "neutral"} />
         <Kpi label={L("Average first reply", "متوسط أول رد")} value={avgFirst < 60 ? `${avgFirst} min` : `${(avgFirst / 60).toFixed(1)} h`} tone="good" />
-        <Kpi label={L("Fixed within target", "حُلت ضمن الهدف")} value={done.length ? `${Math.round((onTime / done.length) * 100)}%` : "—"} sub={`${done.length} ${L("resolved", "محلولة")}`} />
+        <Kpi label={L("Fixed within target", "حُلت ضمن الهدف")} value={done.length ? `${Math.round((onTime / done.length) * 100)}%` : none(s.lang)} sub={`${done.length} ${L("resolved", "محلولة")}`} />
         <Kpi label={L("Satisfaction", "الرضا")} value={`${csat} / 5`} sub={`${rated.length} ${L("ratings", "تقييمات")}`} />
       </div>
       <div className="grid gap-6 lg:grid-cols-3">
@@ -57,7 +57,7 @@ export default async function Support({ searchParams }: { searchParams: Promise<
                   <tr key={t.id} className="border-t border-line">
                     <Td>
                       <Link href={`/support/${t.id}`} className="font-medium text-brand">{t.subject}</Link>
-                      <div className="text-xs text-muted"><span className="font-mono">{t.number}</span> · {CATEGORY_LABEL[t.category]?.[ar ? 1 : 0]} · {t.raisedByName}{!client && ` · ${orgName[t.orgId] ?? t.orgId}`} · {t.channel.toLowerCase()} · {fmtDateTime(t.createdAt, s.lang)}</div>
+                      <div className="text-xs text-muted"><span className="font-mono">{t.number}</span>, {CATEGORY_LABEL[t.category]?.[ar ? 1 : 0]}, {t.raisedByName}{!client && `, ${orgName[t.orgId] ?? t.orgId}`}, {t.channel.toLowerCase()}, {fmtDateTime(t.createdAt, s.lang)}</div>
                     </Td>
                     <Td><Pill tone={P_TONE[t.priority]}>{t.priority}</Pill></Td>
                     <Td className="text-xs">{t.assignee.split(" (")[0]}</Td>
@@ -82,7 +82,7 @@ export default async function Support({ searchParams }: { searchParams: Promise<
           </form>
           <div className="mt-4 border-t border-line pt-3 text-xs text-slate-600">
             <div className="mb-1 font-semibold">{L("Our response targets", "أهداف الاستجابة")}</div>
-            <ul className="space-y-0.5">{Object.entries(SLA_HOURS).map(([p, v]) => <li key={p}><b>{PRIORITY_LABEL[p][ar ? 1 : 0]}</b> — {L("reply", "رد")} {v.response < 1 ? `${v.response * 60} min` : `${v.response} h`}, {L("fix", "حل")} {v.resolve} h</li>)}</ul>
+            <ul className="space-y-0.5">{Object.entries(SLA_HOURS).map(([p, v]) => <li key={p}><b>{PRIORITY_LABEL[p][ar ? 1 : 0]}</b>: {L("reply", "رد")} {v.response < 1 ? `${v.response * 60} min` : `${v.response} h`}, {L("fix", "حل")} {v.resolve} h</li>)}</ul>
             <p className="mt-2">{L("The agent can raise the priority (never lower it) if your words describe a safety risk.", "يمكن للوكيل رفع الأولوية (وليس خفضها) إذا وصف النص خطراً على السلامة.")}</p>
           </div>
         </Card>

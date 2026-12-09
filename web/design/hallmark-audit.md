@@ -58,16 +58,25 @@ browser check confirms the focus ring and `overflow-x: clip` on every screen.
   never stack.
 - **73, text under another element.** Request cards clamp their description to two lines; the linter reads the
   clipped third line as covered. Nothing overlaps on screen.
-- **19 and 63 in data.** The remaining dashes and dots are inside demo records (request, variation and audit-log
-  text) and people's names and roles, which a redesign keeps as found.
+- **19 and 63 in data.** Waived at the time of the audit (dashes and dots inside demo records); since fixed, see
+  the next section.
 - **49b (link wraps to two lines), 64 (mono labels), 72.** Sidebar links wrap in Arabic by design; badge and
   device IDs are codes, so mono is their material.
 - **58 (words on a screen) and 77/78/81 on `/login`.** Layout gates, reported as notes at polish depth.
 
+## Dashes and middle dots, portal-wide
+
+After the audit, every em dash, en dash and middle dot was taken out of the portal's text, not only on the
+audited screens: interface copy, English and Arabic, and the demo records the seed loads. Separators became
+commas (Arabic "،" in Arabic text), sentence dashes became colons, paired dashes became parentheses, number
+ranges read "1 to 5", and an empty value shows "None" / "لا يوجد" (`none()` in `lib/i18n.ts`) instead of a
+lone dash. A browser scan of 94 page loads (both roles, both languages) finds none left. Code comments keep
+theirs; they are not rendered.
+
+The live database was seeded before this change, so its demo records keep their old wording until the demo
+data is reloaded (Admin, "Reset demo data").
+
 ## Not done
 
-- Dot-joined meta strings and sentence dashes on screens the audit did not check: about 230 lines with " · " and
-  480 with "—" across the portal. Converting them is a copy edit across 75 files; the `Meta` component is ready
-  for it.
 - Hallmark's `redesign` (restyle or full) was not run: that would replace the portal's look, and the board
   materials are built on the current one.

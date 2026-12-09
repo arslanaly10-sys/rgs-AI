@@ -40,7 +40,7 @@ export async function Hero({ lang, appName, appSub, langLabel }: { lang: "en" | 
     { v: String(live), l: L("Live scaffolds", "سقالات قائمة") },
     { v: `${compliance}%`, l: L("Tag compliance", "امتثال البطاقات") },
     { v: workers.toLocaleString("en-US"), l: L("Workers on record", "عامل مسجّل") },
-    { v: String(hours), l: L("Hours saved by agents · 30 d", "ساعات وفّرها الوكلاء · 30 يومًا") },
+    { v: String(hours), l: L("Hours saved by agents, 30 d", "ساعات وفّرها الوكلاء, 30 يومًا") },
   ];
 
   return (
@@ -104,7 +104,7 @@ export async function Hero({ lang, appName, appSub, langLabel }: { lang: "en" | 
               <img data-hero-img src="/img/site-petrochem.jpg" alt={L("Scaffolding around a refinery reactor", "سقالات حول مفاعل في مصفاة")} className="h-full w-full object-cover" />
               <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-brand/80 via-brand/10 to-transparent" />
               <figcaption className="absolute end-3 top-2 rounded bg-black/35 px-1.5 py-0.5 text-[11px] text-white/80">
-                {L("Photo", "صورة")}: <a className="underline" href="https://commons.wikimedia.org/wiki/File:Shellhaven_HCU-Reactor_under-scaffolding.jpg">CEphoto, Uwe Aranas</a> · CC BY-SA 3.0
+                {L("Photo", "صورة")}: <a className="underline" href="https://commons.wikimedia.org/wiki/File:Shellhaven_HCU-Reactor_under-scaffolding.jpg">CEphoto, Uwe Aranas</a>, CC BY-SA 3.0
               </figcaption>
             </figure>
 
@@ -116,7 +116,7 @@ export async function Hero({ lang, appName, appSub, langLabel }: { lang: "en" | 
                     <span className="rounded bg-tgreen-strong px-1.5 py-0.5 text-[11px] font-semibold text-white">{L("GREEN", "أخضر")}</span>
                   </div>
                   <div className="mt-1 font-mono text-sm font-semibold">{tag.tagNo}</div>
-                  <div className="text-xs text-muted">{tag.site.code} · {L("valid to", "سارية حتى")} {fmtDate(tag.tagExpiresAt!)}</div>
+                  <div className="text-xs text-muted">{tag.site.code}, {L("valid to", "سارية حتى")} {fmtDate(tag.tagExpiresAt!)}</div>
                 </div>
               </div>
             )}

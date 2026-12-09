@@ -33,7 +33,7 @@ export default async function Services({ searchParams }: { searchParams: Promise
 
   return (
     <>
-      <PageHeader title={L("Service lines", "خطوط الخدمة")} sub={L("Scaffolding, thermal insulation, heat & fire proofing and waterproofing — one place for scope, QA and handover", "السقالات والعزل الحراري ومقاومة الحرارة والحريق والعزل المائي — مكان واحد للنطاق والجودة والتسليم")} />
+      <PageHeader title={L("Service lines", "خطوط الخدمة")} sub={L("Scaffolding, thermal insulation, heat & fire proofing and waterproofing: one place for scope, QA and handover", "السقالات والعزل الحراري ومقاومة الحرارة والحريق والعزل المائي: مكان واحد للنطاق والجودة والتسليم")} />
       <div className="mb-6 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
         {SERVICE_ORDER.map((sv) => {
           const st = stat(sv);
@@ -76,7 +76,7 @@ export default async function Services({ searchParams }: { searchParams: Promise
                 <Td className="text-xs">{p.site.code}</Td>
                 <Td className="min-w-36">
                   <div className="h-2 rounded-full bg-gray-100"><div className="h-2 rounded-full bg-brand" style={{ width: `${Math.round(pct * 100)}%` }} /></div>
-                  <div className="tabular mt-1 text-xs text-muted">{Math.round(p.doneQty)} / {Math.round(p.plannedQty)} m² · {Math.round(pct * 100)}%</div>
+                  <div className="tabular mt-1 text-xs text-muted">{Math.round(p.doneQty)} / {Math.round(p.plannedQty)} m², {Math.round(pct * 100)}%</div>
                 </Td>
                 <Td className="text-xs"><span className={failed ? "font-semibold text-tred" : ""}>{passed}/{p.tests.length} {L("passed", "ناجح")}</span>{failed && <div className="text-tred">{L("1 failed", "فشل اختبار")}</div>}</Td>
                 <Td className={`whitespace-nowrap text-xs ${late ? "font-semibold text-tred" : ""}`}>{fmtDate(p.dueDate, s.lang)}{late && <div>{L("overdue", "متأخر")}</div>}</Td>

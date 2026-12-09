@@ -22,7 +22,7 @@ export async function recomputeAlerts(prisma: PrismaClient) {
       out.push({ severity: "WARNING", kind: "AUTO_INSPECTION_DUE", title: `Inspection overdue: ${s.tagNo}`, titleAr: `فحص متأخر: ${s.tagNo}`, body: s.inspectionReason ?? "Re-inspection required.", siteId: s.siteId, scaffoldId: s.id, audience: [...FIELD, ...CLIENT] });
     }
     if (s.status === "ERECTING" && !s.designApproved) {
-      out.push({ severity: "CRITICAL", kind: "AUTO_DESIGN_NOT_APPROVED", title: `Erection started before design approval: ${s.tagNo}`, titleAr: `بدء التركيب قبل اعتماد التصميم: ${s.tagNo}`, body: `Drawing ${s.drawingRef ?? "—"} is not approved. Halt erection until approval.`, siteId: s.siteId, scaffoldId: s.id, audience: [...FIELD, ...CLIENT] });
+      out.push({ severity: "CRITICAL", kind: "AUTO_DESIGN_NOT_APPROVED", title: `Erection started before design approval: ${s.tagNo}`, titleAr: `بدء التركيب قبل اعتماد التصميم: ${s.tagNo}`, body: `Drawing ${s.drawingRef ?? "(no reference)"} is not approved. Halt erection until approval.`, siteId: s.siteId, scaffoldId: s.id, audience: [...FIELD, ...CLIENT] });
     }
   }
 

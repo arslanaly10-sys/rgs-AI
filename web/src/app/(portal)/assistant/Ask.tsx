@@ -31,12 +31,12 @@ export function Ask({ lang, examples }: { lang: "en" | "ar"; examples: string[] 
               <div className="text-xs font-semibold text-muted">{ar ? "المصادر" : "Sources"}</div>
               {res.data.citations.map((c, i) => (
                 <div key={i} className="rounded border border-line bg-white p-2 text-xs">
-                  <div className="font-medium">{res.docTitles?.[c.docId] ?? c.docId} · {c.section}</div>
+                  <div className="font-medium">{res.docTitles?.[c.docId] ?? c.docId}, {c.section}</div>
                   <div dir="auto" className="mt-0.5 text-muted">“{c.quote}”</div>
                 </div>
               ))}
             </div>
-          ) : <p className="mt-2 text-xs text-muted">{ar ? "لا توجد مصادر — لا يُعتمد على هذه الإجابة." : "No sources — this answer must not be relied on."}</p>}
+          ) : <p className="mt-2 text-xs text-muted">{ar ? "لا توجد مصادر: لا يُعتمد على هذه الإجابة." : "No sources: this answer must not be relied on."}</p>}
           <p className="mt-3 text-xs text-muted">{ar ? "سُجّل هذا السؤال والإجابة في سجل التدقيق." : "This question and answer were logged to the audit trail."}</p>
         </div>
       )}

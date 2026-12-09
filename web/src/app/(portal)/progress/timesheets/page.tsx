@@ -7,6 +7,7 @@ import { aiAvailable } from "@/lib/ai";
 import { Btn, Card, Kpi, PageHeader, Pill, Table, Td, fmtDateTime } from "@/components/ui";
 import { AiBadge, AiRunButton } from "@/components/Ai";
 import { ProgressTabs } from "../Tabs";
+import { none } from "@/lib/i18n";
 
 const DAY = 86_400_000;
 const startOfDay = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
@@ -66,7 +67,7 @@ export default async function Timesheets() {
           <div className="rounded-md border border-indigo-200 bg-indigo-50/40 p-3">
             <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
               <AiBadge confidence={recon.confidence} route={recon.route} lang={s.lang} status={recon.status} />
-              <span className="text-xs text-muted">{fmtDateTime(recon.createdAt, s.lang)} · {ar ? "المصادر" : "Sources"}: {((recon.sources as { type: string; count: number }[]) ?? []).map((x) => `${x.type} (${x.count})`).join(", ")}</span>
+              <span className="text-xs text-muted">{fmtDateTime(recon.createdAt, s.lang)}, {ar ? "المصادر" : "Sources"}: {((recon.sources as { type: string; count: number }[]) ?? []).map((x) => `${x.type} (${x.count})`).join(", ")}</span>
             </div>
             <p className="mb-2 text-sm">{(recon.output as { summary: string }).summary}</p>
             {recon.status === "PENDING" && canApprove && (
@@ -90,7 +91,7 @@ export default async function Timesheets() {
                 <Td>{e.site.code}</Td>
                 <Td className="whitespace-nowrap tabular">{fmtDateTime(e.badgeIn, s.lang)}</Td>
                 <Td className="whitespace-nowrap tabular">{e.badgeOut ? fmtDateTime(e.badgeOut, s.lang) : <Pill tone="info">{ar ? "داخل الموقع" : "on site"}</Pill>}</Td>
-                <Td className="tabular">{e.hours || "—"}</Td>
+                <Td className="tabular">{e.hours || none(s.lang)}</Td>
                 <Td><Pill tone={e.status === "APPROVED" ? "good" : e.status === "FLAGGED" || e.status === "REJECTED" ? "bad" : "neutral"}>{e.status}</Pill></Td>
                 <Td>
                   <div className="flex flex-col gap-1">

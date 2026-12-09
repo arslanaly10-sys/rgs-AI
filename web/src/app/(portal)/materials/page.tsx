@@ -5,6 +5,7 @@ import { prisma } from "@/lib/db";
 import { requireSession, visibleSiteIds, isClient } from "@/lib/session";
 import { createTransfer, receiveTransfer, recordCount, runErpSync, resolveConflict } from "@/app/actions/materials";
 import { Btn, Card, Kpi, PageHeader, Pill, Table, Td, fmtDate, fmtDateTime, sar } from "@/components/ui";
+import { none } from "@/lib/i18n";
 
 export default async function Materials({ searchParams }: { searchParams: Promise<{ loc?: string }> }) {
   const sp = await searchParams;
@@ -55,7 +56,7 @@ export default async function Materials({ searchParams }: { searchParams: Promis
           </ul>
         </Card>
 
-        <Card className="lg:col-span-2" title={`${ar ? "المخزون —" : "Stock —"} ${sel ? locName.get(sel.id) : ""}`}>
+        <Card className="lg:col-span-2" title={`${ar ? "المخزون:" : "Stock:"} ${sel ? locName.get(sel.id) : ""}`}>
           <Table head={[ar ? "الصنف" : "Item", ar ? "النظام" : "System", ar ? "المتوقع" : "Expected", ar ? "المعدود" : "Counted", ar ? "الفرق" : "Variance", ar ? "الفقد" : "Loss", ""]}>
             {sel?.stock.sort((a, b) => a.item.code.localeCompare(b.item.code)).map((st) => {
               const v = st.countedQty != null ? st.countedQty - st.expectedQty : null;
@@ -64,9 +65,9 @@ export default async function Materials({ searchParams }: { searchParams: Promis
                   <Td><div className="font-medium">{ar ? st.item.nameAr : st.item.name}</div><div className="font-mono text-xs text-muted">{st.item.code}</div></Td>
                   <Td className="text-xs">{st.item.system.replace("_", " ")}</Td>
                   <Td className="tabular">{st.expectedQty}</Td>
-                  <Td className="tabular">{st.countedQty ?? "—"}{st.countedAt && <div className="text-xs text-muted">{fmtDate(st.countedAt, s.lang)}</div>}</Td>
-                  <Td className={`tabular ${v && v < 0 ? "text-red-700" : ""}`}>{v == null ? "—" : v}</Td>
-                  <Td className="tabular">{v && v < 0 ? sar(-v * st.item.unitCostSar) : "—"}</Td>
+                  <Td className="tabular">{st.countedQty ?? none(s.lang)}{st.countedAt && <div className="text-xs text-muted">{fmtDate(st.countedAt, s.lang)}</div>}</Td>
+                  <Td className={`tabular ${v && v < 0 ? "text-red-700" : ""}`}>{v == null ? none(s.lang) : v}</Td>
+                  <Td className="tabular">{v && v < 0 ? sar(-v * st.item.unitCostSar) : none(s.lang)}</Td>
                   <Td>{canAct && <form action={recordCount.bind(null, st.id)} className="flex gap-1"><input name="counted" type="number" min={0} required placeholder={ar ? "عدّ" : "count"} className="w-20 rounded border border-line px-1.5 py-1 text-xs" /><Btn variant="ghost">{ar ? "حفظ" : "Save"}</Btn></form>}</Td>
                 </tr>
               );
@@ -80,7 +81,7 @@ export default async function Materials({ searchParams }: { searchParams: Promis
           {canAct && (
             <form action={createTransfer} className="mb-3 flex flex-wrap items-end gap-2 rounded-md bg-surface p-2 text-sm">
               <Truck className="mb-1.5 h-4 w-4 text-muted" />
-              <select name="itemId" className="rounded border border-line px-2 py-1">{items.map((i) => <option key={i.id} value={i.id}>{i.code} — {ar ? i.nameAr : i.name}</option>)}</select>
+              <select name="itemId" className="rounded border border-line px-2 py-1">{items.map((i) => <option key={i.id} value={i.id}>{i.code}: {ar ? i.nameAr : i.name}</option>)}</select>
               <select name="fromId" className="rounded border border-line px-2 py-1">{locations.map((l) => <option key={l.id} value={l.id}>{ar ? "من " : "from "}{locName.get(l.id)}</option>)}</select>
               <select name="toId" defaultValue={locations[2]?.id} className="rounded border border-line px-2 py-1">{locations.map((l) => <option key={l.id} value={l.id}>{ar ? "إلى " : "to "}{locName.get(l.id)}</option>)}</select>
               <input name="qty" type="number" min={1} required placeholder={ar ? "الكمية" : "qty"} className="w-20 rounded border border-line px-2 py-1" />
@@ -104,8 +105,8 @@ export default async function Materials({ searchParams }: { searchParams: Promis
           <ul className="space-y-2 text-xs">
             {syncs.map((x) => (
               <li key={x.id} className={`rounded-md border p-2 ${x.status === "CONFLICT" ? "border-red-200 bg-red-50/60" : "border-line"}`}>
-                <div className="flex items-center justify-between"><span className="font-medium">{x.direction === "OUTBOUND" ? "→ ERP" : "← ERP"} · {x.entity}</span><Pill tone={x.status === "OK" ? "good" : "bad"}>{x.status}</Pill></div>
-                <div className="text-muted">{x.records} {ar ? "سجل" : "records"} · {fmtDateTime(x.at, s.lang)}</div>
+                <div className="flex items-center justify-between"><span className="font-medium">{x.direction === "OUTBOUND" ? "→ ERP" : "← ERP"}, {x.entity}</span><Pill tone={x.status === "OK" ? "good" : "bad"}>{x.status}</Pill></div>
+                <div className="text-muted">{x.records} {ar ? "سجل" : "records"}, {fmtDateTime(x.at, s.lang)}</div>
                 {x.message && <div className="mt-1">{x.message}</div>}
                 {x.status === "CONFLICT" && canAct && (
                   <div className="mt-2 flex gap-1">

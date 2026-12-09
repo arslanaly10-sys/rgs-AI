@@ -42,7 +42,7 @@ export async function moveOpportunity(id: string, form: FormData) {
   await prisma.opportunity.update({ where: { id }, data: { stage, probability: DEFAULT_P[stage], lostReason } });
   await audit(s, "OPPORTUNITY_STAGE", "Opportunity", id, { from: o.stage, to: stage });
   if (stage === "WON" && (await agentCanRun("client-briefing"))) {
-    await recordAction({ agentId: "client-briefing", trigger: "EVENT", live: true, title: `${o.number} won (${o.client}) — mobilisation checklist and client portal workspace prepared`, titleAr: `فوز بالفرصة ${o.number} — تم تجهيز قائمة التجهيز ومساحة العميل`, detail: "Pre-mobilisation items copied from the lifecycle template; client admin invite is ready to send once the contract is signed.", entity: "Opportunity", entityRef: o.id, href: "/crm", undo: [{ model: "opportunity", id: o.id, op: "update", data: { stage: o.stage, probability: o.probability } }] });
+    await recordAction({ agentId: "client-briefing", trigger: "EVENT", live: true, title: `${o.number} won (${o.client}): mobilisation checklist and client portal workspace prepared`, titleAr: `فوز بالفرصة ${o.number}: تم تجهيز قائمة التجهيز ومساحة العميل`, detail: "Pre-mobilisation items copied from the lifecycle template; client admin invite is ready to send once the contract is signed.", entity: "Opportunity", entityRef: o.id, href: "/crm", undo: [{ model: "opportunity", id: o.id, op: "update", data: { stage: o.stage, probability: o.probability } }] });
   }
   revalidatePath("/crm");
 }

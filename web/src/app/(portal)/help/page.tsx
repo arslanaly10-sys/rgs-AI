@@ -12,7 +12,7 @@ export default async function Help({ searchParams }: { searchParams: Promise<{ q
   const topics = HELP.map((t) => ({ ...t, items: t.items.filter((i) => (!i.who || (i.who === "client") === client) && (!q || `${i.q} ${i.qa} ${i.a} ${i.aa}`.toLowerCase().includes(q))) })).filter((t) => t.items.length);
   return (
     <div className="space-y-6">
-      <PageHeader title={L("Help centre", "مركز المساعدة")} sub={L("Short answers to the questions people ask most. Still stuck? Ask the agent (bottom corner) or raise a ticket — a person answers.", "إجابات مختصرة لأكثر الأسئلة شيوعاً. ما زلت بحاجة؟ اسأل الوكيل أو ارفع تذكرة.")} />
+      <PageHeader title={L("Help centre", "مركز المساعدة")} sub={L("Short answers to the questions people ask most. Still stuck? Ask the agent (bottom corner) or raise a ticket: a person answers.", "إجابات مختصرة لأكثر الأسئلة شيوعاً. ما زلت بحاجة؟ اسأل الوكيل أو ارفع تذكرة.")} />
       <form className="flex max-w-xl gap-2">
         <input name="q" defaultValue={q} placeholder={L("Search help…", "ابحث في المساعدة…")} className="min-w-0 flex-1 rounded border border-line px-3 py-2 text-sm" />
         <Btn variant="secondary">{L("Search", "بحث")}</Btn>
@@ -34,7 +34,7 @@ export default async function Help({ searchParams }: { searchParams: Promise<{ q
         ))}
       </div>
       <Card title={L("Glossary", "المصطلحات")}>
-        <dl className="grid gap-x-6 gap-y-1 text-sm md:grid-cols-2">{GLOSSARY.map(([k, en, a]) => <div key={k}><dt className="inline font-mono font-semibold">{k}</dt> — <dd className="inline text-slate-600">{ar ? a : en}</dd></div>)}</dl>
+        <dl className="grid gap-x-6 gap-y-1 text-sm md:grid-cols-2">{GLOSSARY.map(([k, en, a]) => <div key={k}><dt className="inline font-mono font-semibold">{k}</dt>: <dd className="inline text-slate-600">{ar ? a : en}</dd></div>)}</dl>
       </Card>
     </div>
   );

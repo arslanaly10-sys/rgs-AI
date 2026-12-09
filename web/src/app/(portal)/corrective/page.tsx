@@ -3,6 +3,7 @@ import { prisma } from "@/lib/db";
 import { requireSession, scopedSiteIds, isClient } from "@/lib/session";
 import { Btn, Card, Kpi, PageHeader, Pill, Table, Td, Empty, fmtDate } from "@/components/ui";
 import { closeCapa } from "@/app/actions/hse";
+import { none } from "@/lib/i18n";
 
 type Row = { key: string; source: "NCR" | "HSE" | "PUNCH"; ref: string; href: string; site: string; action: string; owner: string; due: Date | null; status: "OPEN" | "VERIFY" | "DONE"; capaId?: string; doneAt?: Date | null };
 
@@ -39,7 +40,7 @@ export default async function Corrective() {
           <Td className="text-xs">{r.site}</Td>
           <Td className="max-w-md">{r.action}</Td>
           <Td className="text-xs">{r.owner}</Td>
-          <Td className={`text-xs ${r.status !== "DONE" && r.due && r.due.getTime() < now ? "font-semibold text-tred" : ""}`}>{r.due ? fmtDate(r.due, s.lang) : "—"}</Td>
+          <Td className={`text-xs ${r.status !== "DONE" && r.due && r.due.getTime() < now ? "font-semibold text-tred" : ""}`}>{r.due ? fmtDate(r.due, s.lang) : none(s.lang)}</Td>
           <Td><Pill tone={r.status === "DONE" ? "good" : r.status === "VERIFY" ? "info" : "warn"}>{r.status === "DONE" ? L("done", "منجز") : r.status === "VERIFY" ? L("to verify", "للتحقق") : L("open", "مفتوح")}</Pill>{r.doneAt && r.status === "DONE" && <div className="text-[11px] text-muted">{fmtDate(r.doneAt, s.lang)}</div>}</Td>
           <Td>{actions && r.capaId && canClose && r.status === "OPEN" && <form action={closeCapa.bind(null, r.capaId)}><Btn variant="secondary">{L("Close", "إغلاق")}</Btn></form>}</Td>
         </tr>
@@ -50,7 +51,7 @@ export default async function Corrective() {
     <div className="space-y-6">
       <PageHeader
         title={L("Corrective actions", "الإجراءات التصحيحية")}
-        sub={L("One list of everything that has to be fixed or changed — from quality NCRs, safety incidents (CAPA) and handover punch lists — with an owner and a date. The escalation agent chases anything late.", "قائمة واحدة لكل ما يجب إصلاحه — من عدم المطابقة والحوادث وقوائم التسليم — بمسؤول وتاريخ. يتابع وكيل التصعيد أي تأخير.")}
+        sub={L("One list of everything that has to be fixed or changed (from quality NCRs, safety incidents (CAPA) and handover punch lists) with an owner and a date. The escalation agent chases anything late.", "قائمة واحدة لكل ما يجب إصلاحه (من عدم المطابقة والحوادث وقوائم التسليم) بمسؤول وتاريخ. يتابع وكيل التصعيد أي تأخير.")}
       />
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         <Kpi label={L("Open actions", "إجراءات مفتوحة")} value={String(open.length)} />

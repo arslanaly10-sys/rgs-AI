@@ -2,6 +2,7 @@ import Link from "next/link";
 import { HeaderBackdrop, type Backdrop } from "@/components/HeaderBackdrop";
 import clsx from "clsx";
 import type { ReactNode } from "react";
+import { none } from "@/lib/i18n";
 
 export function PageHeader({ title, sub, actions, backdrop }: { title: string; sub?: string; actions?: ReactNode; backdrop?: Backdrop }) {
   return (
@@ -119,7 +120,7 @@ export function Empty({ children }: { children: ReactNode }) {
 }
 
 export const fmtDate = (d: Date | null | undefined, lang: string = "en") =>
-  d ? new Date(d).toLocaleDateString(lang === "ar" ? "ar-SA-u-ca-gregory-nu-latn" : "en-GB", { day: "2-digit", month: "short", year: "numeric" }) : "—";
+  d ? new Date(d).toLocaleDateString(lang === "ar" ? "ar-SA-u-ca-gregory-nu-latn" : "en-GB", { day: "2-digit", month: "short", year: "numeric" }) : none(lang);
 export const fmtDateTime = (d: Date | null | undefined, lang: string = "en") =>
-  d ? new Date(d).toLocaleString(lang === "ar" ? "ar-SA-u-ca-gregory-nu-latn" : "en-GB", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" }) : "—";
+  d ? new Date(d).toLocaleString(lang === "ar" ? "ar-SA-u-ca-gregory-nu-latn" : "en-GB", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" }) : none(lang);
 export const sar = (n: number) => `SAR ${Math.round(n).toLocaleString("en-US")}`;

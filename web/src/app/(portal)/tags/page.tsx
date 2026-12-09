@@ -5,6 +5,7 @@ import { TAG_STATUS } from "@/lib/tags";
 import { SERVICES, SERVICE_ORDER } from "@/lib/services";
 import { Btn, Card, Kpi, PageHeader, Pill, Table, Td, fmtDateTime } from "@/components/ui";
 import { ScanBarcode } from "lucide-react";
+import { none } from "@/lib/i18n";
 
 export default async function Tags({ searchParams }: { searchParams: Promise<{ svc?: string; st?: string; q?: string }> }) {
   const sp = await searchParams;
@@ -31,9 +32,9 @@ export default async function Tags({ searchParams }: { searchParams: Promise<{ s
       />
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
         {SERVICE_ORDER.map((k) => (
-          <Kpi key={k} label={ar ? SERVICES[k].ar : SERVICES[k].en} value={String(all.filter((t) => t.service === k).length)} sub={`${all.filter((t) => t.service === k && t.status === "QA_HOLD").length} ${L("on hold", "موقوف")} · ${all.filter((t) => t.service === k && t.status === "ACCEPTED").length} ${L("accepted", "مستلم")}`} href={q({ svc: k })} />
+          <Kpi key={k} label={ar ? SERVICES[k].ar : SERVICES[k].en} value={String(all.filter((t) => t.service === k).length)} sub={`${all.filter((t) => t.service === k && t.status === "QA_HOLD").length} ${L("on hold", "موقوف")}, ${all.filter((t) => t.service === k && t.status === "ACCEPTED").length} ${L("accepted", "مستلم")}`} href={q({ svc: k })} />
         ))}
-        <Kpi label={L("Reads in 24 h", "قراءات 24 ساعة")} value={String(scans24.length)} sub={byMethod.map(([m, n]) => `${m} ${n}`).join(" · ")} />
+        <Kpi label={L("Reads in 24 h", "قراءات 24 ساعة")} value={String(scans24.length)} sub={byMethod.map(([m, n]) => `${m} ${n}`).join(", ")} />
       </div>
       <div className="grid gap-4 sm:grid-cols-3">
         <Kpi label={L("Not read for 7+ days", "لم تُقرأ منذ 7 أيام")} value={String(stale)} sub={L("walk-down suggested", "يُقترح جولة")} tone={stale ? "warn" : "good"} />
@@ -57,7 +58,7 @@ export default async function Tags({ searchParams }: { searchParams: Promise<{ s
               <Td>{ar ? t.itemAr : t.item}<div className="text-xs text-muted">{t.detail}</div></Td>
               <Td>{t.site.code}</Td>
               <Td><Pill tone={TAG_STATUS[t.status]?.tone ?? "neutral"}>{ar ? TAG_STATUS[t.status]?.ar : TAG_STATUS[t.status]?.en}</Pill></Td>
-              <Td className="whitespace-nowrap text-xs">{t.lastScanAt ? fmtDateTime(t.lastScanAt, s.lang) : "—"}</Td>
+              <Td className="whitespace-nowrap text-xs">{t.lastScanAt ? fmtDateTime(t.lastScanAt, s.lang) : none(s.lang)}</Td>
               <Td className="text-xs tabular-nums">{t._count.scans}</Td>
             </tr>
           ))}

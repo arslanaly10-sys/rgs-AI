@@ -27,7 +27,7 @@ export async function raiseTicket(form: FormData) {
   const now = new Date();
   const msgs: TicketMsg[] = [{ at: now.toISOString(), from: s.user.name, side: "CLIENT", text: detail ? `${subject}\n\n${detail}` : subject }];
   const live = await agentCanRun("concierge");
-  if (live) msgs.push({ at: new Date(now.getTime() + 1000).toISOString(), from: "Concierge agent", side: "AGENT", text: `Logged as ${t.priority} · ${CATEGORY_LABEL[t.category][0]} — assigned to ${t.assignee}. First reply within ${SLA_HOURS[t.priority].response * 60} min, fix target ${t.slaHours} h.${t.priority === "P1" ? " P1: the duty manager has been phoned and the site supervisor alerted." : ""}` });
+  if (live) msgs.push({ at: new Date(now.getTime() + 1000).toISOString(), from: "Concierge agent", side: "AGENT", text: `Logged as ${t.priority}, ${CATEGORY_LABEL[t.category][0]}: assigned to ${t.assignee}. First reply within ${SLA_HOURS[t.priority].response * 60} min, fix target ${t.slaHours} h.${t.priority === "P1" ? " P1: the duty manager has been phoned and the site supervisor alerted." : ""}` });
   const tk = await prisma.supportTicket.create({ data: { number, orgId, siteId, category: t.category, priority: t.priority, subject, raisedById: s.user.id, raisedByName: s.user.name, assignee: t.assignee, slaHours: t.slaHours, status: live ? "TRIAGED" : "NEW", firstResponseAt: live ? now : null, messages: msgs } });
   await audit(s, "TICKET_RAISED", "SupportTicket", tk.id, { number, priority: t.priority, category: t.category });
   if (live) {
@@ -81,7 +81,7 @@ export async function closeTicket(id: string, form: FormData) {
   await prisma.supportTicket.update({ where: { id }, data: { status: "CLOSED", rating } });
   await audit(s, "TICKET_CLOSED", "SupportTicket", id, { rating });
   if (rating <= 2 && (await agentCanRun("escalation"))) {
-    await recordAction({ agentId: "escalation", siteId: t.siteId ?? undefined, trigger: "EVENT", live: true, title: `${t.number} closed with ${rating}/5 — operations manager to call ${t.raisedByName} within 24 h`, titleAr: `أغلقت ${t.number} بتقييم منخفض — اتصال خلال 24 ساعة`, entity: "SupportTicket", entityRef: t.id, href: `/support/${t.id}` });
+    await recordAction({ agentId: "escalation", siteId: t.siteId ?? undefined, trigger: "EVENT", live: true, title: `${t.number} closed with ${rating}/5: operations manager to call ${t.raisedByName} within 24 h`, titleAr: `أغلقت ${t.number} بتقييم منخفض: اتصال خلال 24 ساعة`, entity: "SupportTicket", entityRef: t.id, href: `/support/${t.id}` });
   }
   refresh(id);
 }

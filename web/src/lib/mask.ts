@@ -1,4 +1,5 @@
 import type { Session } from "./session";
+import { none } from "@/lib/i18n";
 
 /** Personal identifiers are visible only to RGS HR/admin/manager inside the restricted tier. */
 export function canSeePII(s: Session) {
@@ -9,6 +10,7 @@ export function canSeeMedicalDetail(s: Session) {
   return s.tier === "RESTRICTED" && ["HR", "ADMIN"].includes(s.user.role);
 }
 export function maskId(v: string, s: Session) {
-  if (canSeePII(s) || v === "—") return v;
+  if (!v || v === "\u2014") return none(s.lang);
+  if (canSeePII(s)) return v;
   return v.length <= 4 ? "••••" : "•".repeat(v.length - 4) + v.slice(-4);
 }

@@ -35,7 +35,7 @@ export async function transition(id: string, action: keyof typeof TRANSITIONS) {
   const tr = TRANSITIONS[action];
   if (!tr.roles.includes(s.user.role)) throw new Error("Role not permitted");
   if (!tr.from.includes(sc.status)) throw new Error("Invalid state");
-  if (action === "erectionComplete" && !sc.designApproved) throw new Error("Design not approved — halt erection first");
+  if (action === "erectionComplete" && !sc.designApproved) throw new Error("Design not approved: halt erection first");
   await prisma.scaffold.update({
     where: { id },
     data: {
@@ -45,7 +45,7 @@ export async function transition(id: string, action: keyof typeof TRANSITIONS) {
       inUse: tr.tag ? false : undefined,
       tagExpiresAt: tr.tag ? null : undefined,
       inspectionDue: action === "startModification" ? true : undefined,
-      inspectionReason: action === "startModification" ? "Modification in progress — re-inspection required" : undefined,
+      inspectionReason: action === "startModification" ? "Modification in progress: re-inspection required" : undefined,
       drawingRef: action === "submitDesign" ? `DWG-${sc.site.code}-${sc.tagNo.slice(-4)} rev B` : undefined,
     },
   });

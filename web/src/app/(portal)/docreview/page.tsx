@@ -4,11 +4,12 @@ import { Btn, Card, Kpi, PageHeader, Pill, Table, Td, Empty, fmtDate } from "@/c
 import { svc } from "@/lib/services";
 import { KIND_LABEL } from "@/lib/docs";
 import { reviewDocument } from "@/app/actions/delivery";
+import { none } from "@/lib/i18n";
 
 const CODES = [
-  ["A", "Approved — proceed", "معتمد — استمر", "good"],
-  ["B", "Approved with comments — proceed, close comments in next revision", "معتمد بملاحظات — استمر وأغلق الملاحظات بالمراجعة التالية", "info"],
-  ["C", "Not approved — revise and resubmit, work on hold", "غير معتمد — يعاد التقديم والعمل متوقف", "bad"],
+  ["A", "Approved: proceed", "معتمد: استمر", "good"],
+  ["B", "Approved with comments: proceed, close comments in next revision", "معتمد بملاحظات: استمر وأغلق الملاحظات بالمراجعة التالية", "info"],
+  ["C", "Not approved: revise and resubmit, work on hold", "غير معتمد: يعاد التقديم والعمل متوقف", "bad"],
 ] as const;
 
 export default async function DocReview() {
@@ -33,7 +34,7 @@ export default async function DocReview() {
       <PageHeader
         title={client ? L("Documents for your review", "مستندات لمراجعتكم") : L("Documents with the client", "مستندات لدى العميل")}
         sub={L(
-          "Return each document with a review code. B and C need a comment — it goes straight to the author, and the document-controller agent tracks the next revision. Late reviews hold up work, so the oldest are at the top.",
+          "Return each document with a review code. B and C need a comment: it goes straight to the author, and the document-controller agent tracks the next revision. Late reviews hold up work, so the oldest are at the top.",
           "أعيدوا كل مستند برمز مراجعة. الرمزان B وC يحتاجان ملاحظة تصل للمؤلف مباشرة، ويتابع الوكيل المراجعة التالية. المراجعات المتأخرة تعطل العمل لذا الأقدم في الأعلى.",
         )}
       />
@@ -41,7 +42,7 @@ export default async function DocReview() {
         <Kpi label={L("Waiting for review", "بانتظار المراجعة")} value={String(pending.length)} tone={pending.length ? "warn" : "good"} />
         <Kpi label={L("Past reply date", "تجاوزت موعد الرد")} value={String(late.length)} tone={late.length ? "bad" : "good"} />
         <Kpi label={L("Average turnaround", "متوسط زمن المراجعة")} value={`${avg.toFixed(1)} d`} sub={L("contract allows 5 days", "العقد يسمح بـ 5 أيام")} tone={avg <= 5 ? "good" : "warn"} />
-        <Kpi label={L("Codes A · B · C", "الرموز A · B · C")} value={`${codeShare("A")} · ${codeShare("B")} · ${codeShare("C")} %`} />
+        <Kpi label={L("Codes A, B, C", "الرموز A, B, C")} value={`${codeShare("A")}, ${codeShare("B")}, ${codeShare("C")} %`} />
       </div>
       <div className="grid gap-2 md:grid-cols-3">
         {CODES.map(([c, en, a, tone]) => <div key={c} className="flex items-start gap-2 rounded-lg border border-line bg-white p-2 text-xs"><Pill tone={tone}>{c}</Pill><span>{ar ? a : en}</span></div>)}
@@ -59,9 +60,9 @@ export default async function DocReview() {
                   <span className="font-medium">{d.title}</span>
                   <Pill tone="neutral">{KIND_LABEL[d.kind]?.[ar ? 1 : 0] ?? d.kind}</Pill>
                   {isLate && <Pill tone="bad">{L("past reply date", "تجاوز موعد الرد")}</Pill>}
-                  <span className="ms-auto text-xs text-muted">{d.site.code}{d.service && ` · ${svc(d.service, s.lang)}`} · {L("issued", "صدر")} {fmtDate(d.issuedAt, s.lang)} · {L("reply by", "الرد قبل")} {fmtDate(d.dueAt, s.lang)}</span>
+                  <span className="ms-auto text-xs text-muted">{d.site.code}{d.service && `, ${svc(d.service, s.lang)}`}, {L("issued", "صدر")} {fmtDate(d.issuedAt, s.lang)}, {L("reply by", "الرد قبل")} {fmtDate(d.dueAt, s.lang)}</span>
                 </div>
-                {prev && <p className="mt-1 text-xs text-slate-600">{L(`Previous rev ${prev.rev} was returned code ${prev.code || "—"}`, `المراجعة السابقة ${prev.rev} أعيدت برمز ${prev.code || "—"}`)}{prev.reviewer && ` (${prev.reviewer})`}. {L("Check the comments were closed.", "تحقق من إغلاق الملاحظات.")}</p>}
+                {prev && <p className="mt-1 text-xs text-slate-600">{L(`Previous rev ${prev.rev} was returned code ${prev.code || none(s.lang)}`, `المراجعة السابقة ${prev.rev} أعيدت برمز ${prev.code || none(s.lang)}`)}{prev.reviewer && ` (${prev.reviewer})`}. {L("Check the comments were closed.", "تحقق من إغلاق الملاحظات.")}</p>}
                 {reviewer ? (
                   <form action={reviewDocument.bind(null, d.id)} className="mt-2 flex flex-wrap items-center gap-2">
                     {CODES.map(([c]) => <label key={c} className="flex items-center gap-1 rounded border border-line px-2 py-1 text-sm"><input type="radio" name="code" value={c} required />{c}</label>)}
@@ -79,7 +80,7 @@ export default async function DocReview() {
           {done.map((d) => (
             <tr key={d.id} className="border-t border-line">
               <Td><span className="font-mono text-xs text-muted">{d.number} rev {d.rev}</span><div>{d.title}</div></Td>
-              <Td><Pill tone={d.code === "A" ? "good" : d.code === "B" ? "info" : "bad"}>{d.code || "—"}</Pill></Td>
+              <Td><Pill tone={d.code === "A" ? "good" : d.code === "B" ? "info" : "bad"}>{d.code || none(s.lang)}</Pill></Td>
               <Td className="text-xs">{d.reviewer}<div className="text-muted">{fmtDate(d.reviewedAt, s.lang)}</div></Td>
               <Td className="text-xs">{((d.reviewedAt!.getTime() - d.issuedAt.getTime()) / 86_400_000).toFixed(1)} d</Td>
               <Td className="text-xs">{d.site.code}</Td>

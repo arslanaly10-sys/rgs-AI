@@ -6,8 +6,8 @@ import { SERVICES, svc, itpFor } from "@/lib/services";
 import type { ServiceLine } from "@prisma/client";
 
 const ITP_SYSTEMS: [ServiceLine, string, string][] = [
-  ["INSULATION", "Hot service — mineral wool + aluminium jacket", "عزل ساخن"],
-  ["INSULATION", "Cold service — cellular glass, vapour barrier", "عزل بارد"],
+  ["INSULATION", "Hot service: mineral wool + aluminium jacket", "عزل ساخن"],
+  ["INSULATION", "Cold service: cellular glass, vapour barrier", "عزل بارد"],
   ["FIREPROOFING", "Cementitious, galvanised mesh", "أسمنتي مع شبكة"],
   ["FIREPROOFING", "Intumescent epoxy", "إيبوكسي منتفخ"],
   ["WATERPROOFING", "Torch-on bituminous membrane", "غشاء بيتوميني"],
@@ -24,15 +24,15 @@ export default async function Checklists() {
   const passRate = (kind: string) => {
     const t = tests.filter((x) => x.kind === kind && x.result !== "PENDING");
     const n = t.reduce((a, x) => a + x._count, 0);
-    return n ? `${Math.round((t.filter((x) => x.result === "PASS").reduce((a, x) => a + x._count, 0) / n) * 100)} % ${L("pass", "نجاح")} · ${n}` : "";
+    return n ? `${Math.round((t.filter((x) => x.result === "PASS").reduce((a, x) => a + x._count, 0) / n) * 100)} % ${L("pass", "نجاح")}, ${n}` : "";
   };
   return (
     <div className="space-y-6">
       <PageHeader
         title={L("Checklist & ITP templates", "قوالب قوائم الفحص وخطط الفحص")}
         sub={L(
-          "The checklists RGS inspectors and supervisors fill in on the phone (offline in restricted areas). Critical items cannot be passed with a defect — the tag stays red. Each contract can load its own official forms; the ones below are demo templates, not any client's official forms.",
-          "قوائم الفحص التي يملؤها المفتشون على الهاتف (دون اتصال في المناطق المقيدة). البنود الحرجة لا تمر مع عيب — تبقى البطاقة حمراء. هذه قوالب تجريبية وليست نماذج رسمية لأي عميل.",
+          "The checklists RGS inspectors and supervisors fill in on the phone (offline in restricted areas). Critical items cannot be passed with a defect: the tag stays red. Each contract can load its own official forms; the ones below are demo templates, not any client's official forms.",
+          "قوائم الفحص التي يملؤها المفتشون على الهاتف (دون اتصال في المناطق المقيدة). البنود الحرجة لا تمر مع عيب: تبقى البطاقة حمراء. هذه قوالب تجريبية وليست نماذج رسمية لأي عميل.",
         )}
       />
       <h2 className="text-sm font-semibold text-slate-600">{L("Scaffold inspection (7-day and after any change or weather event)", "فحص السقالات (كل 7 أيام وبعد أي تغيير أو حدث جوي)")}</h2>
@@ -48,7 +48,7 @@ export default async function Checklists() {
       <h2 className="text-sm font-semibold text-slate-600">{L("Inspection & test plans by service and system", "خطط الفحص والاختبار حسب الخدمة والنظام")}</h2>
       <div className="grid gap-4 lg:grid-cols-2">
         {ITP_SYSTEMS.map(([sv, sys, sysAr]) => (
-          <Card key={sys} title={`${svc(sv, s.lang)} — ${ar ? sysAr : sys}`}>
+          <Card key={sys} title={`${svc(sv, s.lang)}: ${ar ? sysAr : sys}`}>
             <table className="w-full text-sm">
               <tbody>
                 {itpFor(sv, sys).map((t, i) => (

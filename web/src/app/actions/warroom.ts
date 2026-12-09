@@ -31,9 +31,9 @@ export async function setForecast(id: string, form: FormData) {
   if (m.critical && moved > 0 && (await agentCanRun("escalation"))) {
     await recordAction({
       agentId: "escalation", siteId: m.siteId, trigger: "EVENT", live: true,
-      title: `Critical TA milestone ${m.code} slipped ${moved} d (now ${slipDays({ ...m, forecastAt: f })} d vs plan) — start-up at risk, TA manager and client planner alerted`,
-      titleAr: `تأخر المعلم الحرج ${m.code} ${moved} يوم — تم تنبيه مدير الإيقاف ومخطط العميل`,
-      detail: note || "No reason given — the planner has been asked for one.", entity: "TaMilestone", entityRef: m.id, href: "/warroom",
+      title: `Critical TA milestone ${m.code} slipped ${moved} d (now ${slipDays({ ...m, forecastAt: f })} d vs plan): start-up at risk, TA manager and client planner alerted`,
+      titleAr: `تأخر المعلم الحرج ${m.code} ${moved} يوم: تم تنبيه مدير الإيقاف ومخطط العميل`,
+      detail: note || "No reason given: the planner has been asked for one.", entity: "TaMilestone", entityRef: m.id, href: "/warroom",
       undo: [{ model: "taMilestone", id: m.id, op: "update", data: { forecastAt: m.forecastAt } }],
     });
   }
@@ -49,8 +49,8 @@ export async function markActual(id: string) {
   if (await agentCanRun("client-briefing")) {
     await recordAction({
       agentId: "client-briefing", siteId: m.siteId, trigger: "EVENT", live: true,
-      title: `${m.code} “${m.title}” done ${slipDays({ ...m, actualAt: now }) > 0 ? `${slipDays({ ...m, actualAt: now })} d late` : "on plan"} — posted to the TA channel`,
-      titleAr: `اكتمل ${m.code} — نُشر في قناة الإيقاف`,
+      title: `${m.code} “${m.title}” done ${slipDays({ ...m, actualAt: now }) > 0 ? `${slipDays({ ...m, actualAt: now })} d late` : "on plan"}: posted to the TA channel`,
+      titleAr: `اكتمل ${m.code}: نُشر في قناة الإيقاف`,
       entity: "TaMilestone", entityRef: m.id, href: "/warroom",
       undo: [{ model: "taMilestone", id: m.id, op: "update", data: { actualAt: null, forecastAt: m.forecastAt } }],
     });

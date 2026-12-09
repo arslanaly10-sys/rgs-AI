@@ -31,8 +31,8 @@ export default async function Dashboard() {
   const isValid = (x: (typeof inUse)[number]) => !!x.tagExpiresAt && x.tagExpiresAt > now && !x.inspectionDue;
   const expired = inUse.filter((x) => !x.tagExpiresAt || x.tagExpiresAt <= now).length;
   const health: Segment[] = [
-    { label: ar ? "سارية · بطاقة خضراء" : "Valid · green tag", value: inUse.filter((x) => isValid(x) && x.tagColor === "GREEN").length, color: TAG.GREEN },
-    { label: ar ? "سارية · بطاقة صفراء (مقيّدة)" : "Valid · yellow tag (restricted)", value: inUse.filter((x) => isValid(x) && x.tagColor !== "GREEN").length, color: TAG.YELLOW },
+    { label: ar ? "سارية، بطاقة خضراء" : "Valid, green tag", value: inUse.filter((x) => isValid(x) && x.tagColor === "GREEN").length, color: TAG.GREEN },
+    { label: ar ? "سارية، بطاقة صفراء (مقيّدة)" : "Valid, yellow tag (restricted)", value: inUse.filter((x) => isValid(x) && x.tagColor !== "GREEN").length, color: TAG.YELLOW },
     { label: ar ? "إعادة فحص مستحقة" : "Re-inspection due", value: inUse.filter((x) => !isValid(x) && !!x.tagExpiresAt && x.tagExpiresAt > now).length, color: STATUS.serious },
     { label: ar ? "منتهية أو بلا بطاقة" : "Expired or no tag", value: expired, color: TAG.RED },
   ];
@@ -40,7 +40,7 @@ export default async function Dashboard() {
   const dayKey = (d: Date) => d.toLocaleDateString("en-CA", { timeZone: "Asia/Riyadh" });
   const days = Array.from({ length: 14 }, (_, i) => new Date(now.getTime() - (13 - i) * DAY));
   const trend = {
-    name: ar ? "فحوصات موقعة يوميًا · 14 يومًا" : "Inspections signed per day · 14 days",
+    name: ar ? "فحوصات موقعة يوميًا, 14 يومًا" : "Inspections signed per day, 14 days",
     labels: days.map((d) => d.toLocaleDateString(ar ? "ar-SA-u-ca-gregory-nu-latn" : "en-GB", { day: "2-digit", month: "short", timeZone: "Asia/Riyadh" })),
     values: days.map((d) => signed.filter((x) => x.signedAt && dayKey(x.signedAt) === dayKey(d)).length),
     note: ar ? `${signed.length} في 14 يومًا` : `${signed.length} in 14 days`,
@@ -50,7 +50,7 @@ export default async function Dashboard() {
       eyebrow={t("validTags")}
       value={`${k.validPct}%`}
       tone={k.validPct === 100 ? "good" : "bad"}
-      caption={ar ? `${k.validCount} من ${k.inUseCount} سقالة قيد الاستخدام · الهدف 100%` : `${k.validCount} of ${k.inUseCount} scaffolds in use · target 100%`}
+      caption={ar ? `${k.validCount} من ${k.inUseCount} سقالة قيد الاستخدام، الهدف 100%` : `${k.validCount} of ${k.inUseCount} scaffolds in use, target 100%`}
       segments={health}
       trend={trend}
       href="/scaffolds"
@@ -109,7 +109,7 @@ export default async function Dashboard() {
         <PageHeader
           backdrop="topography"
           title={hello}
-          sub={`${ar ? s.user.org.nameAr : s.user.org.name} · ${fmtDate(now, s.lang)} · ${ar ? "ترى عقود مؤسستك فقط" : "you see your organization's contracts only"}`}
+          sub={`${ar ? s.user.org.nameAr : s.user.org.name}, ${fmtDate(now, s.lang)}, ${ar ? "ترى عقود مؤسستك فقط" : "you see your organization's contracts only"}`}
           actions={<QuickActions items={[
             { href: "/requests", label: ar ? "طلب جديد" : "Raise a request", icon: <MessageSquarePlus className="h-4 w-4" />, primary: true },
             { href: "/assistant", label: ar ? "اسأل المساعد" : "Ask the agent", icon: <Sparkles className="h-4 w-4" /> },
@@ -149,8 +149,8 @@ export default async function Dashboard() {
                         ]}
                         stats={[
                           { label: ar ? "سقالات" : "Scaffolds", value: live.length },
-                          { label: ar ? "م³ (7 أيام)" : "m³ · 7 d", value: st.reports.reduce((a, r) => a + r.erectedM3, 0).toLocaleString("en-US") },
-                          { label: ar ? "تأخير (س)" : "Delay h · 7 d", value: st.reports.reduce((a, r) => a + r.delayHours, 0) },
+                          { label: ar ? "م³ (7 أيام)" : "m³, 7 d", value: st.reports.reduce((a, r) => a + r.erectedM3, 0).toLocaleString("en-US") },
+                          { label: ar ? "تأخير (س)" : "Delay h, 7 d", value: st.reports.reduce((a, r) => a + r.delayHours, 0) },
                         ]}
                         issue={red ? (ar ? `${red} حمراء/بدون` : `${red} red / none`) : undefined}
                         ok={ar ? "سليم" : "OK"}
@@ -162,7 +162,7 @@ export default async function Dashboard() {
             ))}
             <Card title={t("requests")} actions={<Link href="/requests" className="text-xs text-brand">{t("view")}</Link>}>
               <ul className="divide-y divide-line text-sm">
-                {reqs.map((r) => <li key={r.id} className="flex justify-between py-2"><span><span className="font-mono text-xs">{r.number}</span> · {r.description}</span><Pill tone={r.status === "OPEN" ? "warn" : "good"}>{r.status}</Pill></li>)}
+                {reqs.map((r) => <li key={r.id} className="flex justify-between py-2"><span><span className="font-mono text-xs">{r.number}</span>, {r.description}</span><Pill tone={r.status === "OPEN" ? "warn" : "good"}>{r.status}</Pill></li>)}
               </ul>
             </Card>
           </div>
@@ -190,7 +190,7 @@ export default async function Dashboard() {
       <PageHeader
         backdrop="topography"
         title={hello}
-        sub={`${label(role, s.lang)} · ${fmtDate(now, s.lang)}`}
+        sub={`${label(role, s.lang)}, ${fmtDate(now, s.lang)}`}
         actions={<QuickActions items={[
           { href: "/scan", label: ar ? "امسح بطاقة" : "Scan a tag", icon: <ScanLine className="h-4 w-4" />, primary: true },
           { href: "/assistant", label: ar ? "اسأل المساعد" : "Ask the agent", icon: <Sparkles className="h-4 w-4" /> },
@@ -282,7 +282,7 @@ export default async function Dashboard() {
               {recent.map((r) => (
                 <li key={r.id} className="py-2">
                   <div className="flex items-baseline justify-between gap-2">
-                    <span className="min-w-0 truncate">{r.ai && <Pill tone="ai">AI</Pill>} <span className="font-medium">{r.userName}</span> · {r.action.replaceAll("_", " ").toLowerCase()}</span>
+                    <span className="min-w-0 truncate">{r.ai && <Pill tone="ai">AI</Pill>} <span className="font-medium">{r.userName}</span>, {r.action.replaceAll("_", " ").toLowerCase()}</span>
                     <span className="shrink-0 text-xs text-muted">{fmtDateTime(r.at, s.lang)}</span>
                   </div>
                   <div className="truncate font-mono text-[11px] text-muted">{r.entityId}</div>

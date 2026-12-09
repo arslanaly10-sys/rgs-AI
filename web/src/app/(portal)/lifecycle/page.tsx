@@ -5,6 +5,7 @@ import { Btn, Card, PageHeader, Pill, Kpi, fmtDate } from "@/components/ui";
 import { SiteChips } from "@/components/blocks";
 import { PHASES, OWNER_LABEL } from "@/lib/phases";
 import { setMobItem } from "@/app/actions/delivery";
+import { none } from "@/lib/i18n";
 
 const TONE = { OPEN: "neutral", IN_PROGRESS: "info", DONE: "good", BLOCKED: "bad", NA: "neutral" } as const;
 
@@ -30,7 +31,7 @@ export default async function Lifecycle({ searchParams }: { searchParams: Promis
   return (
     <div className="space-y-6">
       <PageHeader
-        title={L("Before · during · after", "قبل · أثناء · بعد")}
+        title={L("Before, during, after", "قبل, أثناء, بعد")}
         sub={L(
           "One checklist per project from contract award to retention release, with who owns each step. Client steps are yours to tick here; RGS steps update themselves from the portal (tags printed, crew deployed, punch cleared).",
           "قائمة واحدة لكل مشروع من الترسية حتى الإفراج عن المحتجزات، مع مالك كل خطوة. خطوات العميل تؤشرونها هنا؛ وخطوات RGS تتحدث تلقائياً من البوابة.",
@@ -60,7 +61,7 @@ export default async function Lifecycle({ searchParams }: { searchParams: Promis
                         <div className="h-2 w-full min-w-16 overflow-hidden rounded bg-slate-100" title={`${v} %`}>
                           <div className={`h-full ${bad ? "bg-tred" : v === 100 ? "bg-tgreen" : "bg-brand"}`} style={{ width: `${list.length ? v : 0}%` }} />
                         </div>
-                        <div className="mt-0.5 text-[11px] text-muted">{list.length ? `${v} %` : "—"}{cur && <span className="ms-1 font-semibold text-brand">● {L("now", "الآن")}</span>}</div>
+                        <div className="mt-0.5 text-[11px] text-muted">{list.length ? `${v} %` : none(s.lang)}{cur && <span className="ms-1 font-semibold text-brand">● {L("now", "الآن")}</span>}</div>
                       </td>
                     );
                   })}
@@ -78,7 +79,7 @@ export default async function Lifecycle({ searchParams }: { searchParams: Promis
               const list = items.filter((m) => m.phase === p.id);
               if (!list.length) return null;
               return (
-                <Card key={p.id} title={`${ar ? p.ar : p.en} · ${pctOf(list)} %`}>
+                <Card key={p.id} title={`${ar ? p.ar : p.en}, ${pctOf(list)} %`}>
                   <p className="mb-2 text-xs text-muted">{p.hint[ar ? 1 : 0]}</p>
                   <ul className="divide-y divide-line">
                     {list.map((m) => (
@@ -88,9 +89,9 @@ export default async function Lifecycle({ searchParams }: { searchParams: Promis
                           <div>{ar && m.titleAr ? m.titleAr : m.title}</div>
                           <div className="text-xs text-muted">
                             {OWNER_LABEL[m.owner]?.[ar ? 1 : 0]}
-                            {m.dueAt && m.status !== "DONE" && <> · {L("due", "الموعد")} {fmtDate(m.dueAt, s.lang)}</>}
-                            {m.doneAt && <> · {fmtDate(m.doneAt, s.lang)}</>}
-                            {m.evidence && <> · {m.evidence}</>}
+                            {m.dueAt && m.status !== "DONE" && <>, {L("due", "الموعد")} {fmtDate(m.dueAt, s.lang)}</>}
+                            {m.doneAt && <>, {fmtDate(m.doneAt, s.lang)}</>}
+                            {m.evidence && <>, {m.evidence}</>}
                           </div>
                         </div>
                         <Pill tone={TONE[m.status as keyof typeof TONE] ?? "neutral"}>{m.status.replaceAll("_", " ").toLowerCase()}</Pill>

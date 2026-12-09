@@ -28,8 +28,8 @@ export default async function Instructions() {
       <PageHeader
         title={L("Site instructions & changes", "تعليمات الموقع والتغييرات")}
         sub={L(
-          "Give RGS an instruction here, by WhatsApp, Teams or email — the intake agent logs it with a number, acknowledges it, and flags cost or time impact. Anything that costs money becomes a priced variation you approve before it is charged.",
-          "أعطوا RGS تعليماتكم هنا أو عبر واتساب أو تيمز أو البريد — يسجلها الوكيل برقم ويؤكد الاستلام ويحدد الأثر المالي والزمني. أي تكلفة تصبح أمر تغيير مسعّراً توافقون عليه قبل الفوترة.",
+          "Give RGS an instruction here, by WhatsApp, Teams or email: the intake agent logs it with a number, acknowledges it, and flags cost or time impact. Anything that costs money becomes a priced variation you approve before it is charged.",
+          "أعطوا RGS تعليماتكم هنا أو عبر واتساب أو تيمز أو البريد: يسجلها الوكيل برقم ويؤكد الاستلام ويحدد الأثر المالي والزمني. أي تكلفة تصبح أمر تغيير مسعّراً توافقون عليه قبل الفوترة.",
         )}
       />
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
@@ -74,13 +74,13 @@ export default async function Instructions() {
                   </div>
                   {r.body && <p className="mt-1 text-sm text-slate-600">{r.body}</p>}
                   <div className="mt-1 text-xs text-muted">
-                    <a className="text-brand" href={`/projects/${r.siteId}`}>{r.site.code}</a> · {L("issued by", "أصدرها")} {r.issuedBy} · {fmtDateTime(r.issuedAt, s.lang)}
-                    {r.ackAt && <> · {L("acknowledged by", "استلمها")} {r.ackBy} {L("after", "بعد")} {Math.max(1, Math.round((r.ackAt.getTime() - r.issuedAt.getTime()) / 60000))} min</>}
+                    <a className="text-brand" href={`/projects/${r.siteId}`}>{r.site.code}</a>, {L("issued by", "أصدرها")} {r.issuedBy}, {fmtDateTime(r.issuedAt, s.lang)}
+                    {r.ackAt && <>, {L("acknowledged by", "استلمها")} {r.ackBy} {L("after", "بعد")} {Math.max(1, Math.round((r.ackAt.getTime() - r.issuedAt.getTime()) / 60000))} min</>}
                   </div>
                   {vo && (
                     <div className="mt-1 text-xs">
                       <a href={`/progress#vo-${vo.id}`} className="text-brand">{vo.number}</a>
-                      {seeMoney && <> · SAR {vo.amountSar.toLocaleString("en-US")}</>} · {vo.status.replaceAll("_", " ").toLowerCase()}
+                      {seeMoney && <>, SAR {vo.amountSar.toLocaleString("en-US")}</>}, {vo.status.replaceAll("_", " ").toLowerCase()}
                     </div>
                   )}
                 </div>

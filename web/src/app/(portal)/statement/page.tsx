@@ -4,6 +4,7 @@ import { prisma } from "@/lib/db";
 import { requireSession, isClient } from "@/lib/session";
 import { Card, Kpi, PageHeader, Table, Td, fmtDate, sar } from "@/components/ui";
 import { invoiceView } from "@/lib/billing";
+import { none } from "@/lib/i18n";
 
 const BUCKETS = ["CURRENT", "1-30", "31-60", "61-90", "90+"] as const;
 
@@ -42,7 +43,7 @@ export default async function Statement() {
     <div className="space-y-6">
       <PageHeader
         title={L("Statement of account", "كشف الحساب")}
-        sub={L("One reconciled view per contract — contract value, approved variations, what you certified, what we invoiced, what you paid, retention held and how old every open amount is. It reconciles to Oracle AR every 30 minutes.", "عرض موحد لكل عقد — القيمة والأوامر التغييرية والمعتمد والمفوتر والمدفوع والمحتجزات وأعمار المبالغ المفتوحة. يطابق أوراكل كل 30 دقيقة.")}
+        sub={L("One reconciled view per contract: contract value, approved variations, what you certified, what we invoiced, what you paid, retention held and how old every open amount is. It reconciles to Oracle AR every 30 minutes.", "عرض موحد لكل عقد: القيمة والأوامر التغييرية والمعتمد والمفوتر والمدفوع والمحتجزات وأعمار المبالغ المفتوحة. يطابق أوراكل كل 30 دقيقة.")}
       />
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         <Kpi label={L("Certified to date", "المعتمد حتى الآن")} value={sar(tot("certified"))} />
@@ -51,7 +52,7 @@ export default async function Statement() {
         <Kpi label={L("Retention held", "المحتجزات")} value={sar(tot("retention"))} sub={L("released at handover / DLP end", "تفرج عند التسليم / نهاية فترة الضمان")} />
       </div>
       {stmts.map((x) => (
-        <Card key={x.c.id} title={`${x.c.code} · ${ar ? x.c.titleAr : x.c.title}`} actions={!client ? <span className="text-xs text-muted">{x.c.client.name}</span> : undefined}>
+        <Card key={x.c.id} title={`${x.c.code}, ${ar ? x.c.titleAr : x.c.title}`} actions={!client ? <span className="text-xs text-muted">{x.c.client.name}</span> : undefined}>
           <div className="grid gap-6 lg:grid-cols-2">
             <dl className="space-y-1 text-sm">
               {([
@@ -67,7 +68,7 @@ export default async function Statement() {
               ] as [string, number][]).map(([k, v], i) => (
                 <div key={k} className={`flex justify-between ${i === 3 || i === 8 ? "border-t border-line pt-1 font-semibold" : ""}`}><dt className="text-slate-600">{k}</dt><dd className="tabular-nums">{sar(v)}</dd></div>
               ))}
-              <div className="pt-2 text-xs text-muted">{L("Burn", "المنصرف")}: {x.c.valueSar + x.voApproved ? Math.round((x.certified / (x.c.valueSar + x.voApproved)) * 100) : 0}% {L("of revised value certified", "من القيمة المعدلة معتمد")} · {L("terms", "شروط الدفع")} {x.c.paymentTermsDays} {L("days", "يوم")}</div>
+              <div className="pt-2 text-xs text-muted">{L("Burn", "المنصرف")}: {x.c.valueSar + x.voApproved ? Math.round((x.certified / (x.c.valueSar + x.voApproved)) * 100) : 0}% {L("of revised value certified", "من القيمة المعدلة معتمد")}, {L("terms", "شروط الدفع")} {x.c.paymentTermsDays} {L("days", "يوم")}</div>
             </dl>
             <div>
               <div className="mb-1 text-xs font-semibold text-muted">{L("Aging of open invoices", "أعمار الفواتير المفتوحة")}</div>
@@ -75,7 +76,7 @@ export default async function Statement() {
                 {BUCKETS.map((b, i) => (
                   <div key={b} className={`rounded border p-2 ${x.aging[b] && i >= 2 ? "border-red-200 bg-red-50" : x.aging[b] && i === 1 ? "border-amber-200 bg-amber-50" : "border-line"}`}>
                     <div className="text-muted">{b === "CURRENT" ? L("Not due", "غير مستحق") : `${b} ${L("d", "يوم")}`}</div>
-                    <div className="font-medium tabular-nums">{x.aging[b] ? Math.round(x.aging[b] / 1000).toLocaleString("en-US") + "k" : "—"}</div>
+                    <div className="font-medium tabular-nums">{x.aging[b] ? Math.round(x.aging[b] / 1000).toLocaleString("en-US") + "k" : none(s.lang)}</div>
                   </div>
                 ))}
               </div>
