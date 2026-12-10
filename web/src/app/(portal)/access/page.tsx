@@ -8,6 +8,8 @@ import { Photo } from "@/components/Photo";
 import { insideNow } from "@/lib/access-db";
 import { accountFor, endMuster, startMuster } from "@/app/actions/access";
 import { none } from "@/lib/i18n";
+import { Columns } from "@/components/charts";
+import { STATUS } from "@/lib/palette";
 
 export default async function Access({ searchParams }: { searchParams: Promise<{ site?: string }> }) {
   const s = await requireSession();
@@ -26,6 +28,11 @@ export default async function Access({ searchParams }: { searchParams: Promise<{
   const events = await prisma.accessEvent.findMany({ where: { zoneId: { in: siteZones.map((z) => z.id) }, at: { gte: today } }, include: { worker: true, zone: true }, orderBy: { at: "desc" } });
   const workers = new Map((await prisma.worker.findMany({ where: { id: { in: Array.from(inside.values()).flat().map((x) => x.workerId) } } })).map((w) => [w.id, w]));
   const muster = await prisma.muster.findFirst({ where: { siteId: site.id }, orderBy: { startedAt: "desc" } });
+  // entries at this project's gates over the last 14 days, granted against refused
+  const dayKey = (d: Date) => d.toLocaleDateString("en-CA", { timeZone: "Asia/Riyadh" });
+  const keys14 = Array.from({ length: 14 }, (_, i) => dayKey(new Date(Date.now() - (13 - i) * 86_400_000)));
+  const hist = await prisma.accessEvent.findMany({ where: { zoneId: { in: siteZones.map((z) => z.id) }, direction: "IN", at: { gte: new Date(Date.now() - 14 * 86_400_000) } }, select: { at: true, result: true } });
+  const perDay = (res: string) => keys14.map((k) => hist.filter((e) => e.result === res && dayKey(e.at) === k).length);
   const live = muster && !muster.endedAt ? muster : null;
   const pii = canSeePII(s) || (!client && s.tier === "COMMERCIAL" && ["ADMIN", "RGS_MANAGER", "SUPERVISOR", "HR"].includes(s.user.role));
   const who = (w?: { name: string; empNo: string; trade: string } | null) => (w ? (pii ? w.name : `${w.empNo}, ${w.trade.replaceAll("_", " ").toLowerCase()}`) : L("Unregistered card", "بطاقة غير مسجلة"));
@@ -99,6 +106,13 @@ export default async function Access({ searchParams }: { searchParams: Promise<{
           );
         })}
       </div>
+
+      <Card className="mb-4" title={L(`Gate entries at ${site.code}, last 14 days`, `الدخول عبر بوابات ${site.code}، آخر 14 يوماً`)}>
+        <Columns stacked height={190} width={1000} tableLabel={L("View as table", "عرض كجدول")}
+          labels={keys14.map((k) => new Date(`${k}T12:00:00Z`).toLocaleDateString(ar ? "ar-SA-u-ca-gregory-nu-latn" : "en-GB", { day: "numeric", month: "short" }))}
+          series={[{ name: L("Entry granted", "دخول مسموح"), color: STATUS.good, values: perDay("GRANTED") }, { name: L("Entry refused", "دخول مرفوض"), color: STATUS.critical, values: perDay("DENIED") }]} />
+        <p className="mt-2 text-xs text-muted">{L("Fridays are rest days, so the gates are quiet.", "الجمعة يوم راحة، لذا تهدأ البوابات.")}</p>
+      </Card>
 
       <div className="grid gap-4 lg:grid-cols-2">
         <Card title={L("Denied attempts today", "محاولات مرفوضة اليوم")}>

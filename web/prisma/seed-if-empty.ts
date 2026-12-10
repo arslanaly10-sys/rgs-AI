@@ -2,6 +2,7 @@
 import { PrismaClient } from "@prisma/client";
 import { seed } from "../src/lib/seed";
 import { seededTitleAr } from "../src/lib/seed-agents";
+import { seedFinance } from "../src/lib/seed-history";
 
 const prisma = new PrismaClient();
 (async () => {
@@ -12,6 +13,8 @@ const prisma = new PrismaClient();
     let filled = 0;
     for (const [title, titleAr] of seededTitleAr()) filled += (await prisma.agentAction.updateMany({ where: { title, titleAr: "" }, data: { titleAr } })).count;
     if (filled) console.log(`Filled Arabic titles on ${filled} agent actions.`);
+    // The profit pages arrived after this database was seeded: add their cost ledger once. Nothing else changes.
+    if ((await prisma.costEntry.count()) === 0) { await seedFinance(prisma); console.log("Added the cost ledger for the profit pages."); }
     return;
   }
   await seed(prisma);

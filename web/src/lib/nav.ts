@@ -146,6 +146,7 @@ export const RGS_NAV: NavGroup[] = [
     { href: "/docreview", en: "Client reviews", ar: "مراجعات العميل", icon: "eye" },
   ] },
   { id: "commercial", en: "Commercial", ar: "التجاري", items: [
+    { href: "/profit", en: "Profit & cash", ar: "الربح والنقد", icon: "trend", roles: RGS_MGMT },
     { href: "/commercial", en: "Contracts & valuations", ar: "العقود والمستخلصات", icon: "receipt", roles: RGS_MGMT },
     { href: "/billing", en: "Invoices & ZATCA", ar: "الفواتير وزاتكا", icon: "banknote", roles: RGS_MGMT },
     { href: "/statement", en: "Statements of account", ar: "كشوف الحساب", icon: "scroll", roles: RGS_MGMT },

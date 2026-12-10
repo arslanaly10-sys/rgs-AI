@@ -62,6 +62,8 @@ model Contract {
   rates            RateLine[]
   valuations       Valuation[]
   packages         WorkPackage[]
+  costs            CostEntry[]
+  budgets          CostBudget[]
 }
 
 model Site {
@@ -1086,4 +1088,29 @@ model Opportunity {
   checklist   Json     @default("[]") // [{item, done}]
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
+}
+
+/// Cost ledger per contract, as posted from the ERP (payroll, purchase orders, hire). Drives the profit pages.
+model CostEntry {
+  id            String   @id @default(cuid())
+  contractId    String
+  contract      Contract @relation(fields: [contractId], references: [id])
+  siteId        String?
+  date          DateTime
+  category      String // LABOUR | MATERIALS | EQUIPMENT | SUBCONTRACT | TRANSPORT | OVERHEAD
+  amountSar     Float
+  description   String   @default("")
+  descriptionAr String   @default("")
+  source        String   @default("ERP") // PAYROLL | ERP | PO-xxxx
+  @@index([contractId, date])
+}
+
+/// Cost budget per contract and category, set when the job was won.
+model CostBudget {
+  id         String   @id @default(cuid())
+  contractId String
+  contract   Contract @relation(fields: [contractId], references: [id])
+  category   String
+  amountSar  Float
+  @@unique([contractId, category])
 }
