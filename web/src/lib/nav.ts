@@ -105,6 +105,7 @@ export const RGS_NAV: NavGroup[] = [
     { href: "/requests", en: "Requests & quotes", ar: "الطلبات وعروض الأسعار", icon: "inbox" },
     { href: "/intake", en: "Intake & triage", ar: "الاستقبال والفرز", icon: "triage", roles: [...RGS_MGMT, "SUPERVISOR"] },
     { href: "/crm", en: "Tenders & pipeline", ar: "المناقصات وخط الفرص", icon: "target", roles: RGS_MGMT },
+    { href: "/estimates", en: "Estimates and quotes", ar: "التقديرات وعروض الأسعار", icon: "calculator", roles: RGS_MGMT },
   ] },
   { id: "deliver", en: "Plan & deliver", ar: "التخطيط والتنفيذ", items: [
     { href: "/milestones", en: "Commitments & milestones", ar: "الالتزامات والمراحل", icon: "flag" },

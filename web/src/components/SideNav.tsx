@@ -6,7 +6,7 @@ import {
   House, Radar, Monitor, Map, History, ChartPie, Sparkles, Folder, Route, TrendingUp, Building2, Handshake, Flag, Link2, Inbox, Megaphone, PenLine,
   PackageCheck, Layers, Wrench, Tag, ScanBarcode, ClipboardCheck, Truck, Siren, Droplets, ScanLine, Lock, FileCheck2, HardHat, ShieldPlus, TriangleAlert,
   CircleCheck, ListChecks, Files, Camera, Eye, Receipt, Banknote, ScrollText, LifeBuoy, Phone, Users, CircleHelp, FileClock, Bell, Trophy, Package,
-  GraduationCap, Atom, Plug, ShieldCheck, Settings, ChevronDown, Search, Bot, MessageCircle, Target, ListFilter, BookCheck,
+  GraduationCap, Atom, Plug, ShieldCheck, Settings, ChevronDown, Search, Bot, MessageCircle, Target, Calculator, ListFilter, BookCheck,
   PanelLeftClose, PanelLeftOpen, X, Menu, CornerDownLeft, LogOut } from "lucide-react";
 import type { NavGroup } from "@/lib/nav";
 
@@ -16,7 +16,7 @@ const ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
   wrench: Wrench, tag: Tag, scan: ScanBarcode, clipboard: ClipboardCheck, truck: Truck, siren: Siren, droplets: Droplets, scanline: ScanLine, lock: Lock,
   filecheck: FileCheck2, hardhat: HardHat, shieldplus: ShieldPlus, alert: TriangleAlert, "check-circle": CircleCheck, list: ListChecks, files: Files, camera: Camera,
   eye: Eye, receipt: Receipt, banknote: Banknote, scroll: ScrollText, lifebuoy: LifeBuoy, phone: Phone, users: Users, help: CircleHelp, fileclock: FileClock,
-  bell: Bell, trophy: Trophy, package: Package, grad: GraduationCap, atom: Atom, plug: Plug, target: Target, triage: ListFilter, standards: BookCheck, shieldcheck: ShieldCheck, settings: Settings,
+  bell: Bell, trophy: Trophy, package: Package, grad: GraduationCap, atom: Atom, plug: Plug, target: Target, calculator: Calculator, triage: ListFilter, standards: BookCheck, shieldcheck: ShieldCheck, settings: Settings,
 };
 
 const RAIL_COOKIE = "rgs_nav_rail";

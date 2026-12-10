@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { requireSession } from "@/lib/session";
@@ -20,7 +21,7 @@ export default async function Crm() {
   const M = (n: number) => `SAR ${(n / 1e6).toFixed(1)} M`;
   return (
     <div className="space-y-6">
-      <PageHeader title={L("Tenders & pipeline", "المناقصات وخط الفرص")} sub={L("Every bid RGS is chasing, its weighted value and its tender-compliance checklist (vendor registration, IKTVA, Nitaqat, ZATCA, ISO, HSE record). The portal's own delivery record (on-time commitments, NCR closure, TRIR) is the evidence pack for the next bid.", "كل مناقصة تسعى لها RGS وقيمتها المرجحة وقائمة الامتثال. سجل الأداء في البوابة هو ملف الأدلة للعطاء القادم.")} />
+      <PageHeader actions={<Link href="/estimates" className="rounded-md border border-line bg-white px-3 py-1.5 text-sm">{L("Estimates and quotes", "التقديرات وعروض الأسعار")}</Link>} title={L("Tenders & pipeline", "المناقصات وخط الفرص")} sub={L("Every bid RGS is chasing, its weighted value and its tender-compliance checklist (vendor registration, IKTVA, Nitaqat, ZATCA, ISO, HSE record). The portal's own delivery record (on-time commitments, NCR closure, TRIR) is the evidence pack for the next bid.", "كل مناقصة تسعى لها RGS وقيمتها المرجحة وقائمة الامتثال. سجل الأداء في البوابة هو ملف الأدلة للعطاء القادم.")} />
       <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
         <Kpi label={L("Open pipeline", "الفرص المفتوحة")} value={M(open.reduce((a, o) => a + o.valueSar, 0))} sub={`${open.length} ${L("opportunities", "فرصة")}`} />
         <Kpi label={L("Weighted", "المرجح")} value={M(weighted)} />

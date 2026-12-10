@@ -11,6 +11,7 @@ import { AGENT_TABLES, seedAgents } from "./seed-agents";
 import { seedQuality } from "./seed-quality";
 import { STAGE15_TABLES, seedStage15 } from "./seed-stage15";
 import { HISTORY_TABLES, seedHistory } from "./seed-history";
+import { ESTIMATE_TABLES, seedEstimates } from "./seed-estimates";
 import { LIFECYCLE_TABLES, CLIENT_TABLES, seedLifecycle, seedClients } from "./seed-lifecycle";
 import { none } from "@/lib/i18n";
 
@@ -50,7 +51,7 @@ export async function seed(prisma: PrismaClient) {
     "clientRequest", "erpSync", "transfer", "stock", "location", "materialItem", "variation", "timeEntry", "siteReport", "inspection", "scaffold",
     "crewAssignment", "certification", "worker", "user", "site", "contract", "organization",
   ] as const;
-  for (const t of [...HISTORY_TABLES, ...STAGE15_TABLES, ...AGENT_TABLES, ...LIFECYCLE_TABLES, ...CLIENT_TABLES, ...EXTRA_TABLES, ...tables]) {
+  for (const t of [...ESTIMATE_TABLES, ...HISTORY_TABLES, ...STAGE15_TABLES, ...AGENT_TABLES, ...LIFECYCLE_TABLES, ...CLIENT_TABLES, ...EXTRA_TABLES, ...tables]) {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     await (prisma as any)[t].deleteMany();
   }
@@ -475,5 +476,6 @@ export async function seed(prisma: PrismaClient) {
 
   await recomputeAlerts(prisma);
   await seedHistory(prisma);
+  await seedEstimates(prisma);
   await rechainAudit(prisma);
 }

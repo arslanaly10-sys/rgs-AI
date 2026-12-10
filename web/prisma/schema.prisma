@@ -1086,6 +1086,7 @@ model Opportunity {
   notes       String   @default("")
   lostReason  String?
   checklist   Json     @default("[]") // [{item, done}]
+  estimates   Estimate[]
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 }
@@ -1113,4 +1114,34 @@ model CostBudget {
   category   String
   amountSar  Float
   @@unique([contractId, category])
+}
+
+/// A priced take-off for a tender: quantities to cost to price, then sent, won or lost.
+model Estimate {
+  id             String       @id @default(cuid())
+  number         String       @unique
+  opportunityId  String?
+  opportunity    Opportunity? @relation(fields: [opportunityId], references: [id])
+  contractId     String? // the contract it became, once won; lets us compare estimated and delivered margin
+  client         String
+  title          String
+  location       String       @default("")
+  condition      String       @default("PLANT") // STANDARD | PLANT | RESTRICTED | TURNAROUND | OFFSHORE
+  lines          Json         @default("[]")
+  labourRateSar  Float        @default(42)
+  overheadPct    Float        @default(9)
+  riskPct        Float        @default(5)
+  marginPct      Float        @default(12)
+  costSar        Float        @default(0)
+  priceSar       Float        @default(0)
+  manHours       Float        @default(0)
+  status         String       @default("DRAFT") // DRAFT | SENT | WON | LOST
+  validUntil     DateTime?
+  sentAt         DateTime?
+  decidedAt      DateTime?
+  lostReason     String?
+  winnerPriceSar Float?
+  preparedBy     String
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
 }
