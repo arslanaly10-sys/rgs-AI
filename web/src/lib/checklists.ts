@@ -44,3 +44,20 @@ export const CHECKLISTS: Record<string, { form: string; en: string; ar: string; 
     ],
   },
 };
+
+export type Answer = "PASS" | "FAIL" | "NA";
+/**
+ * Grade a checklist. Any critical failure forces RED whatever the inspector chose; otherwise their choice
+ * stands, defaulting to YELLOW with minor failures and GREEN without. Used for inspections signed in signal
+ * and for those signed with no signal and sent later, so both follow the same rule.
+ */
+export function grade(type: string, answer: (id: string) => unknown, chosen: unknown) {
+  const cl = CHECKLISTS[type] ?? CHECKLISTS.BASE_SUPPORTED;
+  const answers: Record<string, Answer> = {};
+  for (const it of cl.items) { const a = String(answer(it.id) ?? "NA"); answers[it.id] = a === "PASS" || a === "FAIL" ? a : "NA"; }
+  const failedCritical = cl.items.filter((i) => i.critical && answers[i.id] === "FAIL");
+  const failedMinor = cl.items.filter((i) => !i.critical && answers[i.id] === "FAIL");
+  const pick = ["GREEN", "YELLOW", "RED"].includes(String(chosen)) ? (String(chosen) as "GREEN" | "YELLOW" | "RED") : null;
+  const result: "GREEN" | "YELLOW" | "RED" = failedCritical.length ? "RED" : pick ?? (failedMinor.length ? "YELLOW" : "GREEN");
+  return { form: cl.form, answers, failedCritical, failedMinor, result };
+}

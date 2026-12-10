@@ -7,13 +7,13 @@ import { setSiteOnline, syncSite, resolveOffline } from "@/app/actions/admin";
 import { Btn, Card, PageHeader, Pill, TagPill, fmtDateTime } from "@/components/ui";
 import { AdminTabs } from "../AdminTabs";
 
-type P = { scaffoldId: string; tagNo: string; result: string; notes: string; signedAt: string; deviceId: string };
+type P = { scaffoldId: string; tagNo: string; result: string; notes: string; signedAt: string; deviceId: string; source?: string };
 
 export default async function Sync() {
   const s = await requireSession();
   if (isClient(s)) redirect("/admin");
   const ar = s.lang === "ar";
-  const sites = await prisma.site.findMany({ where: { offshore: true }, include: { offlineQueue: { orderBy: { createdAt: "asc" } } } });
+  const sites = await prisma.site.findMany({ where: { OR: [{ offshore: true }, { offlineQueue: { some: {} } }] }, include: { offlineQueue: { orderBy: { createdAt: "asc" } } } });
   const latest = async (scaffoldId: string) => prisma.inspection.findFirst({ where: { scaffoldId }, orderBy: { signedAt: "desc" } });
   return (
     <>
@@ -49,7 +49,7 @@ export default async function Sync() {
                   const l = await latest(p.scaffoldId);
                   return (
                     <div key={i.id} className="mb-2 rounded border border-red-200 bg-red-50/50 p-2 text-xs">
-                      <div className="font-mono font-medium">{p.tagNo}</div>
+                      <div className="font-mono font-medium">{p.tagNo} {p.source === "PHONE" && <Pill tone="info">{ar ? "من هاتف دون إشارة" : "from a phone with no signal"}</Pill>}</div>
                       <div className="mt-1 grid grid-cols-2 gap-2">
                         <div><div className="text-muted">{ar ? "دون اتصال" : "Offline"}</div><TagPill color={p.result} text={p.result} /><div>{fmtDateTime(new Date(p.signedAt), s.lang)}</div></div>
                         <div><div className="text-muted">{ar ? "الأحدث عبر الإنترنت" : "Newer online"}</div>{l && <><TagPill color={l.result} text={l.result} /><div>{fmtDateTime(l.signedAt, s.lang)}</div></>}</div>

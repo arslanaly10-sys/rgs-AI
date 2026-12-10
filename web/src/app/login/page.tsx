@@ -8,6 +8,7 @@ import { webLogin } from "@/app/actions/auth";
 import { Hero } from "@/components/Hero";
 import SpotlightCard from "@/components/bits/SpotlightCard";
 import { CtaBand, ctaPrimary, ctaSecondary } from "@/components/CtaBand";
+import { ForgetPages } from "@/components/ForgetPages";
 
 export default async function Login() {
   const lang = await getLang();
@@ -34,6 +35,7 @@ export default async function Login() {
   );
   return (
     <div className="min-h-screen bg-surface">
+      <ForgetPages />
       <div className="bg-amber-100 px-4 py-1 text-center text-[11px] text-amber-900">{t("internalDemo")}</div>
       <Hero lang={lang} appName={t("appName")} appSub={t("appSub")} langLabel={t("language")} />
       <Motion className="mx-auto max-w-5xl px-4 py-12">

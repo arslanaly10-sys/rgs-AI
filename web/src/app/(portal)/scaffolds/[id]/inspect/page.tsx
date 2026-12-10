@@ -6,6 +6,7 @@ import { CHECKLISTS } from "@/lib/checklists";
 import { label, none } from "@/lib/i18n";
 import { signInspection } from "@/app/actions/scaffolds";
 import { Btn, Card, PageHeader, Pill, TagPill } from "@/components/ui";
+import { OfflineInspectForm } from "@/components/OfflineInspectForm";
 
 export default async function Inspect({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -26,7 +27,7 @@ export default async function Inspect({ params }: { params: Promise<{ id: string
         {s.offline && sc.site.offshore && <Pill tone="bad">{ar ? "دون اتصال: سيُحفظ محليًا" : "Offline: will queue locally"}</Pill>}
       </div>
       {!isInspector && <div className="mb-4 rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-900">{ar ? "عرض فقط: المفتش المعتمد وحده يوقّع الفحص." : "View only: only a certified scaffold inspector can sign an inspection."}</div>}
-      <form action={signInspection.bind(null, sc.id)} className="space-y-4">
+      <OfflineInspectForm action={signInspection.bind(null, sc.id)} scaffoldId={sc.id} tagNo={sc.tagNo} userId={s.user.id} ar={ar}>
         <Card>
           <ol className="divide-y divide-line">
             {cl.items.map((it, i) => (
@@ -57,13 +58,13 @@ export default async function Inspect({ params }: { params: Promise<{ id: string
             ))}
           </div>
           <p className="mt-2 text-xs text-muted">{ar ? "أي بند حرج غير مطابق يفرض البطاقة الحمراء تلقائيًا. الأصفر يتطلب كتابة الشروط." : "Any critical item marked Fail forces a red tag automatically. Yellow requires written conditions."}</p>
-          <textarea name="notes" rows={3} className="mt-3 w-full rounded-lg border border-line p-3 text-base" placeholder={ar ? "ملاحظات / شروط البطاقة الصفراء" : "Notes / yellow-tag conditions (e.g. full-body harness required)"} />
+          <textarea name="notes" rows={3} className="mt-3 w-full rounded-lg border border-line p-3 text-base" placeholder={ar ? "ملاحظات أو شروط البطاقة الصفراء" : "Notes, or the conditions of a yellow tag (for example full-body harness required)"} />
         </Card>
         <div className="flex items-center justify-between gap-3">
           <p className="text-xs text-muted">{ar ? `التوقيع باسم ${s.user.nameAr}, ${s.user.badgeId}` : `Signing as ${s.user.name}, ${s.user.badgeId}`}</p>
           <Btn disabled={!isInspector} className="px-6 py-3 text-base">{ar ? "توقيع الفحص" : "Sign inspection"}</Btn>
         </div>
-      </form>
+      </OfflineInspectForm>
     </div>
   );
 }

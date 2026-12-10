@@ -6,7 +6,7 @@ import { prisma } from "@/lib/db";
 import { requireSession, visibleSiteIds, isClient } from "@/lib/session";
 import { audit } from "@/lib/audit";
 import { recomputeAlerts } from "@/lib/alerts";
-import { CHECKLISTS } from "@/lib/checklists";
+import { grade } from "@/lib/checklists";
 import { applyInspection } from "@/lib/inspections";
 import { designNeeds, designProblem, nextRev } from "@/lib/design";
 
@@ -67,14 +67,9 @@ export async function transition(id: string, action: keyof typeof TRANSITIONS) {
 export async function signInspection(id: string, form: FormData) {
   const { s, sc } = await load(id);
   if (s.user.role !== "INSPECTOR") throw new Error("Only a certified scaffold inspector may sign an inspection (procedure §7).");
-  const cl = CHECKLISTS[sc.type];
-  const answers: Record<string, string> = {};
-  for (const it of cl.items) answers[it.id] = String(form.get(it.id) ?? "NA");
-  const failedCritical = cl.items.filter((i) => i.critical && answers[i.id] === "FAIL");
-  const failedMinor = cl.items.filter((i) => !i.critical && answers[i.id] === "FAIL");
-  const chosen = String(form.get("result") ?? "") as TagColor;
   // rule: any critical failure forces RED regardless of the inspector's choice
-  const result: TagColor = failedCritical.length ? "RED" : chosen || (failedMinor.length ? "YELLOW" : "GREEN");
+  const { form: clForm, answers, failedCritical, result } = grade(sc.type, (k) => form.get(k), form.get("result"));
+  const cl = { form: clForm };
   const notes = String(form.get("notes") ?? "");
   const now = new Date();
   const offline = s.offline && sc.site.offshore;

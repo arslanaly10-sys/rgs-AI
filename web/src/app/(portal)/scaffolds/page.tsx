@@ -2,9 +2,10 @@ import Link from "next/link";
 import { Plus, QrCode } from "lucide-react";
 import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/db";
-import { requireSession, visibleSiteIds } from "@/lib/session";
+import { requireSession, visibleSiteIds, isClient } from "@/lib/session";
 import { tr, label, none } from "@/lib/i18n";
 import { Btn, Card, PageHeader, Pill, Table, Td, TagPill, fmtDate, Empty } from "@/components/ui";
+import { DownloadSite } from "@/components/DownloadSite";
 
 export default async function Scaffolds({ searchParams }: { searchParams: Promise<{ site?: string; tag?: string; status?: string; q?: string }> }) {
   const sp = await searchParams;
@@ -25,6 +26,9 @@ export default async function Scaffolds({ searchParams }: { searchParams: Promis
     if (v) p.set(k, v); else p.delete(k);
     return `/scaffolds?${p.toString()}`;
   };
+  // pages a field user takes out of signal: the site list, each standing scaffold and, for inspectors, its form
+  const standing = isClient(s) ? [] : await prisma.scaffold.findMany({ where: { siteId: { in: siteIds }, status: { not: "DISMANTLED" } }, select: { id: true, siteId: true } });
+  const offline = sites.filter((x) => standing.some((y) => y.siteId === x.id)).map((x) => ({ id: x.id, code: x.code, urls: ["/scaffolds", `/scaffolds?site=${x.id}`, ...standing.filter((y) => y.siteId === x.id).flatMap((y) => [`/scaffolds/${y.id}`, ...(s.user.role === "INSPECTOR" ? [`/scaffolds/${y.id}/inspect`] : [])])] }));
   const canRequest = !["STOREKEEPER", "HR", "CLIENT_INSPECTOR"].includes(s.user.role);
   return (
     <>
@@ -32,6 +36,7 @@ export default async function Scaffolds({ searchParams }: { searchParams: Promis
         title={t("scaffolds")}
         sub={ar ? "دورة حياة البطاقات حسب قواعد GI 8.001 (نسخة تجريبية)" : "Tag lifecycle per GI 8.001-style rules (demo)"}
         actions={<>
+          <DownloadSite sites={offline} ar={ar} />
           <Btn href="/scaffolds/scan" variant="secondary"><QrCode className="h-4 w-4" />{t("scan")}</Btn>
           {canRequest && <Btn href="/scaffolds/new"><Plus className="h-4 w-4" />{t("requestScaffold")}</Btn>}
         </>}
