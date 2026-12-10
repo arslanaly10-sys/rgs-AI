@@ -116,6 +116,7 @@ export const RGS_NAV: NavGroup[] = [
   ] },
   { id: "field", en: "Field & assets", ar: "الميدان والأصول", items: [
     { href: "/scaffolds", en: "Scaffold tags", ar: "بطاقات السقالات", icon: "layers" },
+    { href: "/designs", en: "Scaffold design register", ar: "سجل تصاميم السقالات", icon: "ruler", roles: ["ADMIN", "RGS_MANAGER", "SUPERVISOR", "INSPECTOR"] },
     { href: "/services", en: "Insulation, PFP, waterproofing", ar: "العزل، الحماية من الحريق، العزل المائي", icon: "wrench" },
     { href: "/tags", en: "Asset tags", ar: "بطاقات الأصول", icon: "tag" },
     { href: "/scan", en: "Scan a tag", ar: "مسح بطاقة", icon: "scan" },

@@ -18,7 +18,7 @@ export default async function NewScaffold() {
           <label className="text-sm">{ar ? "المكان / المعدة" : "Location / equipment"}<input name="location" required className={field} placeholder="e.g. Valve MOV-3301, 7 m" /></label>
           <div className="grid grid-cols-2 gap-4">
             <label className="text-sm">{ar ? "الارتفاع (م)" : "Height (m)"}<input name="height" type="number" step="0.5" defaultValue={6} className={field} /></label>
-            <label className="text-sm">{ar ? "فئة الحمل" : "Load class"}<select name="loadClass" className={field}><option>Light duty (1.5 kN/m²)</option><option>Medium duty (2.0 kN/m²)</option><option>Heavy duty (3.0 kN/m²)</option></select></label>
+            <label className="text-sm">{ar ? "فئة الحمل" : "Load class"}<select name="loadClass" className={field}><option>Light duty (1.5 kN/m²)</option><option>Medium duty (2.0 kN/m²)</option><option>Heavy duty (3.0 kN/m²)</option><option>Special duty (4.5 kN/m²)</option></select></label>
           </div>
           <label className="text-sm">{ar ? "الوصف والنافذة الزمنية" : "Description and time window"}<textarea name="description" rows={3} className={field} /></label>
           <label className="text-sm">{ar ? "الرسومات (محاكاة)" : "Drawings (simulated upload)"}<input type="file" className={field} /></label>

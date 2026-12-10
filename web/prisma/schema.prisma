@@ -207,10 +207,10 @@ enum TagColor {
 }
 
 model Scaffold {
-  id               String         @id
-  tagNo            String         @unique
+  id               String           @id
+  tagNo            String           @unique
   siteId           String
-  site             Site           @relation(fields: [siteId], references: [id])
+  site             Site             @relation(fields: [siteId], references: [id])
   type             String // BASE_SUPPORTED | MOBILE | UNDERHUNG
   system           String // RESABLOK | R70 | TUBE_COUPLER
   location         String
@@ -219,22 +219,23 @@ model Scaffold {
   volumeM3         Float
   loadClass        String
   status           ScaffoldStatus
-  tagColor         TagColor       @default(NONE)
+  tagColor         TagColor         @default(NONE)
   tagIssuedAt      DateTime?
   tagExpiresAt     DateTime?
-  designApproved   Boolean        @default(false)
+  designApproved   Boolean          @default(false)
   drawingRef       String?
-  inUse            Boolean        @default(false)
-  inspectionDue    Boolean        @default(false)
+  inUse            Boolean          @default(false)
+  inspectionDue    Boolean          @default(false)
   inspectionReason String?
   requestedBy      String?
-  createdAt        DateTime       @default(now())
+  createdAt        DateTime         @default(now())
   erectedAt        DateTime?
   dismantledAt     DateTime?
   permitNo         String?
   workOrderNo      String?
   photo            String?
   inspections      Inspection[]
+  designs          ScaffoldDesign[]
 }
 
 model Inspection {
@@ -1211,4 +1212,41 @@ model SubcontractBooking {
   poNo            String?
   requestedBy     String
   createdAt       DateTime      @default(now())
+}
+
+// Scaffold design register: every drawing revision, who checked it and who approved it. Erection is blocked
+// until the latest revision is approved and covers the scaffold as built.
+model DesignEngineer {
+  id        String           @id
+  name      String
+  nameAr    String
+  title     String
+  sceNo     String // Saudi Council of Engineers membership number
+  sceExpiry DateTime
+  designs   ScaffoldDesign[]
+}
+
+model ScaffoldDesign {
+  id          String          @id @default(cuid())
+  scaffoldId  String
+  scaffold    Scaffold        @relation(fields: [scaffoldId], references: [id])
+  rev         String
+  drawingNo   String
+  category    String // STANDARD | ENGINEERED
+  reasons     String[] // rule codes that made it engineered
+  type        String
+  heightM     Float
+  loadClass   String
+  designedBy  String
+  engineerId  String?
+  engineer    DesignEngineer? @relation(fields: [engineerId], references: [id])
+  calcRef     String?
+  status      String // SUBMITTED | APPROVED | REJECTED | SUPERSEDED
+  submittedAt DateTime
+  decidedAt   DateTime?
+  decidedBy   String?
+  comment     String          @default("")
+
+  @@unique([scaffoldId, rev])
+  @@index([status])
 }

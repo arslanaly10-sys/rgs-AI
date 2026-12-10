@@ -8,11 +8,12 @@ import { audit } from "@/lib/audit";
 import { recomputeAlerts } from "@/lib/alerts";
 import { CHECKLISTS } from "@/lib/checklists";
 import { applyInspection } from "@/lib/inspections";
+import { designNeeds, designProblem, nextRev } from "@/lib/design";
 
 
 async function load(id: string) {
   const s = await requireSession();
-  const sc = await prisma.scaffold.findUnique({ where: { id }, include: { site: true } });
+  const sc = await prisma.scaffold.findUnique({ where: { id }, include: { site: true, designs: true } });
   if (!sc) throw new Error("Scaffold not found");
   if (!(await visibleSiteIds(s)).includes(sc.siteId)) throw new Error("Not permitted");
   return { s, sc };
@@ -20,7 +21,6 @@ async function load(id: string) {
 
 const TRANSITIONS: Record<string, { from: ScaffoldStatus[]; to: ScaffoldStatus; roles: string[]; tag?: TagColor }> = {
   submitDesign: { from: ["REQUESTED"], to: "DESIGN_PENDING", roles: ["RGS_MANAGER", "SUPERVISOR", "ADMIN"] },
-  approveDesign: { from: ["DESIGN_PENDING"], to: "DESIGN_APPROVED", roles: ["RGS_MANAGER", "ADMIN"] },
   startErection: { from: ["DESIGN_APPROVED"], to: "ERECTING", roles: ["SUPERVISOR", "RGS_MANAGER", "ADMIN"], tag: "RED" },
   haltErection: { from: ["ERECTING"], to: "DESIGN_PENDING", roles: ["SUPERVISOR", "RGS_MANAGER", "ADMIN", "INSPECTOR"], tag: "RED" },
   erectionComplete: { from: ["ERECTING"], to: "INSPECTION_PENDING", roles: ["SUPERVISOR", "RGS_MANAGER", "ADMIN"], tag: "RED" },
@@ -36,19 +36,29 @@ export async function transition(id: string, action: keyof typeof TRANSITIONS) {
   if (!tr.roles.includes(s.user.role)) throw new Error("Role not permitted");
   if (!tr.from.includes(sc.status)) throw new Error("Invalid state");
   if (action === "erectionComplete" && !sc.designApproved) throw new Error("Design not approved: halt erection first");
+  // no erection without an approved design that covers the scaffold (design register)
+  if (action === "startErection" || action === "erectionComplete") {
+    const p = designProblem(sc, sc.designs, sc.site.offshore);
+    if (p) throw new Error(`Erection blocked: ${p.en}`);
+  }
   await prisma.scaffold.update({
     where: { id },
     data: {
       status: tr.to,
-      designApproved: action === "approveDesign" ? true : action === "haltErection" ? false : undefined,
+      designApproved: action === "haltErection" ? false : undefined,
       tagColor: tr.tag,
       inUse: tr.tag ? false : undefined,
       tagExpiresAt: tr.tag ? null : undefined,
       inspectionDue: action === "startModification" ? true : undefined,
       inspectionReason: action === "startModification" ? "Modification in progress: re-inspection required" : undefined,
-      drawingRef: action === "submitDesign" ? `DWG-${sc.site.code}-${sc.tagNo.slice(-4)} rev B` : undefined,
+      drawingRef: action === "submitDesign" ? `DWG-${sc.site.code}-${sc.tagNo.slice(-4)} rev ${nextRev(sc.designs)}` : undefined,
     },
   });
+  if (action === "submitDesign") {
+    const need = designNeeds(sc, sc.site.offshore);
+    await prisma.scaffoldDesign.create({ data: { scaffoldId: id, rev: nextRev(sc.designs), drawingNo: `DWG-${sc.site.code}-${sc.tagNo.slice(-4)}`, category: need.category, reasons: need.reasons, type: sc.type, heightM: sc.heightM, loadClass: sc.loadClass, designedBy: s.user.name, status: "SUBMITTED", submittedAt: new Date() } });
+    revalidatePath("/designs");
+  }
   await audit(s, `SCAFFOLD_${action.replace(/([A-Z])/g, "_$1").toUpperCase()}`, "Scaffold", id, { from: sc.status, to: tr.to });
   await recomputeAlerts(prisma);
   revalidatePath(`/scaffolds/${id}`);

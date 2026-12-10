@@ -1,4 +1,5 @@
 import type { PrismaClient, Prisma } from "@prisma/client";
+import { designProblem } from "./design";
 
 const DAY = 86_400_000;
 const FIELD = ["ADMIN", "RGS_MANAGER", "INSPECTOR", "SUPERVISOR"];
@@ -10,7 +11,8 @@ export async function recomputeAlerts(prisma: PrismaClient) {
   const now = Date.now();
   const out: Prisma.AlertCreateManyInput[] = [];
 
-  const scaffolds = await prisma.scaffold.findMany({ include: { site: true } });
+  const scaffolds = await prisma.scaffold.findMany({ include: { site: true, designs: true } });
+  const register = scaffolds.some((s) => s.designs.length > 0); // only once the design register is in use
   for (const s of scaffolds) {
     const exp = s.tagExpiresAt?.getTime();
     if (s.inUse && exp && exp < now) {
@@ -20,6 +22,10 @@ export async function recomputeAlerts(prisma: PrismaClient) {
     }
     if (s.inspectionDue) {
       out.push({ severity: "WARNING", kind: "AUTO_INSPECTION_DUE", title: `Inspection overdue: ${s.tagNo}`, titleAr: `فحص متأخر: ${s.tagNo}`, body: s.inspectionReason ?? "Re-inspection required.", siteId: s.siteId, scaffoldId: s.id, audience: [...FIELD, ...CLIENT] });
+    }
+    if (register && ["ACTIVE", "INSPECTION_PENDING", "MODIFICATION", "DISMANTLE_REQUESTED"].includes(s.status)) {
+      const p = designProblem(s, s.designs, s.site.offshore);
+      if (p && p.code !== "WAITING") out.push({ severity: "CRITICAL", kind: "AUTO_DESIGN_EXCEEDED", title: `Standing outside its design: ${s.tagNo}`, titleAr: `سقالة قائمة خارج تصميمها: ${s.tagNo}`, body: `${p.en}. Get a revised design approved or bring the scaffold back within the drawing.`, siteId: s.siteId, scaffoldId: s.id, audience: [...FIELD, ...CLIENT] });
     }
     if (s.status === "ERECTING" && !s.designApproved) {
       out.push({ severity: "CRITICAL", kind: "AUTO_DESIGN_NOT_APPROVED", title: `Erection started before design approval: ${s.tagNo}`, titleAr: `بدء التركيب قبل اعتماد التصميم: ${s.tagNo}`, body: `Drawing ${s.drawingRef ?? "(no reference)"} is not approved. Halt erection until approval.`, siteId: s.siteId, scaffoldId: s.id, audience: [...FIELD, ...CLIENT] });

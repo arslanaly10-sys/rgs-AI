@@ -5,6 +5,8 @@ import { seededTitleAr } from "../src/lib/seed-agents";
 import { seedFinance } from "../src/lib/seed-history";
 import { seedEstimates } from "../src/lib/seed-estimates";
 import { seedManpower } from "../src/lib/seed-manpower";
+import { seedDesigns } from "../src/lib/seed-designs";
+import { recomputeAlerts } from "../src/lib/alerts";
 
 const prisma = new PrismaClient();
 (async () => {
@@ -19,6 +21,7 @@ const prisma = new PrismaClient();
     if ((await prisma.costEntry.count()) === 0) { await seedFinance(prisma); console.log("Added the cost ledger for the profit pages."); }
     if ((await prisma.estimate.count()) === 0) { await seedEstimates(prisma); console.log("Added the demo estimates."); }
     if ((await prisma.subcontractor.count()) === 0) { await seedManpower(prisma); console.log("Added the manpower plan and subcontractors."); }
+    if ((await prisma.designEngineer.count()) === 0) { await seedDesigns(prisma); await recomputeAlerts(prisma); console.log("Added the scaffold design register."); }
     return;
   }
   await seed(prisma);

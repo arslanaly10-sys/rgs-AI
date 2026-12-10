@@ -7,13 +7,14 @@ import { requireSession, visibleSiteIds, isClient } from "@/lib/session";
 import { tr, label, none } from "@/lib/i18n";
 import { transition, coSign, clientScaffoldRequest } from "@/app/actions/scaffolds";
 import { Btn, Card, PageHeader, Pill, Table, Td, TagPill, fmtDate, fmtDateTime } from "@/components/ui";
+import { designNeeds, designProblem, newestFirst, REASON, type Reason } from "@/lib/design";
+import { DecideForm, RevisionForm } from "@/components/DesignForms";
 
 const FLOW = ["REQUESTED", "DESIGN_PENDING", "DESIGN_APPROVED", "ERECTING", "INSPECTION_PENDING", "ACTIVE", "DISMANTLE_REQUESTED", "DISMANTLED"] as const;
 
 type Act = { key: Parameters<typeof transition>[1]; en: string; ar: string; roles: string[]; from: string[]; danger?: boolean };
 const ACTIONS: Act[] = [
   { key: "submitDesign", en: "Submit design drawing", ar: "تقديم رسم التصميم", roles: ["RGS_MANAGER", "SUPERVISOR", "ADMIN"], from: ["REQUESTED"] },
-  { key: "approveDesign", en: "Approve design", ar: "اعتماد التصميم", roles: ["RGS_MANAGER", "ADMIN"], from: ["DESIGN_PENDING"] },
   { key: "startErection", en: "Start erection (red tag)", ar: "بدء التركيب (بطاقة حمراء)", roles: ["SUPERVISOR", "RGS_MANAGER", "ADMIN"], from: ["DESIGN_APPROVED"] },
   { key: "haltErection", en: "Halt erection: design not approved", ar: "إيقاف التركيب: التصميم غير معتمد", roles: ["SUPERVISOR", "RGS_MANAGER", "ADMIN", "INSPECTOR"], from: ["ERECTING"], danger: true },
   { key: "erectionComplete", en: "Erection complete: request inspection", ar: "اكتمل التركيب: طلب فحص", roles: ["SUPERVISOR", "RGS_MANAGER", "ADMIN"], from: ["ERECTING"] },
@@ -29,7 +30,7 @@ export default async function ScaffoldDetail({ params, searchParams }: { params:
   const s = await requireSession();
   const t = tr(s.lang);
   const ar = s.lang === "ar";
-  const sc = await prisma.scaffold.findUnique({ where: { id }, include: { site: { include: { contract: { include: { client: true } } } }, inspections: { orderBy: { signedAt: "desc" } } } });
+  const sc = await prisma.scaffold.findUnique({ where: { id }, include: { site: { include: { contract: { include: { client: true } } } }, inspections: { orderBy: { signedAt: "desc" } }, designs: { include: { engineer: true } } } });
   if (!sc || !(await visibleSiteIds(s)).includes(sc.siteId)) notFound();
   const users = Object.fromEntries((await prisma.user.findMany()).map((u) => [u.id, u]));
   const history = await prisma.auditLog.findMany({ where: { entityId: id }, orderBy: { at: "desc" }, take: 20 });
@@ -40,6 +41,11 @@ export default async function ScaffoldDetail({ params, searchParams }: { params:
   const flowIdx = FLOW.indexOf(sc.status === "MODIFICATION" ? "INSPECTION_PENDING" : (sc.status as (typeof FLOW)[number]));
   const acts = ACTIONS.filter((a) => a.roles.includes(s.user.role) && a.from.includes(sc.status)).filter((a) => !(a.key === "erectionComplete" && !sc.designApproved) && !(a.key === "haltErection" && sc.designApproved));
   const latest = sc.inspections[0];
+  const revs = newestFirst(sc.designs);
+  const need = designNeeds(sc, sc.site.offshore);
+  const block = designProblem(sc, sc.designs, sc.site.offshore);
+  const engineers = isClient(s) ? [] : await prisma.designEngineer.findMany({ orderBy: { sceExpiry: "desc" } });
+  const erectionBlocked = (k: string) => (k === "startErection" || k === "erectionComplete") && !!block;
   const canCoSign = s.user.role === "CLIENT_INSPECTOR" && s.tier === "RESTRICTED" && s.user.siteIds.includes(sc.siteId) && latest && !latest.coSignedById;
   const clientCanRequest = isClient(s) && s.user.role !== "CLIENT_INSPECTOR" ? true : s.user.role === "CLIENT_INSPECTOR";
 
@@ -73,14 +79,55 @@ export default async function ScaffoldDetail({ params, searchParams }: { params:
             {sc.status === "MODIFICATION" && <p className="mt-2 text-xs text-muted">{ar ? "قيد التعديل: تعود إلى الفحص قبل الاستخدام." : "Under modification: returns to inspection before use."}</p>}
             {acts.length > 0 && (
               <div className="mt-4 flex flex-wrap gap-2 border-t border-line pt-4">
-                {acts.map((a) => (
+                {acts.filter((a) => !erectionBlocked(a.key)).map((a) => (
                   <form key={a.key} action={transition.bind(null, sc.id, a.key)}>
                     <Btn variant={a.danger ? "danger" : "secondary"}>{ar ? a.ar : a.en}</Btn>
                   </form>
                 ))}
+                {acts.some((a) => erectionBlocked(a.key)) && block && (
+                  <p className="basis-full text-xs font-medium text-tred">{ar ? `التركيب موقوف: ${block.ar}.` : `Erection blocked: ${block.en}.`} <Link href="#design" className="underline">{ar ? "التصميم" : "Design"}</Link></p>
+                )}
               </div>
             )}
           </Card>
+
+          {!isClient(s) && (
+            <Card title={ar ? "التصميم" : "Design"} >
+              <div id="design" className="mb-2 text-sm">
+                {need.category === "ENGINEERED"
+                  ? <>{ar ? "يحتاج تصميماً هندسياً: " : "Needs an engineered design: "}<span className="text-muted">{need.reasons.map((r) => REASON[r as Reason][ar ? "ar" : "en"]).join(ar ? "، " : ", ")}</span></>
+                  : <span className="text-muted">{ar ? "رسم قياسي يكفي لهذه السقالة." : "A standard drawing is enough for this scaffold."}</span>}
+                {block && sc.status !== "REQUESTED" && <div className="mt-1 text-xs font-medium text-tred">{ar ? block.ar : block.en}</div>}
+              </div>
+              {revs.length > 0 && (
+                <ul className="divide-y divide-line text-sm">
+                  {revs.map((d) => (
+                    <li key={d.id} className="py-2">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="font-mono text-xs">{d.drawingNo} rev {d.rev}</span>
+                        <Pill tone={d.status === "APPROVED" ? "good" : d.status === "SUBMITTED" ? "warn" : d.status === "REJECTED" ? "bad" : "neutral"}>{ar ? ({ APPROVED: "معتمد", SUBMITTED: "بانتظار الاعتماد", REJECTED: "مرفوض", SUPERSEDED: "مستبدل" } as Record<string, string>)[d.status] : d.status.toLowerCase()}</Pill>
+                        <span className="text-xs text-muted"><bdi dir="ltr">{d.heightM} m</bdi>{ar ? "، " : ", "}{d.loadClass}</span>
+                      </div>
+                      <div className="mt-0.5 text-xs text-muted">
+                        {ar ? `أعدها ${d.designedBy}، ${fmtDate(d.submittedAt, s.lang)}` : `Drawn by ${d.designedBy}, ${fmtDate(d.submittedAt, s.lang)}`}
+                        {d.decidedAt && (ar ? `؛ ${d.status === "REJECTED" ? "رفضها" : "اعتمدها"} ${d.decidedBy}، ${fmtDate(d.decidedAt, s.lang)}` : `; ${d.status === "REJECTED" ? "rejected" : "approved"} by ${d.decidedBy}, ${fmtDate(d.decidedAt, s.lang)}`)}
+                        {d.engineer && (ar ? `؛ راجعها ${d.engineer.nameAr} (${d.calcRef})` : `; checked by ${d.engineer.name} (${d.calcRef})`)}
+                      </div>
+                      {d.comment && <div className="mt-0.5 text-xs italic">{d.comment}</div>}
+                      {d.status === "SUBMITTED" && ["ADMIN", "RGS_MANAGER"].includes(s.user.role) && <DecideForm design={d} engineers={engineers} ar={ar} me={s.user.name} />}
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {["SUPERVISOR", "RGS_MANAGER", "ADMIN"].includes(s.user.role) && !["REQUESTED", "DISMANTLED"].includes(sc.status) && revs[0]?.status !== "SUBMITTED" && (
+                <details className="mt-3 border-t border-line pt-3 text-sm">
+                  <summary className="cursor-pointer font-medium">{ar ? "تقديم مراجعة جديدة" : "Submit a new revision"}</summary>
+                  <RevisionForm scaffold={sc} ar={ar} />
+                </details>
+              )}
+              <p className="mt-3 text-xs text-muted"><Link href="/designs" className="underline">{ar ? "سجل التصاميم" : "Design register"}</Link></p>
+            </Card>
+          )}
 
           <Card title={t("inspectionHistory")}>
             <Table head={[ar ? "التاريخ" : "Date", ar ? "النموذج" : "Form", ar ? "النتيجة" : "Result", ar ? "المفتش" : "Inspector", t("coSign"), ar ? "الجهاز" : "Device"]}>

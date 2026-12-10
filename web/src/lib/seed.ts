@@ -13,6 +13,7 @@ import { STAGE15_TABLES, seedStage15 } from "./seed-stage15";
 import { HISTORY_TABLES, seedHistory } from "./seed-history";
 import { ESTIMATE_TABLES, seedEstimates } from "./seed-estimates";
 import { MANPOWER_TABLES, seedManpower } from "./seed-manpower";
+import { DESIGN_TABLES, seedDesigns } from "./seed-designs";
 import { LIFECYCLE_TABLES, CLIENT_TABLES, seedLifecycle, seedClients } from "./seed-lifecycle";
 import { none } from "@/lib/i18n";
 
@@ -52,7 +53,7 @@ export async function seed(prisma: PrismaClient) {
     "clientRequest", "erpSync", "transfer", "stock", "location", "materialItem", "variation", "timeEntry", "siteReport", "inspection", "scaffold",
     "crewAssignment", "certification", "worker", "user", "site", "contract", "organization",
   ] as const;
-  for (const t of [...MANPOWER_TABLES, ...ESTIMATE_TABLES, ...HISTORY_TABLES, ...STAGE15_TABLES, ...AGENT_TABLES, ...LIFECYCLE_TABLES, ...CLIENT_TABLES, ...EXTRA_TABLES, ...tables]) {
+  for (const t of [...DESIGN_TABLES, ...MANPOWER_TABLES, ...ESTIMATE_TABLES, ...HISTORY_TABLES, ...STAGE15_TABLES, ...AGENT_TABLES, ...LIFECYCLE_TABLES, ...CLIENT_TABLES, ...EXTRA_TABLES, ...tables]) {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     await (prisma as any)[t].deleteMany();
   }
@@ -479,5 +480,7 @@ export async function seed(prisma: PrismaClient) {
   await seedHistory(prisma);
   await seedEstimates(prisma);
   await seedManpower(prisma);
+  await seedDesigns(prisma);
+  await recomputeAlerts(prisma);
   await rechainAudit(prisma);
 }
