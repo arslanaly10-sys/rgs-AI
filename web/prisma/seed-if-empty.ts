@@ -4,6 +4,7 @@ import { seed } from "../src/lib/seed";
 import { seededTitleAr } from "../src/lib/seed-agents";
 import { seedFinance } from "../src/lib/seed-history";
 import { seedEstimates } from "../src/lib/seed-estimates";
+import { seedManpower } from "../src/lib/seed-manpower";
 
 const prisma = new PrismaClient();
 (async () => {
@@ -17,6 +18,7 @@ const prisma = new PrismaClient();
     // The profit pages arrived after this database was seeded: add their cost ledger once. Nothing else changes.
     if ((await prisma.costEntry.count()) === 0) { await seedFinance(prisma); console.log("Added the cost ledger for the profit pages."); }
     if ((await prisma.estimate.count()) === 0) { await seedEstimates(prisma); console.log("Added the demo estimates."); }
+    if ((await prisma.subcontractor.count()) === 0) { await seedManpower(prisma); console.log("Added the manpower plan and subcontractors."); }
     return;
   }
   await seed(prisma);

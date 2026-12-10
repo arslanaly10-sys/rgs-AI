@@ -67,15 +67,15 @@ model Contract {
 }
 
 model Site {
-  id            String           @id
-  code          String           @unique
+  id            String               @id
+  code          String               @unique
   name          String
   nameAr        String
   area          String
-  offshore      Boolean          @default(false)
-  online        Boolean          @default(true)
+  offshore      Boolean              @default(false)
+  online        Boolean              @default(true)
   contractId    String
-  contract      Contract         @relation(fields: [contractId], references: [id])
+  contract      Contract             @relation(fields: [contractId], references: [id])
   requiredCerts String[]
   scaffolds     Scaffold[]
   reports       SiteReport[]
@@ -98,17 +98,19 @@ model Site {
   docs          DocRecord[]
   equipment     Equipment[]
   milestones    TaMilestone[]
+  manpower      ManpowerNeed[]
+  subBookings   SubcontractBooking[]
   permits       Permit[]
   incidents     Incident[]
   toolbox       ToolboxTalk[]
   wind          WindReading[]
   zones         Zone[]
-  windLimitMs   Float            @default(12)
+  windLimitMs   Float                @default(12)
   photo         String?
   ownerId       String? // asset owner when RGS works for an EPC contractor (owner sees progress/HSE/quality, never commercials)
   lat           Float?
   lng           Float?
-  phase         String           @default("EXECUTE") // PRE_MOB | MOBILISE | EXECUTE | CLOSE_OUT | DEMOB
+  phase         String               @default("EXECUTE") // PRE_MOB | MOBILISE | EXECUTE | CLOSE_OUT | DEMOB
 }
 
 model User {
@@ -776,19 +778,19 @@ model AssetTag {
 }
 
 model TagScan {
-  id       String    @id @default(cuid())
+  id       String     @id @default(cuid())
   tagId    String?
-  tag      AssetTag? @relation(fields: [tagId], references: [id])
+  tag      AssetTag?  @relation(fields: [tagId], references: [id])
   raw      String
   method   String // RFID | NFC | BARCODE | QR | OCR | MANUAL
   userId   String?
   userName String
   deviceId String?
   tier     Tier
-  purpose  String    @default("LOOKUP") // LOOKUP | INSPECTION | PROGRESS | HANDOVER | AUDIT
+  purpose  String     @default("LOOKUP") // LOOKUP | INSPECTION | PROGRESS | HANDOVER | AUDIT
   result   String // FOUND | UNKNOWN | BLOCKED
-  note     String    @default("")
-  at       DateTime  @default(now())
+  note     String     @default("")
+  at       DateTime   @default(now())
   zoneId   String?
   batchId  String?
   batch    ReadBatch? @relation(fields: [batchId], references: [id])
@@ -836,22 +838,22 @@ model MobilisationItem {
 }
 
 model Ncr {
-  id          String    @id @default(cuid())
-  number      String    @unique
+  id          String      @id @default(cuid())
+  number      String      @unique
   siteId      String
-  site        Site      @relation(fields: [siteId], references: [id])
+  site        Site        @relation(fields: [siteId], references: [id])
   service     ServiceLine
   raisedBy    String // CLIENT | RGS | THIRD_PARTY
   raisedName  String
   title       String
   description String
   severity    String // MINOR | MAJOR | CRITICAL
-  status      String    @default("OPEN") // OPEN | ROOT_CAUSE | CORRECTIVE | VERIFY | CLOSED
-  rootCause   String    @default("")
-  correction  String    @default("")
-  ref         String    @default("") // tag / scaffold / package reference
-  costSar     Float     @default(0)
-  raisedAt    DateTime  @default(now())
+  status      String      @default("OPEN") // OPEN | ROOT_CAUSE | CORRECTIVE | VERIFY | CLOSED
+  rootCause   String      @default("")
+  correction  String      @default("")
+  ref         String      @default("") // tag / scaffold / package reference
+  costSar     Float       @default(0)
+  raisedAt    DateTime    @default(now())
   dueAt       DateTime
   closedAt    DateTime?
 }
@@ -872,18 +874,18 @@ model PunchItem {
 }
 
 model ClientFeedback {
-  id        String   @id @default(cuid())
-  siteId    String
-  site      Site     @relation(fields: [siteId], references: [id])
-  period    String // e.g. 2026-11
-  safety    Int
-  quality   Int
-  schedule  Int
-  comms     Int
-  nps       Int // 0-10
-  comment   String   @default("")
-  byName    String
-  at        DateTime @default(now())
+  id       String   @id @default(cuid())
+  siteId   String
+  site     Site     @relation(fields: [siteId], references: [id])
+  period   String // e.g. 2026-11
+  safety   Int
+  quality  Int
+  schedule Int
+  comms    Int
+  nps      Int // 0-10
+  comment  String   @default("")
+  byName   String
+  at       DateTime @default(now())
 }
 
 // Commitments RGS made to the client, and dependencies RGS needs from the client (permits, isolations, access…)
@@ -905,142 +907,142 @@ model Commitment {
 
 // Client site instructions (written, numbered). Instructions with cost/time impact become variation orders.
 model Instruction {
-  id          String    @id @default(cuid())
-  number      String    @unique
+  id          String      @id @default(cuid())
+  number      String      @unique
   siteId      String
-  site        Site      @relation(fields: [siteId], references: [id])
+  site        Site        @relation(fields: [siteId], references: [id])
   issuedBy    String
   title       String
   body        String
   service     ServiceLine
-  status      String    @default("ISSUED") // ISSUED | ACKNOWLEDGED | IN_PROGRESS | DONE | VO_RAISED
-  costImpact  Boolean   @default(false)
-  timeImpact  Boolean   @default(false)
+  status      String      @default("ISSUED") // ISSUED | ACKNOWLEDGED | IN_PROGRESS | DONE | VO_RAISED
+  costImpact  Boolean     @default(false)
+  timeImpact  Boolean     @default(false)
   variationNo String?
-  issuedAt    DateTime  @default(now())
+  issuedAt    DateTime    @default(now())
   ackAt       DateTime?
   ackBy       String?
 }
 
 // Document control: drawings, method statements, ITPs, certificates, reports, photos and videos, with revisions.
 model DocRecord {
-  id        String    @id @default(cuid())
-  number    String // e.g. RGS-ABQ-MS-0003
-  rev       String
-  siteId    String
-  site      Site      @relation(fields: [siteId], references: [id])
-  service   ServiceLine?
-  kind      String // DRAWING | METHOD_STATEMENT | RISK_ASSESSMENT | ITP | CERTIFICATE | REPORT | PHOTO | VIDEO | TRANSMITTAL | HANDOVER
-  title     String
-  status    String // DRAFT | IFR (for review) | APPROVED | APPROVED_COMMENTS | REJECTED | SUPERSEDED
-  code      String    @default("") // client review code A/B/C
-  url       String    @default("")
-  sizeKb    Int       @default(0)
-  ref       String    @default("") // tag / package / scaffold
-  author    String
-  reviewer  String    @default("")
-  issuedAt  DateTime  @default(now())
+  id         String       @id @default(cuid())
+  number     String // e.g. RGS-ABQ-MS-0003
+  rev        String
+  siteId     String
+  site       Site         @relation(fields: [siteId], references: [id])
+  service    ServiceLine?
+  kind       String // DRAWING | METHOD_STATEMENT | RISK_ASSESSMENT | ITP | CERTIFICATE | REPORT | PHOTO | VIDEO | TRANSMITTAL | HANDOVER
+  title      String
+  status     String // DRAFT | IFR (for review) | APPROVED | APPROVED_COMMENTS | REJECTED | SUPERSEDED
+  code       String       @default("") // client review code A/B/C
+  url        String       @default("")
+  sizeKb     Int          @default(0)
+  ref        String       @default("") // tag / package / scaffold
+  author     String
+  reviewer   String       @default("")
+  issuedAt   DateTime     @default(now())
   reviewedAt DateTime?
-  dueAt     DateTime?
+  dueAt      DateTime?
 }
 
 // Access equipment (MEWPs, hoists, mast climbers, cranes, gondolas) and rental tracking.
 model Equipment {
-  id          String    @id
-  siteId      String?
-  site        Site?     @relation(fields: [siteId], references: [id])
-  kind        String // MEWP_BOOM | MEWP_SCISSOR | HOIST | MAST_CLIMBER | GONDOLA | CRANE | ROPE_ACCESS_KIT
-  make        String
-  regNo       String    @unique
-  owned       Boolean // RGS-owned vs rented in
-  supplier    String    @default("")
-  dayRateSar  Float
-  onHireFrom  DateTime?
-  offHireAt   DateTime?
-  tpiNo       String // third-party inspection certificate
-  tpiExpiry   DateTime
-  operator    String    @default("")
-  status      String // ON_HIRE | STANDBY | BREAKDOWN | OFF_HIRE | IN_YARD
-  chargeable  Boolean   @default(true) // recharged to client
-  hoursToday  Float     @default(0)
+  id         String    @id
+  siteId     String?
+  site       Site?     @relation(fields: [siteId], references: [id])
+  kind       String // MEWP_BOOM | MEWP_SCISSOR | HOIST | MAST_CLIMBER | GONDOLA | CRANE | ROPE_ACCESS_KIT
+  make       String
+  regNo      String    @unique
+  owned      Boolean // RGS-owned vs rented in
+  supplier   String    @default("")
+  dayRateSar Float
+  onHireFrom DateTime?
+  offHireAt  DateTime?
+  tpiNo      String // third-party inspection certificate
+  tpiExpiry  DateTime
+  operator   String    @default("")
+  status     String // ON_HIRE | STANDBY | BREAKDOWN | OFF_HIRE | IN_YARD
+  chargeable Boolean   @default(true) // recharged to client
+  hoursToday Float     @default(0)
 }
 
 // Turnaround (shutdown) war room milestones.
 model TaMilestone {
-  id        String    @id @default(cuid())
-  siteId    String
-  site      Site      @relation(fields: [siteId], references: [id])
-  code      String
-  title     String
-  titleAr   String
-  plannedAt DateTime
+  id         String    @id @default(cuid())
+  siteId     String
+  site       Site      @relation(fields: [siteId], references: [id])
+  code       String
+  title      String
+  titleAr    String
+  plannedAt  DateTime
   forecastAt DateTime
-  actualAt  DateTime?
-  critical  Boolean   @default(false)
-  owner     String
-  sort      Int       @default(0)
+  actualAt   DateTime?
+  critical   Boolean   @default(false)
+  owner      String
+  sort       Int       @default(0)
 }
 
 // ---------- agentic layer ----------
 // Agents act automatically. Control comes from: a named accountable human per agent, a per-agent and a global
 // kill switch, every action sealed into the audit chain, and a 24-hour undo window on every action.
 model Agent {
-  id          String        @id // slug, e.g. photo-inspector
-  name        String
-  nameAr      String
-  group       String // FIELD | QUALITY | COMMERCIAL | CLIENT
-  purpose     String
-  purposeAr   String
-  ownerId     String // accountable human
-  ownerName   String
-  enabled     Boolean       @default(true)
-  triggers    String[] // what wakes it: photo upload, gate read, schedule 06:00, WhatsApp message …
-  can         String[] // what it is allowed to do
-  cannot      String[] // hard limits
-  channels    String[] // PORTAL | WHATSAPP | TEAMS | EMAIL
-  systems     String[] // Oracle, Ariba, M365 …
-  minutesPer  Int           @default(10) // manual minutes one action replaces (for the value case)
-  clientVisible Boolean     @default(true)
-  actions     AgentAction[]
+  id            String        @id // slug, e.g. photo-inspector
+  name          String
+  nameAr        String
+  group         String // FIELD | QUALITY | COMMERCIAL | CLIENT
+  purpose       String
+  purposeAr     String
+  ownerId       String // accountable human
+  ownerName     String
+  enabled       Boolean       @default(true)
+  triggers      String[] // what wakes it: photo upload, gate read, schedule 06:00, WhatsApp message …
+  can           String[] // what it is allowed to do
+  cannot        String[] // hard limits
+  channels      String[] // PORTAL | WHATSAPP | TEAMS | EMAIL
+  systems       String[] // Oracle, Ariba, M365 …
+  minutesPer    Int           @default(10) // manual minutes one action replaces (for the value case)
+  clientVisible Boolean       @default(true)
+  actions       AgentAction[]
 }
 
 model AgentAction {
-  id          String    @id @default(cuid())
-  agentId     String
-  agent       Agent     @relation(fields: [agentId], references: [id])
-  at          DateTime  @default(now())
-  siteId      String?
-  trigger     String // PHOTO | WHATSAPP | TEAMS | EMAIL | SCHEDULE | GATE | SENSOR | PORTAL | ERP
-  title       String
-  titleAr     String    @default("")
-  detail      String    @default("")
-  entity      String    @default("") // what it created / changed
-  entityRef   String    @default("")
-  href        String    @default("")
-  status      String    @default("DONE") // DONE | ESCALATED | UNDONE | FAILED
-  confidence  Float?
-  live        Boolean   @default(false) // true = live AI model, false = rule/scripted
-  minutesSaved Int      @default(0)
-  undo        Json? // [{ model, id, op: "delete" | "update", data? }]
-  undoUntil   DateTime?
-  undoneAt    DateTime?
-  undoneBy    String?
-  clientVisible Boolean @default(true)
+  id            String    @id @default(cuid())
+  agentId       String
+  agent         Agent     @relation(fields: [agentId], references: [id])
+  at            DateTime  @default(now())
+  siteId        String?
+  trigger       String // PHOTO | WHATSAPP | TEAMS | EMAIL | SCHEDULE | GATE | SENSOR | PORTAL | ERP
+  title         String
+  titleAr       String    @default("")
+  detail        String    @default("")
+  entity        String    @default("") // what it created / changed
+  entityRef     String    @default("")
+  href          String    @default("")
+  status        String    @default("DONE") // DONE | ESCALATED | UNDONE | FAILED
+  confidence    Float?
+  live          Boolean   @default(false) // true = live AI model, false = rule/scripted
+  minutesSaved  Int       @default(0)
+  undo          Json? // [{ model, id, op: "delete" | "update", data? }]
+  undoUntil     DateTime?
+  undoneAt      DateTime?
+  undoneBy      String?
+  clientVisible Boolean   @default(true)
 }
 
 model ChannelMessage {
-  id        String   @id @default(cuid())
-  channel   String // WHATSAPP | TEAMS | EMAIL | PORTAL
-  thread    String // conversation key, e.g. wa:+9665… or teams:Sadara-QA
+  id         String   @id @default(cuid())
+  channel    String // WHATSAPP | TEAMS | EMAIL | PORTAL
+  thread     String // conversation key, e.g. wa:+9665… or teams:Sadara-QA
   threadName String
-  fromName  String
-  fromRole  String   @default("") // client / RGS / agent
-  direction String // IN | OUT
-  text      String
+  fromName   String
+  fromRole   String   @default("") // client / RGS / agent
+  direction  String // IN | OUT
+  text       String
   attachment String? // image path or file name
-  actionId  String?
-  siteId    String?
-  at        DateTime @default(now())
+  actionId   String?
+  siteId     String?
+  at         DateTime @default(now())
 }
 
 model Setting {
@@ -1071,8 +1073,8 @@ model SupportTicket {
 }
 
 model Opportunity {
-  id          String   @id @default(cuid())
-  number      String   @unique
+  id          String     @id @default(cuid())
+  number      String     @unique
   client      String
   orgId       String?
   title       String
@@ -1083,12 +1085,12 @@ model Opportunity {
   bidDue      DateTime?
   owner       String
   source      String // Ariba event | Repeat client | Referral | Tender board | Portal request
-  notes       String   @default("")
+  notes       String     @default("")
   lostReason  String?
-  checklist   Json     @default("[]") // [{item, done}]
+  checklist   Json       @default("[]") // [{item, done}]
   estimates   Estimate[]
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
 }
 
 /// Cost ledger per contract, as posted from the ERP (payroll, purchase orders, hire). Drives the profit pages.
@@ -1103,6 +1105,7 @@ model CostEntry {
   description   String   @default("")
   descriptionAr String   @default("")
   source        String   @default("ERP") // PAYROLL | ERP | PO-xxxx
+
   @@index([contractId, date])
 }
 
@@ -1113,6 +1116,7 @@ model CostBudget {
   contract   Contract @relation(fields: [contractId], references: [id])
   category   String
   amountSar  Float
+
   @@unique([contractId, category])
 }
 
@@ -1144,4 +1148,67 @@ model Estimate {
   preparedBy     String
   createdAt      DateTime     @default(now())
   updatedAt      DateTime     @updatedAt
+}
+
+// ---------- manpower plan and subcontractors ----------
+// Headcount each site needs by trade, week by week (weeks start on Sunday, Riyadh time). Supply is our own
+// available workers plus confirmed subcontract bookings; the plan page works out the gaps.
+model ManpowerNeed {
+  id        String   @id @default(cuid())
+  siteId    String
+  site      Site     @relation(fields: [siteId], references: [id])
+  trade     String
+  weekStart DateTime
+  headcount Int
+  note      String   @default("")
+  updatedBy String   @default("")
+  updatedAt DateTime @updatedAt
+
+  @@unique([siteId, trade, weekStart])
+}
+
+model Subcontractor {
+  id              String               @id
+  name            String
+  nameAr          String
+  crNo            String
+  kind            String // LABOUR_SUPPLY | SPECIALIST
+  trades          String[]
+  certs           String[] // certificates their crews arrive with
+  status          String               @default("APPROVED") // APPROVED | PROBATION | SUSPENDED
+  statusReason    String               @default("")
+  rateSarHour     Float
+  saudiPct        Float                @default(0)
+  contact         String
+  phone           String
+  aramcoApproved  Boolean              @default(false)
+  crExpiry        DateTime
+  gosiExpiry      DateTime
+  zakatExpiry     DateTime
+  insuranceExpiry DateTime
+  // last 12 months on RGS jobs
+  manHours12m     Float                @default(0)
+  recordables12m  Int                  @default(0)
+  ncrs12m         Int                  @default(0)
+  onTimePct       Float                @default(100)
+  noShowPct       Float                @default(0)
+  bookings        SubcontractBooking[]
+}
+
+model SubcontractBooking {
+  id              String        @id @default(cuid())
+  number          String        @unique
+  subcontractorId String
+  subcontractor   Subcontractor @relation(fields: [subcontractorId], references: [id])
+  siteId          String
+  site            Site          @relation(fields: [siteId], references: [id])
+  trade           String
+  headcount       Int
+  from            DateTime
+  to              DateTime
+  rateSarHour     Float
+  status          String        @default("REQUESTED") // REQUESTED | CONFIRMED | ON_SITE | RELEASED | CANCELLED
+  poNo            String?
+  requestedBy     String
+  createdAt       DateTime      @default(now())
 }

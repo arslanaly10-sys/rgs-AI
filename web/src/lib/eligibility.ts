@@ -8,7 +8,12 @@ const CERT_AR: Record<string, string> = {
   SCAFFOLDER_L1: "مركّب سقالات م1", SCAFFOLDER_L2: "مركّب سقالات م2", SCAFFOLDER_L3: "مركّب سقالات م3", PERMIT_RECEIVER: "مستلم التصاريح",
 };
 export const certAr = (t: string) => CERT_AR[t] ?? t;
-export const certEn = (t: string) => t.replaceAll("_", " ").replace("OFFSHORE BOSIET", "BOSIET (offshore)");
+const CERT_EN: Record<string, string> = {
+  WORK_AT_HEIGHT: "Work at height", H2S: "H2S", CSE: "CSE", OFFSHORE_BOSIET: "BOSIET (offshore)", SCAFFOLDER_L1: "Scaffolder L1", SCAFFOLDER_L2: "Scaffolder L2",
+  SCAFFOLDER_L3: "Scaffolder L3", SCAFFOLD_INSPECTOR: "Scaffold inspector", PERMIT_RECEIVER: "Permit receiver", INSULATION_TECH: "Insulation technician",
+  PFP_APPLICATOR: "Fireproofing applicator", HOT_WORK_SAFETY: "Hot work safety", RIGGER_L2: "Rigger L2",
+};
+export const certEn = (t: string) => CERT_EN[t] ?? t.replaceAll("_", " ");
 
 /** Deterministic site-eligibility rules. Never decided by AI. */
 export function evaluate(w: Worker & { certifications: Certification[] }, site: Pick<Site, "requiredCerts" | "code">, on: Date = new Date()): Eligibility {

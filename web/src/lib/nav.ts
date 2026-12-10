@@ -133,6 +133,8 @@ export const RGS_NAV: NavGroup[] = [
   { id: "people", en: "Workforce", ar: "القوى العاملة", items: [
     { href: "/workforce", en: "Workforce & certificates", ar: "العمال والشهادات", icon: "hardhat", roles: ["ADMIN", "RGS_MANAGER", "SUPERVISOR", "HR", "INSPECTOR"] },
     { href: "/workforce/training", en: "Training, renewals, Saudization", ar: "التدريب والتجديد والتوطين", icon: "grad", roles: ["ADMIN", "RGS_MANAGER", "HR"] },
+    { href: "/manpower", en: "Manpower plan, 4 weeks", ar: "خطة القوى العاملة، 4 أسابيع", icon: "calendarrange", roles: ["ADMIN", "RGS_MANAGER", "SUPERVISOR", "HR"] },
+    { href: "/subcontractors", en: "Subcontractors", ar: "مقاولو الباطن", icon: "handshake", roles: RGS_MGMT },
     { href: "/optimizer", en: "Crew optimiser (pilot)", ar: "محسّن الطواقم (تجريبي)", icon: "atom", roles: [...RGS_MGMT, "SUPERVISOR"] },
   ] },
   { id: "quality", en: "Quality & safety", ar: "الجودة والسلامة", items: [
