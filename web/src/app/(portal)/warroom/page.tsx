@@ -92,7 +92,7 @@ export default async function WarRoom() {
         </div>
       </Card>
       <Card title={L("Milestones", "المعالم")}>
-        <Table head={[L("Milestone", "المعلم"), L("Owner", "المسؤول"), L("Plan", "المخطط"), L("Forecast / actual", "المتوقع / الفعلي"), L("Slip", "التأخير"), ""]}>
+        <Table head={[L("Milestone", "المعلم"), L("Owner", "المسؤول"), L("Plan", "المخطط"), L("Forecast or actual", "المتوقع أو الفعلي"), L("Slip", "التأخير"), ""]}>
           {ms.map((m) => {
             const sl = slipDays(m);
             return (
