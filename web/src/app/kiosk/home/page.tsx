@@ -40,7 +40,7 @@ export default async function KioskHome() {
           {alerts.map((a) => (
             <Link key={a.id} href={a.scaffoldId ? `/scaffolds/${a.scaffoldId}` : "/alerts"} className={`flex items-start gap-3 rounded-lg px-4 py-3 text-sm ${a.severity === "CRITICAL" ? "bg-red-600" : a.severity === "WARNING" ? "bg-amber-500 text-ink" : "bg-white/10"}`}>
               <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0" />
-              <div><div className="font-semibold">{ar ? a.titleAr : a.title}</div><div className="opacity-80">{a.body}</div></div>
+              <div><div className="font-semibold">{ar ? a.titleAr : a.title}</div><div className="opacity-80">{ar ? a.bodyAr || a.body : a.body}</div></div>
             </Link>
           ))}
         </div>

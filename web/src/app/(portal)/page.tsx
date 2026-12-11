@@ -15,9 +15,12 @@ import { Card, Kpi, PageHeader, Pill, Table, Td, TagPill, fmtDate, fmtDateTime, 
 import { HealthPanel, QuickActions, SectionTitle, SiteTile, TagKey, Triage, greeting, type Segment, type TriageItem } from "@/components/dash";
 import { SERIES, STATUS, TAG } from "@/lib/palette";
 import { scorecard } from "@/lib/scorecard";
+import { certAr, certEn } from "@/lib/eligibility";
+import { tx } from "@/lib/sample-ar";
 import { fmt, STATUS_LABEL } from "@/lib/targets";
 
 const DAY = 86_400_000;
+const REQ_STATUS: Record<string, { en: string; ar: string }> = { OPEN: { en: "Open", ar: "مفتوح" }, ACCEPTED: { en: "In progress", ar: "قيد التنفيذ" }, CLOSED: { en: "Closed", ar: "مغلق" } };
 
 export default async function Dashboard() {
   const s = await requireSession();
@@ -98,7 +101,7 @@ export default async function Dashboard() {
                 <AlertTriangle className={`mt-0.5 h-4 w-4 shrink-0 ${a.severity === "CRITICAL" ? "text-tred" : a.severity === "WARNING" ? "text-tyellow-ink" : "text-blue-500"}`} />
                 <div className="min-w-0">
                   <div className="text-sm font-medium">{ar ? a.titleAr : a.title}</div>
-                  <div className="truncate text-xs text-muted">{a.body}</div>
+                  <div className="truncate text-xs text-muted">{ar ? a.bodyAr || a.body : a.body}</div>
                 </div>
               </Link>
             </li>
@@ -171,7 +174,7 @@ export default async function Dashboard() {
             ))}
             <Card title={t("requests")} actions={<Link href="/requests" className="text-xs text-brand">{t("view")}</Link>}>
               <ul className="divide-y divide-line text-sm">
-                {reqs.map((r) => <li key={r.id} className="flex justify-between py-2"><span><span className="font-mono text-xs">{r.number}</span>, {r.description}</span><Pill tone={r.status === "OPEN" ? "warn" : "good"}>{r.status}</Pill></li>)}
+                {reqs.map((r) => <li key={r.id} className="flex justify-between gap-2 py-2"><span><span className="font-mono text-xs">{r.number}</span>{ar ? "، " : ", "}{tx(r.description, ar)}</span><Pill tone={r.status === "OPEN" ? "warn" : "good"}>{REQ_STATUS[r.status] ? (ar ? REQ_STATUS[r.status].ar : REQ_STATUS[r.status].en) : r.status}</Pill></li>)}
               </ul>
             </Card>
           </div>
@@ -204,7 +207,7 @@ export default async function Dashboard() {
   const missed = goals.filter((g) => g.status !== "GREEN").sort((x, y) => (x.status === y.status ? 0 : x.status === "RED" ? -1 : 1));
   const RAG_LABEL = { RED: L("action needed", "يتطلب إجراء"), AMBER: L("watch", "مراقبة"), GREEN: L("on track", "على المسار") } as const;
   // crew rostered today, by client, in a fixed order (largest first, ties by name)
-  const crewByClient = [...siteRows.reduce((m, h) => m.set(h.client, (m.get(h.client) ?? 0) + h.counts.crewToday), new Map<string, number>())]
+  const crewByClient = [...siteRows.reduce((m, h) => m.set(ar ? h.clientAr : h.client, (m.get(ar ? h.clientAr : h.client) ?? 0) + h.counts.crewToday), new Map<string, number>())]
     .sort((x, y) => y[1] - x[1] || x[0].localeCompare(y[0]));
   const crewData = crewByClient.map(([label, value], i) => ({ label, value, color: SERIES[i % SERIES.length] }));
   const crewTotal = crewData.reduce((t, d) => t + d.value, 0);
@@ -323,7 +326,7 @@ export default async function Dashboard() {
             <Card title={t("expiringCerts")} actions={<Link href="/workforce" className="text-xs text-brand">{t("view")}</Link>}>
               <Table head={[ar ? "العامل" : "Worker", ar ? "الشهادة" : "Certificate", t("expires")]}>
                 {expiring.map((c) => (
-                  <tr key={c.id}><Td><Link href={`/workforce/${c.workerId}`} className="text-brand">{ar ? c.worker.nameAr : c.worker.name}</Link></Td><Td>{c.type.replaceAll("_", " ")}</Td><Td>{fmtDate(c.expiresAt, s.lang)}</Td></tr>
+                  <tr key={c.id}><Td><Link href={`/workforce/${c.workerId}`} className="text-brand">{ar ? c.worker.nameAr : c.worker.name}</Link></Td><Td>{ar ? certAr(c.type) : certEn(c.type)}</Td><Td>{fmtDate(c.expiresAt, s.lang)}</Td></tr>
                 ))}
               </Table>
             </Card>

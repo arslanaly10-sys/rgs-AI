@@ -55,12 +55,12 @@ export async function scanTag(raw: string, method: string, purpose = "LOOKUP", n
   const sites = await visibleSiteIds(s);
   if (!tag || !sites.includes(tag.siteId)) {
     await appendScans([{ ...base, result: "UNKNOWN" }]);
-    if (s.tier === "RESTRICTED") await prisma.alert.create({ data: { severity: "WARNING", kind: "UNKNOWN_TAG", title: `Unregistered tag read: ${p.key.slice(0, 24)}`, titleAr: `قراءة بطاقة غير مسجلة: ${p.key.slice(0, 24)}`, body: `Read by ${s.user.name} on ${s.deviceId ?? "unknown device"} via ${m}.`, audience: ["ADMIN", "RGS_MANAGER", "SUPERVISOR"] } });
+    if (s.tier === "RESTRICTED") await prisma.alert.create({ data: { severity: "WARNING", kind: "UNKNOWN_TAG", title: `Unregistered tag read: ${p.key.slice(0, 24)}`, titleAr: `قراءة بطاقة غير مسجلة: ${p.key.slice(0, 24)}`, body: `Read by ${s.user.name} on ${s.deviceId ?? "unknown device"} via ${m}.`, bodyAr: `قرأها ${s.user.nameAr} على ${s.deviceId ?? "جهاز غير معروف"} عبر ${m}.`, audience: ["ADMIN", "RGS_MANAGER", "SUPERVISOR"] } });
     return { ok: false, result: "UNKNOWN", method: m, key: p.key, message: `No tag ${p.key} on your projects. If it is an RGS tag, report it to the site supervisor.` };
   }
   if (tag.status === "LOST" || tag.status === "REMOVED") {
     await appendScans([{ ...base, tagId: tag.id, result: "BLOCKED", note: `Tag is ${tag.status}` }]);
-    await prisma.alert.create({ data: { severity: "WARNING", kind: "BLOCKED_TAG", siteId: tag.siteId, title: `${tag.status === "LOST" ? "Lost" : "Retired"} tag read: ${tag.tagNo}`, titleAr: `قراءة بطاقة ${tag.status === "LOST" ? "مفقودة" : "مُزالة"}: ${tag.tagNo}`, body: `Read by ${s.user.name} via ${m}. Check the item and issue a replacement tag.`, audience: ["ADMIN", "RGS_MANAGER", "SUPERVISOR"] } });
+    await prisma.alert.create({ data: { severity: "WARNING", kind: "BLOCKED_TAG", siteId: tag.siteId, title: `${tag.status === "LOST" ? "Lost" : "Retired"} tag read: ${tag.tagNo}`, titleAr: `قراءة بطاقة ${tag.status === "LOST" ? "مفقودة" : "مُزالة"}: ${tag.tagNo}`, body: `Read by ${s.user.name} via ${m}. Check the item and issue a replacement tag.`, bodyAr: `قرأها ${s.user.nameAr} عبر ${m}. افحص العنصر وأصدر بطاقة بديلة.`, audience: ["ADMIN", "RGS_MANAGER", "SUPERVISOR"] } });
     return { ok: false, result: "BLOCKED", method: m, key: p.key, message: `Tag ${tag.tagNo} is ${tag.status === "LOST" ? "reported lost" : "retired"}: do not rely on it. A replacement tag is required.`, tag: await view(tag.id) };
   }
   await appendScans([{ ...base, tagId: tag.id, result: "FOUND" }]);

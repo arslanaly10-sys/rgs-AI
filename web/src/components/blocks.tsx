@@ -42,7 +42,7 @@ export function HealthMatrix({ rows, lang }: { rows: SiteHealth[]; lang: string 
               <td className="px-3 py-2">
                 <Link href={`/projects/${r.id}`} className="font-medium text-brand hover:underline">{r.code}</Link>
                 <div className="text-xs text-muted">{ar ? r.nameAr : r.name}</div>
-                <div className="text-[11px] text-muted">{r.client}</div>
+                <div className="text-[11px] text-muted">{ar ? r.clientAr : r.client}</div>
               </td>
               <td className="px-3 py-2"><RagPill rag={r.overall} lang={lang} /><div className="mt-1 text-xs text-muted">{r.progressPct}% {ar ? "منجز" : "complete"}</div></td>
               {dims.map((d) => {

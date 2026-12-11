@@ -43,7 +43,7 @@ export async function scanAtReader(zoneId: string, direction: "IN" | "OUT", raw:
   if (!d.granted) {
     const recent = await prisma.accessEvent.count({ where: { zoneId, result: "DENIED", at: { gte: new Date(Date.now() - 15 * 60000) } } });
     if (recent >= 3 || d.reasons.some((r) => r.code === "UNKNOWN_CARD")) {
-      await prisma.alert.create({ data: { severity: "WARNING", kind: "ACCESS", title: `Access denied at ${zone.code}`, titleAr: `رفض دخول في ${zone.code}`, body: `${worker ? worker.empNo : "Unregistered card"}: ${d.reasons.map((r) => r.en).join("; ")}`, siteId: zone.siteId, workerId: worker?.id ?? null, audience: ["ADMIN", "RGS_MANAGER", "SUPERVISOR", "CLIENT_INSPECTOR"] } });
+      await prisma.alert.create({ data: { severity: "WARNING", kind: "ACCESS", title: `Access denied at ${zone.code}`, titleAr: `رفض دخول في ${zone.code}`, body: `${worker ? worker.empNo : "Unregistered card"}: ${d.reasons.map((r) => r.en).join("; ")}`, bodyAr: `${worker ? worker.empNo : "بطاقة غير مسجلة"}: ${d.reasons.map((r) => r.ar).join("؛ ")}`, siteId: zone.siteId, workerId: worker?.id ?? null, audience: ["ADMIN", "RGS_MANAGER", "SUPERVISOR", "CLIENT_INSPECTOR"] } });
     }
   }
   await audit(s, d.granted ? `ACCESS_${direction}` : "ACCESS_DENIED", "Zone", zone.code, { worker: worker?.empNo ?? null, credential: cred.kind, reasons: d.reasons.map((r) => r.code) });

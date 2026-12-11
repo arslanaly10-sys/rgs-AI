@@ -35,7 +35,7 @@ export function SiteMap({ rows, lang, className = "h-auto w-full" }: { rows: Row
             {rows.filter((r) => r.lat && r.lng).map((r) => (
               <Link key={r.id} href={`/projects/${r.id}`}>
                 <g className="cursor-pointer">
-                  <title>{`${r.code}: ${r.name}\n${RAG_STYLE[r.overall].en}\n${r.progressPct}% complete\n${r.counts.inside} on site`}</title>
+                  <title>{ar ? `${r.code}: ${r.nameAr ?? r.name}\n${RAG_STYLE[r.overall].ar}\nمنجز ${r.progressPct}%\n${r.counts.inside} بالموقع` : `${r.code}: ${r.name}\n${RAG_STYLE[r.overall].en}\n${r.progressPct}% complete\n${r.counts.inside} on site`}</title>
                   <circle cx={X(r.lng!)} cy={Y(r.lat!)} r={16} fill={RAG_STYLE[r.overall].dot} opacity={0.18} />
                   <circle cx={X(r.lng!)} cy={Y(r.lat!)} r={8} fill={RAG_STYLE[r.overall].dot} stroke="#fff" strokeWidth={2} />
                   <rect x={X(r.lng!) + 12} y={Y(r.lat!) - 11} width={r.code.length * 7.6 + 12} height={20} rx={4} fill="#fff" stroke="#d9dee5" />

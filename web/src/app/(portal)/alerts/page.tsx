@@ -30,7 +30,7 @@ export default async function Alerts() {
                     <AlertTriangle className={`mt-0.5 h-5 w-5 shrink-0 ${a.severity === "CRITICAL" ? "text-tred" : a.severity === "WARNING" ? "text-tyellow-ink" : "text-blue-500"}`} />
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2"><span className="font-medium">{ar ? a.titleAr : a.title}</span><Pill tone={a.severity === "CRITICAL" ? "bad" : a.severity === "WARNING" ? "warn" : "info"}>{sev(a.severity)}</Pill>{a.site && <Pill>{a.site.code}</Pill>}</div>
-                      <div className="text-sm text-muted">{a.body}</div>
+                      <div className="text-sm text-muted">{ar ? a.bodyAr || a.body : a.body}</div>
                     </div>
                     <div className="shrink-0 text-xs text-muted">{fmtDateTime(a.createdAt, s.lang)}</div>
                   </Link>

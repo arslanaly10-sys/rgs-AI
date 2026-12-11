@@ -6,6 +6,7 @@ export type Eligibility = { status: "GREEN" | "AMBER" | "RED"; reasons: { en: st
 const CERT_AR: Record<string, string> = {
   WORK_AT_HEIGHT: "العمل على ارتفاعات", H2S: "التوعية بغاز H2S", OFFSHORE_BOSIET: "شهادة BOSIET البحرية", CSE: "دخول الأماكن المحصورة",
   SCAFFOLDER_L1: "مركّب سقالات م1", SCAFFOLDER_L2: "مركّب سقالات م2", SCAFFOLDER_L3: "مركّب سقالات م3", PERMIT_RECEIVER: "مستلم التصاريح",
+  SCAFFOLD_INSPECTOR: "مفتش سقالات", INSULATION_TECH: "فني عزل", PFP_APPLICATOR: "مطبق الحماية من الحريق", HOT_WORK_SAFETY: "سلامة الأعمال الساخنة", RIGGER_L2: "مسؤول رفع م2",
 };
 export const certAr = (t: string) => CERT_AR[t] ?? t;
 const CERT_EN: Record<string, string> = {

@@ -114,7 +114,7 @@ export default async function Command() {
             {feed.slice(0, 10).map((a, i) => (
               <li key={i} className="flex items-start gap-2 py-2">
                 <Pill tone={a.tone}>{a.siteId ? rows.find((r) => r.id === a.siteId)?.code ?? a.siteId : none(s.lang)}</Pill>
-                <Link href={a.href} className="flex-1 hover:underline"><span className="font-medium">{ar ? a.ar : a.en}</span><span className="text-muted">, {a.title}</span></Link>
+                <Link href={a.href} className="flex-1 hover:underline"><span className="font-medium">{ar ? a.ar : a.en}</span><span className="text-muted">{ar ? "، " : ", "}{ar ? a.titleAr : a.title}</span></Link>
                 <span className="whitespace-nowrap text-[11px] text-muted">{fmtDateTime(a.at, s.lang)}</span>
               </li>
             ))}

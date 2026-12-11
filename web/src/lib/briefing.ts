@@ -1,5 +1,6 @@
 // The client's morning briefing, written by the daily-briefing agent from rule-based facts.
 // Deterministic so every number can be traced; the wording is fixed so it works with no API key.
+import { tx } from "./sample-ar";
 import type { PrismaClient } from "@prisma/client";
 import type { SiteHealth } from "./health";
 import type { SignOff } from "./signoffs";
@@ -32,10 +33,10 @@ export async function buildBriefing(prisma: PrismaClient, siteIds: string[], hea
 
   // before the work: what must be in place
   const before: BriefItem[] = [];
-  for (const d of late.slice(0, 2)) before.push({ en: `${rgs ? "Late from the client" : "Late on your side"}: ${d.title} (due ${d.dueAt.toLocaleDateString("en-GB", { day: "2-digit", month: "short" })})`, ar: `${rgs ? "متأخر من العميل" : "متأخر من جانبكم"}: ${d.title}`, href: "/dependencies", tone: "bad" });
+  for (const d of late.slice(0, 2)) before.push({ en: `${rgs ? "Late from the client" : "Late on your side"}: ${d.title} (due ${d.dueAt.toLocaleDateString("en-GB", { day: "2-digit", month: "short" })})`, ar: `${rgs ? "متأخر من العميل" : "متأخر من جانبكم"}: ${tx(d.title, true)}`, href: "/dependencies", tone: "bad" });
   if (deps.length - late.length > 0) before.push({ en: rgs ? `${n(deps.length - late.length, "more client dependency", "more client dependencies")} due this period` : `${n(deps.length - late.length, "more item")} RGS needs from you this period`, ar: rgs ? `${deps.length - late.length} اعتماديات أخرى على العملاء مستحقة هذه الفترة` : `${deps.length - late.length} بنود أخرى تحتاجها RGS منكم`, href: "/dependencies", tone: "warn" });
   if (mob.length) before.push({ en: `${n(mob.length, "mobilisation step")} still open before full start`, ar: `${mob.length} خطوات تجهيز مفتوحة`, href: "/lifecycle", tone: "info" });
-  for (const m of upcomingMs) before.push({ en: `RGS commitment due ${m.dueAt.toLocaleDateString("en-GB", { day: "2-digit", month: "short" })}: ${m.title}`, ar: `التزام RGS: ${m.title}`, href: "/milestones", tone: "info" });
+  for (const m of upcomingMs) before.push({ en: `RGS commitment due ${m.dueAt.toLocaleDateString("en-GB", { day: "2-digit", month: "short" })}: ${m.title}`, ar: `التزام RGS: ${tx(m.title, true)}`, href: "/milestones", tone: "info" });
 
   // during: safety, quality, progress
   const during: BriefItem[] = [];

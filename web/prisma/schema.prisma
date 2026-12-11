@@ -412,6 +412,8 @@ model Alert {
   title      String
   titleAr    String
   body       String
+  /// Arabic body for alerts the system writes; empty when a person typed the body
+  bodyAr     String   @default("")
   siteId     String?
   site       Site?    @relation(fields: [siteId], references: [id])
   scaffoldId String?

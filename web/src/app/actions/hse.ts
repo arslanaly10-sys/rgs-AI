@@ -34,7 +34,7 @@ export async function reportIncident(form: FormData) {
     },
   });
   if (INC_KIND[kind].recordable || severity === "HIGH") {
-    await prisma.alert.create({ data: { severity: "CRITICAL", kind: "INCIDENT", title: `${INC_KIND[kind].en}: ${title}`, titleAr: `${INC_KIND[kind].ar}: ${title}`, body: `${inc.number} at ${site.code}. Investigation and CAPA required.`, siteId, audience: ["ADMIN", "RGS_MANAGER", "SUPERVISOR", "CLIENT_ADMIN", "CLIENT_REP"] } });
+    await prisma.alert.create({ data: { severity: "CRITICAL", kind: "INCIDENT", title: `${INC_KIND[kind].en}: ${title}`, titleAr: `${INC_KIND[kind].ar}: ${title}`, body: `${inc.number} at ${site.code}. Investigation and CAPA required.`, bodyAr: `${inc.number} في ${site.code}. يلزم التحقيق وإجراءات تصحيحية ووقائية.`, siteId, audience: ["ADMIN", "RGS_MANAGER", "SUPERVISOR", "CLIENT_ADMIN", "CLIENT_REP"] } });
   }
   if (severity !== "LOW") await prisma.outboxMessage.create({ data: { channel: "WHATSAPP", to: "HSE manager + client HSE focal point", subject: `${inc.number} ${INC_KIND[kind].en}`, body: `${site.code}: ${title}` } });
   await audit(s, "INCIDENT_REPORTED", "Incident", inc.number, { kind, severity });

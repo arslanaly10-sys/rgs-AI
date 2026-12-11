@@ -140,7 +140,7 @@ export default async function ClientHome() {
           <Card title={L("Recently", "مؤخراً")} actions={<Link href="/activity" className="text-sm text-brand">{L("What changed", "ما الذي تغيّر")}</Link>}>
             <ul className="space-y-1.5 text-xs">
               {activity.map((a, i) => (
-                <li key={i} className="flex gap-2"><Eye className="mt-0.5 h-3.5 w-3.5 shrink-0 text-muted" /><Link href={a.href} className="hover:underline"><b className="font-medium">{ar ? a.ar : a.en}</b>, {a.title}, {fmtDateTime(a.at, s.lang)}</Link></li>
+                <li key={i} className="flex gap-2"><Eye className="mt-0.5 h-3.5 w-3.5 shrink-0 text-muted" /><Link href={a.href} className="hover:underline"><b className="font-medium">{ar ? a.ar : a.en}</b>{ar ? "، " : ", "}{ar ? a.titleAr : a.title}{ar ? "، " : ", "}{fmtDateTime(a.at, s.lang)}</Link></li>
               ))}
             </ul>
           </Card>

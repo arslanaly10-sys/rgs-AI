@@ -81,7 +81,7 @@ export default async function Screen() {
       <header className="mb-5 flex flex-wrap items-center gap-4">
         <div className="grid h-10 w-10 place-items-center rounded bg-accent font-bold text-white">RGS</div>
         <div>
-          <h1 className="text-xl font-semibold">{L("Control room", "غرفة التحكم")}{sep}{s.user.org.name}</h1>
+          <h1 className="text-xl font-semibold">{L("Control room", "غرفة التحكم")}{sep}{ar ? s.user.org.nameAr || s.user.org.name : s.user.org.name}</h1>
           <div className="text-sm text-muted">{now.toLocaleDateString(locale, { weekday: "long", day: "numeric", month: "long", timeZone: TZ })}{sep}{time(now)} {L("Riyadh time. Refreshes every minute.", "بتوقيت الرياض. يتحدث كل دقيقة.")}</div>
         </div>
         <div className="ms-auto flex items-center gap-3">
@@ -124,18 +124,18 @@ export default async function Screen() {
           </div>
         </section>
         <Panel title={L("Project health", "حالة المشاريع")} className="xl:col-span-3">
-          <Donut data={healthData} center={String(rows.length)} sub={L("projects", "مشروع")} />
+          <Donut data={healthData} center={String(rows.length)} sub={L("projects", "مشروع")} tableLabel={L("View as table", "عرض كجدول")} />
         </Panel>
       </div>
 
       {/* charts + alerts */}
       <div className="mb-4 grid gap-4 xl:grid-cols-3">
         <Panel title={L("Open issues by project", "المشكلات المفتوحة حسب المشروع")}>
-          <Bars rows={issueRows} stackNames={issueNames} colors={[SERIES[1], SERIES[0], SERIES[3], SERIES[2]]} />
+          <Bars rows={issueRows} stackNames={issueNames} colors={[SERIES[1], SERIES[0], SERIES[3], SERIES[2]]} tableLabel={L("View as table", "عرض كجدول")} />
         </Panel>
         <Panel title={L("Restricted-zone gate reads, last 24 h", "قراءات بوابات المناطق المقيدة، آخر 24 ساعة")}>
           {gateRows.length
-            ? <Bars rows={gateRows} stackNames={[L("Entry granted", "دخول مسموح"), L("Entry refused", "دخول مرفوض")]} colors={[STATUS.good, STATUS.critical]} />
+            ? <Bars rows={gateRows} stackNames={[L("Entry granted", "دخول مسموح"), L("Entry refused", "دخول مرفوض")]} colors={[STATUS.good, STATUS.critical]} tableLabel={L("View as table", "عرض كجدول")} />
             : <p className="py-6 text-center text-sm text-muted">{L("No gate reads in the last 24 hours.", "لا قراءات للبوابات في آخر 24 ساعة.")}</p>}
           <div className="mt-4 grid grid-cols-3 gap-2 text-center">
             {[[L("reads", "قراءة"), gate.length, undefined], [L("granted", "مسموح"), gate.length - refused, STATUS.good], [L("refused", "مرفوض"), refused, refused ? STATUS.critical : undefined]].map(([k, v, c]) => (
@@ -171,7 +171,7 @@ export default async function Screen() {
                 <div className="text-lg font-semibold">{r.code}</div>
                 <div className="inline-flex items-center gap-1.5 text-sm font-medium"><span className="h-2 w-2 rounded-full" style={{ background: RAG_COLOR[r.overall] }} />{ar ? st.ar : st.en}</div>
               </div>
-              <div className="truncate text-sm text-muted">{ar ? r.nameAr : r.name}{sep}{r.client}</div>
+              <div className="truncate text-sm text-muted">{ar ? r.nameAr : r.name}{sep}{ar ? r.clientAr : r.client}</div>
               <div className="mt-3 flex items-center gap-2">
                 <div className="h-2 flex-1 overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full" style={{ width: `${r.progressPct}%`, background: SERIES[0] }} /></div>
                 <span className="text-sm font-semibold tabular-nums">{r.progressPct}%</span>
@@ -201,7 +201,7 @@ export default async function Screen() {
             <li key={i} className="flex min-w-0 gap-3">
               <span className="w-11 shrink-0 tabular-nums text-muted">{time(a.at)}</span>
               <span className="inline-flex shrink-0 items-center gap-1.5"><span className="h-1.5 w-1.5 rounded-full" style={{ background: a.tone === "bad" ? STATUS.critical : a.tone === "warn" ? STATUS.warning : a.tone === "good" ? STATUS.good : "var(--muted)" }} />{ar ? a.ar : a.en}</span>
-              <bdi className="truncate text-muted">{a.title}</bdi>
+              <bdi className="truncate text-muted">{ar ? a.titleAr : a.title}</bdi>
             </li>
           ))}
         </ul>

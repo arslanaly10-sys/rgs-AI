@@ -9,7 +9,7 @@ export type Dim = { rag: Rag; value: string; why: string; valueAr: string; whyAr
 /** The cell text in the reader's language. */
 export const dimText = (d: Dim, lang: string) => (lang === "ar" ? { value: d.valueAr, why: d.whyAr } : { value: d.value, why: d.why });
 export type SiteHealth = {
-  id: string; code: string; name: string; nameAr: string; client: string; area: string; offshore: boolean; phase: string; lat: number | null; lng: number | null; photo: string | null;
+  id: string; code: string; name: string; nameAr: string; client: string; clientAr: string; area: string; offshore: boolean; phase: string; lat: number | null; lng: number | null; photo: string | null;
   progressPct: number; overall: Rag;
   safety: Dim; quality: Dim; schedule: Dim; access: Dim; scaffolds: Dim; commercial: Dim | null;
   counts: { tags: number; redTags: number; inspDue: number; openNcr: number; qaHolds: number; depsLate: number; inside: number; deniedToday: number; incidents30: number; openCapa: number; pendingClaims: number; overdueInvoicesSar: number; crewToday: number; permitsLive: number };
@@ -62,7 +62,7 @@ export async function siteHealth(prisma: PrismaClient, siteIds: string[], opts: 
     const scaffolds: Dim = { rag: redTags ? "RED" : inspDue ? "AMBER" : "GREEN", value: `${redTags} of ${scaff.length} red`, why: `${redTags} red or expired, ${n(inspDue, "inspection")} due`, valueAr: `${redTags} من ${scaff.length} حمراء`, whyAr: `${redTags} حمراء أو منتهية، ${inspDue} فحص مستحق` };
     const commercial: Dim | null = opts.commercial ? { rag: overdue > 0 ? "AMBER" : "GREEN", value: `${n(pendingClaims, "claim")}`, why: `${n(pendingClaims, "claim")} in approval, SAR ${Math.round(overdue).toLocaleString("en-US")} overdue`, valueAr: `${pendingClaims} مطالبة`, whyAr: `${pendingClaims} مطالبة قيد الاعتماد، ${Math.round(overdue).toLocaleString("en-US")} ريال متأخرة` } : null;
     out.push({
-      id: s.id, code: s.code, name: s.name, nameAr: s.nameAr, client: s.contract.client.name, area: s.area, offshore: s.offshore, phase: s.phase, lat: s.lat, lng: s.lng, photo: s.photo,
+      id: s.id, code: s.code, name: s.name, nameAr: s.nameAr, client: s.contract.client.name, clientAr: s.contract.client.nameAr || s.contract.client.name, area: s.area, offshore: s.offshore, phase: s.phase, lat: s.lat, lng: s.lng, photo: s.photo,
       progressPct, overall: worst(safety.rag, quality.rag, schedule.rag, access.rag, scaffolds.rag),
       safety, quality, schedule, access, scaffolds, commercial,
       counts: { tags: scaff.length, redTags, inspDue, openNcr: ncr.length, qaHolds: holds, depsLate, inside, deniedToday: denied, incidents30: inc.length, openCapa: capa, pendingClaims, overdueInvoicesSar: overdue, crewToday: crew, permitsLive: permits.length - suspended },
