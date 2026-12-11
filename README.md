@@ -88,6 +88,16 @@ npm run dev
 
 The presenter shortcut ("Enter as …") still skips sign-in so the demo stays quick; the real build would not have it.
 
+### Owner targets
+
+| Story | Where |
+|---|---|
+| The owner sets a target and an amber band for ten figures (valid tags, TRIR, overdue safety actions, margin, money overdue, lowest cash, stock loss, quote win rate, Saudi share, designs waiting); each shows green, amber or red with a word and an icon, the gap in plain words, who set it and why | `/targets` |
+| The home dashboard lists every figure off or close to its target, worst first, each linking to the page that explains it | `/` as an RGS manager or admin |
+| The HSE TRIR tile is coloured against the owner's target, not a fixed number | `/hse` |
+
+Only the administrator and RGS managers can change a target; every change is in the audit trail with the old and new values.
+
 A critical review of gaps and next stages is in [`docs/CRITICAL-REVIEW.md`](docs/CRITICAL-REVIEW.md).
 
 ## Deploy to Vercel with Neon Postgres

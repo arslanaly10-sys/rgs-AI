@@ -91,6 +91,7 @@ export const RGS_NAV: NavGroup[] = [
     { href: "/map", en: "Project map", ar: "خريطة المشاريع", icon: "map" },
     { href: "/activity", en: "What changed", ar: "ما الذي تغيّر", icon: "history" },
     { href: "/insights", en: "Dashboards", ar: "لوحات المؤشرات", icon: "pie", roles: [...RGS_MGMT, "SUPERVISOR"] },
+    { href: "/targets", en: "Targets", ar: "الأهداف", icon: "target", roles: [...RGS_MGMT, "SUPERVISOR"] },
     { href: "/value", en: "Board value case", ar: "دراسة القيمة لمجلس الإدارة", icon: "trophy", roles: RGS_MGMT },
   ] },
   { id: "agents", en: "AI agents", ar: "الوكلاء الأذكياء", items: [

@@ -14,6 +14,8 @@ import { kpis } from "@/lib/kpis";
 import { Card, Kpi, PageHeader, Pill, Table, Td, TagPill, fmtDate, fmtDateTime, sar, Empty } from "@/components/ui";
 import { HealthPanel, QuickActions, SectionTitle, SiteTile, TagKey, Triage, greeting, type Segment, type TriageItem } from "@/components/dash";
 import { SERIES, STATUS, TAG } from "@/lib/palette";
+import { scorecard } from "@/lib/scorecard";
+import { fmt, STATUS_LABEL } from "@/lib/targets";
 
 const DAY = 86_400_000;
 
@@ -198,6 +200,8 @@ export default async function Dashboard() {
     agentWork(prisma, siteIds, { clientVisibleOnly: false, lang: s.lang }),
   ]);
   const brief = await buildBriefing(prisma, siteIds, siteRows, clientSignoffs, false, "rgs");
+  const goals = manager ? await scorecard(prisma) : [];
+  const missed = goals.filter((g) => g.status !== "GREEN").sort((x, y) => (x.status === y.status ? 0 : x.status === "RED" ? -1 : 1));
   const RAG_LABEL = { RED: L("action needed", "يتطلب إجراء"), AMBER: L("watch", "مراقبة"), GREEN: L("on track", "على المسار") } as const;
   // crew rostered today, by client, in a fixed order (largest first, ties by name)
   const crewByClient = [...siteRows.reduce((m, h) => m.set(h.client, (m.get(h.client) ?? 0) + h.counts.crewToday), new Map<string, number>())]
@@ -231,6 +235,25 @@ export default async function Dashboard() {
         ] satisfies TriageItem[]} />
       </div>
       <div className="mt-4">{kpiRow}</div>
+      {manager && (
+        <Card className="mt-4" title={L(`Against your targets: ${goals.length - missed.length} of ${goals.length} met`, `مقابل أهدافك: تحقق ${goals.length - missed.length} من ${goals.length}`)} actions={<Link href="/targets" className="text-xs text-brand">{L("All targets", "كل الأهداف")}</Link>}>
+          {missed.length === 0 ? <Empty>{L("Every target is met.", "تحققت كل الأهداف.")}</Empty> : (
+            <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+              {missed.map((g) => (
+                <li key={g.key}>
+                  <Link href={g.href} className="flex items-center justify-between gap-2 rounded-md p-2 hover:bg-surface">
+                    <span className="min-w-0">
+                      <span className="block truncate text-sm font-medium">{ar ? g.ar : g.en}</span>
+                      <span className="block text-xs text-muted"><bdi dir="ltr" className="tabular">{fmt(g.value, g.unit, ar)}</bdi> {L("against", "مقابل")} <bdi dir="ltr" className="tabular">{fmt(g.target, g.unit, ar)}</bdi></span>
+                    </span>
+                    <Pill tone={STATUS_LABEL[g.status].tone}>{ar ? STATUS_LABEL[g.status].ar : STATUS_LABEL[g.status].en}</Pill>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Card>
+      )}
       <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-3">
         <Card title={L("Crew rostered today, by client", "الطاقم المجدول اليوم حسب العميل")} actions={<Link href="/workforce/crew" className="text-xs text-brand">{L("Crews", "الطواقم")}</Link>}>
           <Donut data={crewData} center={String(crewTotal)} sub={L("workers", "عامل")} tableLabel={tableLabel} />

@@ -7,6 +7,8 @@ import { Bars, Lines } from "@/components/charts";
 import { SERIES, STATUS } from "@/lib/palette";
 import { INC_KIND } from "@/lib/services";
 import { hseStats, windState } from "@/lib/hse";
+import { targetFor } from "@/lib/scorecard";
+import { STATUS_LABEL, status } from "@/lib/targets";
 import { closeCapa, closeIncident, investigate, recordToolbox, recordWind, reportIncident } from "@/app/actions/hse";
 
 export default async function Hse({ searchParams }: { searchParams: Promise<{ wind?: string }> }) {
@@ -29,6 +31,7 @@ export default async function Hse({ searchParams }: { searchParams: Promise<{ wi
   const kinds = client ? ["NEAR_MISS", "UNSAFE_CONDITION", "UNSAFE_ACT"] : Object.keys(INC_KIND);
   const tbl = L("View as table", "عرض كجدول");
   const nm = st.nearMiss, rec = st.recordable;
+  const trirGoal = await targetFor(prisma, "trir");
 
   return (
     <>
@@ -37,7 +40,7 @@ export default async function Hse({ searchParams }: { searchParams: Promise<{ wi
       <div className="mb-4 grid grid-cols-2 gap-3 md:grid-cols-4 xl:grid-cols-7">
         <Kpi label={L("Days since last LTI", "أيام منذ آخر إصابة مضيعة للوقت")} value={String(st.daysSinceLti)} tone="good" />
         <Kpi label={L("Man-hours (12 mo)", "ساعات العمل (12 شهرًا)")} value={Math.round(st.manHours).toLocaleString("en-US")} />
-        <Kpi label="TRIR" value={st.trir.toFixed(2)} sub={L("per 200k h", "لكل 200 ألف ساعة")} tone={st.trir < 0.5 ? "good" : "warn"} />
+        <Kpi label="TRIR" value={st.trir.toFixed(2)} sub={L(`per 200k h, target ${trirGoal.target}`, `لكل 200 ألف ساعة، الهدف ${trirGoal.target}`)} tone={STATUS_LABEL[status(st.trir, trirGoal.target, "down", trirGoal.amberBy)].tone} href="/targets" />
         <Kpi label="LTIFR" value={st.ltifr.toFixed(2)} sub={L("per 1M h", "لكل مليون ساعة")} tone={st.ltifr < 1 ? "good" : "warn"} />
         <Kpi label={L("Near-miss : recordable", "وشيك : مسجل")} value={`${nm} : ${rec}`} sub={L("more reporting is good", "زيادة البلاغات مؤشر جيد")} />
         <Kpi label={L("Open corrective actions", "إجراءات تصحيحية مفتوحة")} value={String(st.openCapa)} sub={st.overdueCapa ? `${st.overdueCapa} ${L("overdue", "متأخرة")}` : L("none overdue", "لا متأخرات")} tone={st.overdueCapa ? "bad" : "neutral"} />

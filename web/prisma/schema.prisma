@@ -1266,3 +1266,15 @@ model ScaffoldDesign {
   @@unique([scaffoldId, rev])
   @@index([status])
 }
+
+/// The owner's target for one key figure. Status is green at or past the target, amber within amberBy of it, red beyond.
+model Target {
+  key     String   @id
+  value   Float
+  amberBy Float
+  note    String   @default("")
+  /// Arabic wording of the note, when the note was written in English (starting targets only)
+  noteAr  String   @default("")
+  setById String
+  setAt   DateTime @default(now())
+}
