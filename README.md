@@ -98,6 +98,10 @@ The presenter shortcut ("Enter as …") still skips sign-in so the demo stays qu
 
 Only the administrator and RGS managers can change a target; every change is in the audit trail with the old and new values.
 
+### Arabic screens
+
+The home page, command centre, wall screen, client home and activity feed read fully in Arabic: the sample records have Arabic wording (`web/src/lib/sample-ar.ts`) and every alert the system writes has an Arabic body. Tag numbers, drawing references and people's names stay as written. Text people type is shown in the language they typed it.
+
 A critical review of gaps and next stages is in [`docs/CRITICAL-REVIEW.md`](docs/CRITICAL-REVIEW.md).
 
 ## Deploy to Vercel with Neon Postgres
