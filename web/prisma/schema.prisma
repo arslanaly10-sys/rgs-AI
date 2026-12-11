@@ -39,6 +39,14 @@ model Organization {
   nameAr    String
   type      OrgType
   ssoDomain String?
+  // sign-in policy and the organization's own identity provider (OpenID Connect)
+  requireTwoStep Boolean   @default(false)
+  ssoIssuer      String?
+  ssoClientId    String?
+  ssoSecret      String? // encrypted with the server key, never shown again
+  ssoOn          Boolean   @default(false)
+  ssoCheckedAt   DateTime?
+  ssoCheckNote   String?
   users     User[]
   contracts Contract[]
   requests  ClientRequest[]
@@ -132,6 +140,14 @@ model User {
   title       String       @default("")
   loginFails  Int          @default(0)
   lockedUntil DateTime?
+  // web sign-in: password (scrypt), authenticator app two-step (secret encrypted), one-time recovery codes
+  passwordHash   String?
+  passwordSetAt  DateTime?
+  totpSecret     String?
+  totpPending    String?
+  totpOn         DateTime?
+  totpLastStep   Int       @default(0)
+  recoveryHashes String[]
 }
 
 model Worker {

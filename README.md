@@ -76,6 +76,18 @@ npm run dev
 | Systems, agents, data classes and the go-live steps | `/integrations` |
 | Searchable bilingual help centre and glossary | `/help` |
 
+### Sign-in and connections
+
+| Story | Where |
+|---|---|
+| Sign in with email and password (`rgs-demo-2026`); RGS and Aramco accounts then ask for a two-step code. The sample accounts' current codes are listed under the form, because there is no phone in a demo | `/login` |
+| A client admin makes two-step compulsory; their colleague scans a QR code at next sign-in and gets ten one-time recovery codes | sign in as a client admin → `/security` |
+| Connect a client's own Microsoft Entra ID or Google sign-in (issuer, client ID, secret; the secret is stored encrypted). People then type their work email and sign in through their company | `/security` |
+| Your own two-step, new recovery codes, password and recent sign-ins | `/account` |
+| Import an existing scaffold register from Excel or CSV: every row is checked and shown first; standing scaffolds arrive untagged and wait for an RGS inspection | `/scaffolds/import` |
+
+The presenter shortcut ("Enter as …") still skips sign-in so the demo stays quick; the real build would not have it.
+
 A critical review of gaps and next stages is in [`docs/CRITICAL-REVIEW.md`](docs/CRITICAL-REVIEW.md).
 
 ## Deploy to Vercel with Neon Postgres

@@ -1,6 +1,6 @@
 import { Motion } from "@/components/Motion";
 import Link from "next/link";
-import { Cloud, Lock, KeyRound } from "lucide-react";
+import { Cloud, Lock, MousePointerClick } from "lucide-react";
 import { prisma } from "@/lib/db";
 import { getLang } from "@/lib/session";
 import { tr, label } from "@/lib/i18n";
@@ -9,9 +9,22 @@ import { Hero } from "@/components/Hero";
 import SpotlightCard from "@/components/bits/SpotlightCard";
 import { CtaBand, ctaPrimary, ctaSecondary } from "@/components/CtaBand";
 import { ForgetPages } from "@/components/ForgetPages";
+import { CompanyForm, DemoCodes, PasswordForm } from "@/components/SignInForms";
+import { DEMO_PASSWORD } from "@/lib/twostep";
+import { demoCodes } from "@/app/actions/signin";
 
-export default async function Login() {
+const SSO_NOTE: Record<string, [string, string]> = {
+  expired: ["The company sign-in took too long. Try again.", "استغرق دخول الشركة وقتاً طويلاً. حاول مرة أخرى."],
+  mismatch: ["That company sign-in answer did not belong to this browser, so it was refused.", "رُفض رد دخول الشركة لأنه لا يخص هذا المتصفح."],
+  cancelled: ["Company sign-in was cancelled.", "أُلغي دخول الشركة."],
+  off: ["Company sign-in has been switched off for this organization.", "أُوقف دخول الشركة لهذه الجهة."],
+  failed: ["Your company's sign-in service did not confirm who you are. Try again or use your password.", "لم تؤكد خدمة الدخول لدى شركتك هويتك. حاول مرة أخرى أو استخدم كلمة المرور."],
+  nouser: ["Your company confirmed who you are, but you do not have access to this portal yet. Ask your administrator to invite you.", "أكدت شركتك هويتك، لكن ليس لديك وصول إلى البوابة بعد. اطلب من المسؤول دعوتك."],
+};
+
+export default async function Login({ searchParams }: { searchParams: Promise<{ sso?: string }> }) {
   const lang = await getLang();
+  const ssoNote = SSO_NOTE[(await searchParams).sso ?? ""];
   const t = tr(lang);
   const users = await prisma.user.findMany({ include: { org: true }, orderBy: [{ orgId: "desc" }, { role: "asc" }] });
   const rgs = users.filter((u) => u.org.type === "RGS");
@@ -47,13 +60,21 @@ export default async function Login() {
           <SpotlightCard data-anim="card" theme="light" spotlightColor="var(--brand)" intensity={0.35} spotlightSize={320} className="rounded-xl p-5">
             <h2 className="flex items-center gap-2 text-sm font-semibold"><Cloud className="h-4 w-4 text-brand" />{t("loginWeb")}</h2>
             <p className="mt-1 text-xs text-muted">{lang === "ar" ? "للعملاء وموظفي المكتب. يُعرض المستوى التجاري فقط مع إخفاء البيانات الشخصية." : "For clients and office staff. Commercial tier only; personal data is masked."}</p>
-            <h3 className="mt-4 mb-2 text-xs font-medium text-muted">RGS</h3>
-            <div className="grid gap-2">{rgs.map((u) => <UserBtn key={u.id} u={u} />)}</div>
-            <h3 className="mt-4 mb-2 text-xs font-medium text-muted">{lang === "ar" ? "العملاء" : "Clients"}</h3>
-            <div className="grid gap-2">{clients.map((u) => <UserBtn key={u.id} u={u} />)}</div>
-            <button disabled className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-lg border border-dashed border-line px-3 py-2 text-xs text-muted" title="Simulated: federates with each client's identity provider in the real build">
-              <KeyRound className="h-3.5 w-3.5" />{t("ssoButton")} ({lang === "ar" ? "محاكاة" : "simulated"})
-            </button>
+            <div className="mt-4"><PasswordForm ar={ar} demoPassword={DEMO_PASSWORD} /></div>
+            <div className="mt-3"><DemoCodes ar={ar} demoPassword={DEMO_PASSWORD} initial={await demoCodes()} /></div>
+            <div className="mt-5 border-t border-line pt-4">
+              <h3 className="mb-2 text-xs font-medium text-muted">{ar ? "أو عبر نظام الدخول في شركتك" : "Or through your company's own sign-in"}</h3>
+              <CompanyForm ar={ar} />
+              {ssoNote && <p role="alert" className="mt-2 text-xs font-medium text-tred">{ar ? ssoNote[1] : ssoNote[0]}</p>}
+            </div>
+            <details className="mt-5 border-t border-line pt-4">
+              <summary className="flex cursor-pointer items-center gap-2 text-xs font-medium text-muted"><MousePointerClick className="h-3.5 w-3.5" />{ar ? "اختصار العرض: الدخول كأي شخص دون كلمة مرور" : "Presenter shortcut: go in as anyone, no password"}</summary>
+              <p className="mt-2 text-xs text-muted">{ar ? "للعرض التجريبي فقط؛ لا يوجد في النظام الحقيقي." : "For the demo only; the real build has no such shortcut."}</p>
+              <h3 className="mt-3 mb-2 text-xs font-medium text-muted">RGS</h3>
+              <div className="grid gap-2">{rgs.map((u) => <UserBtn key={u.id} u={u} />)}</div>
+              <h3 className="mt-4 mb-2 text-xs font-medium text-muted">{lang === "ar" ? "العملاء" : "Clients"}</h3>
+              <div className="grid gap-2">{clients.map((u) => <UserBtn key={u.id} u={u} />)}</div>
+            </details>
           </SpotlightCard>
           <SpotlightCard data-anim="card" theme="light" spotlightColor="var(--brand)" intensity={0.35} spotlightSize={320} className="rounded-xl p-5">
             <h2 className="flex items-center gap-2 text-sm font-semibold"><Lock className="h-4 w-4 text-restricted" />{t("loginKiosk")}</h2>

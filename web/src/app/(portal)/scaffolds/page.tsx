@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Plus, QrCode } from "lucide-react";
+import { Plus, QrCode, FileUp } from "lucide-react";
 import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/db";
 import { requireSession, visibleSiteIds, isClient } from "@/lib/session";
@@ -38,6 +38,7 @@ export default async function Scaffolds({ searchParams }: { searchParams: Promis
         actions={<>
           <DownloadSite sites={offline} ar={ar} />
           <Btn href="/scaffolds/scan" variant="secondary"><QrCode className="h-4 w-4" />{t("scan")}</Btn>
+          {["ADMIN", "RGS_MANAGER"].includes(s.user.role) && <Btn href="/scaffolds/import" variant="secondary"><FileUp className="h-4 w-4" />{ar ? "استيراد من جدول" : "Import from a spreadsheet"}</Btn>}
           {canRequest && <Btn href="/scaffolds/new"><Plus className="h-4 w-4" />{t("requestScaffold")}</Btn>}
         </>}
       />

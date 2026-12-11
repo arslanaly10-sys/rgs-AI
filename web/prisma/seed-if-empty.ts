@@ -7,6 +7,7 @@ import { seedEstimates } from "../src/lib/seed-estimates";
 import { seedManpower } from "../src/lib/seed-manpower";
 import { seedDesigns } from "../src/lib/seed-designs";
 import { recomputeAlerts } from "../src/lib/alerts";
+import { seedSignIn } from "../src/lib/seed-signin";
 
 const prisma = new PrismaClient();
 (async () => {
@@ -22,6 +23,7 @@ const prisma = new PrismaClient();
     if ((await prisma.estimate.count()) === 0) { await seedEstimates(prisma); console.log("Added the demo estimates."); }
     if ((await prisma.subcontractor.count()) === 0) { await seedManpower(prisma); console.log("Added the manpower plan and subcontractors."); }
     if ((await prisma.designEngineer.count()) === 0) { await seedDesigns(prisma); await recomputeAlerts(prisma); console.log("Added the scaffold design register."); }
+    if ((await prisma.user.count({ where: { passwordHash: { not: null } } })) === 0) { await seedSignIn(prisma); console.log("Added passwords and two-step sign-in for the sample accounts."); }
     return;
   }
   await seed(prisma);

@@ -74,6 +74,8 @@ export const CLIENT_NAV: NavGroup[] = [
     { href: "/support", en: "Support tickets", ar: "تذاكر الدعم", icon: "lifebuoy" },
     { href: "/contacts", en: "Contact directory", ar: "دليل جهات الاتصال", icon: "phone" },
     { href: "/people", en: "People & access", ar: "الأشخاص والصلاحيات", icon: "users", roles: ["CLIENT_ADMIN"] },
+    { href: "/security", en: "Sign-in and security", ar: "الدخول والأمان", icon: "lockkey", roles: ["CLIENT_ADMIN"] },
+    { href: "/account", en: "My sign-in", ar: "دخولي", icon: "key" },
     { href: "/help", en: "Help centre", ar: "مركز المساعدة", icon: "help" },
     { href: "/standards", en: "Standards we meet", ar: "المعايير المطبقة", icon: "standards" },
     { href: "/audit", en: "Audit trail", ar: "سجل التدقيق", icon: "fileclock" },
@@ -164,7 +166,9 @@ export const RGS_NAV: NavGroup[] = [
     { href: "/audit", en: "Audit trail", ar: "سجل التدقيق", icon: "fileclock" },
     { href: "/standards", en: "Standards map", ar: "خريطة المعايير", icon: "standards" },
     { href: "/compliance", en: "Compliance (NCA, PDPL)", ar: "الامتثال (الأمن السيبراني، حماية البيانات)", icon: "shieldcheck", roles: ["ADMIN", "RGS_MANAGER", "HR"] },
+    { href: "/security", en: "Sign-in and security", ar: "الدخول والأمان", icon: "lockkey", roles: ["ADMIN"] },
     { href: "/admin", en: "Admin", ar: "الإدارة", icon: "settings", roles: RGS_MGMT },
+    { href: "/account", en: "My sign-in", ar: "دخولي", icon: "key" },
     { href: "/help", en: "Help centre", ar: "مركز المساعدة", icon: "help" },
   ] },
 ];

@@ -14,6 +14,7 @@ import { HISTORY_TABLES, seedHistory } from "./seed-history";
 import { ESTIMATE_TABLES, seedEstimates } from "./seed-estimates";
 import { MANPOWER_TABLES, seedManpower } from "./seed-manpower";
 import { DESIGN_TABLES, seedDesigns } from "./seed-designs";
+import { seedSignIn } from "./seed-signin";
 import { LIFECYCLE_TABLES, CLIENT_TABLES, seedLifecycle, seedClients } from "./seed-lifecycle";
 import { none } from "@/lib/i18n";
 
@@ -482,5 +483,6 @@ export async function seed(prisma: PrismaClient) {
   await seedManpower(prisma);
   await seedDesigns(prisma);
   await recomputeAlerts(prisma);
+  await seedSignIn(prisma);
   await rechainAudit(prisma);
 }
