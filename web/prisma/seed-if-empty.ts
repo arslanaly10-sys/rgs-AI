@@ -9,6 +9,7 @@ import { seedDesigns } from "../src/lib/seed-designs";
 import { recomputeAlerts } from "../src/lib/alerts";
 import { seedSignIn } from "../src/lib/seed-signin";
 import { seedTargets } from "../src/lib/seed-targets";
+import { seedTransport } from "../src/lib/seed-transport";
 
 const prisma = new PrismaClient();
 (async () => {
@@ -26,6 +27,7 @@ const prisma = new PrismaClient();
     if ((await prisma.designEngineer.count()) === 0) { await seedDesigns(prisma); await recomputeAlerts(prisma); console.log("Added the scaffold design register."); }
     if ((await prisma.user.count({ where: { passwordHash: { not: null } } })) === 0) { await seedSignIn(prisma); console.log("Added passwords and two-step sign-in for the sample accounts."); }
     if ((await prisma.target.count()) === 0) { await seedTargets(prisma); console.log("Added the owner's starting targets."); }
+    if ((await prisma.supplier.count()) === 0) { await seedTransport(prisma); console.log("Added the fleet, delivery notes, suppliers and purchase orders."); }
     // Alerts written before Arabic bodies existed: regenerate the rule-based ones (they are rebuilt from the records anyway).
     if ((await prisma.alert.count({ where: { kind: { startsWith: "AUTO_" }, bodyAr: "" } })) > 0) { await recomputeAlerts(prisma); console.log("Rebuilt the automatic alerts with Arabic wording."); }
     return;

@@ -102,6 +102,12 @@ Only the administrator and RGS managers can change a target; every change is in 
 
 The home page, command centre, wall screen, client home and activity feed read fully in Arabic: the sample records have Arabic wording (`web/src/lib/sample-ar.ts`) and every alert the system writes has an Arabic body. Tag numbers, drawing references and people's names stay as written. Text people type is shown in the language they typed it.
 
+### Transport and purchasing
+
+`/transport` holds the fleet (our trucks and hired ones), their registration (istimara) and Aramco vehicle entry pass dates, and every delivery note. Planning a run checks the truck's papers (an Aramco site needs a valid entry pass), its load limit against the weight of the pieces, and the stock at the start, then issues a delivery note (`/transport/[id]`, printable with signature lines). Receiving it records what came off the truck, reports any shortage to the manager, and charges the run to the job's transport cost.
+
+`/purchasing` holds suppliers and purchase orders. An RGS manager approves orders up to SAR 250,000 with VAT, the administrator above that; nobody approves their own order, and orders to suppliers not on the approved list cannot be approved. Goods received go into stock where delivered and, on a job's order, into that job's material cost. The supplier's invoice is checked against what actually arrived (within 1%), so an invoice for goods not yet delivered is held. The rules are in `web/src/lib/transport.ts` and `web/src/lib/purchasing.ts`, tested in `web/tests/transport-purchasing.test.ts`.
+
 A critical review of gaps and next stages is in [`docs/CRITICAL-REVIEW.md`](docs/CRITICAL-REVIEW.md).
 
 ## Deploy to Vercel with Neon Postgres

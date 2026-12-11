@@ -129,6 +129,8 @@ export const RGS_NAV: NavGroup[] = [
     { href: "/cui", en: "Corrosion under insulation", ar: "التآكل تحت العزل", icon: "droplets" },
     { href: "/materials", en: "Materials & yard", ar: "المواد والساحة", icon: "package", roles: ["ADMIN", "RGS_MANAGER", "STOREKEEPER", "SUPERVISOR"] },
     { href: "/utilisation", en: "Material utilisation", ar: "استغلال المواد", icon: "gauge", roles: ["ADMIN", "RGS_MANAGER", "STOREKEEPER", "SUPERVISOR"] },
+    { href: "/transport", en: "Transport and delivery notes", ar: "النقل وإشعارات التسليم", icon: "lorry", roles: ["ADMIN", "RGS_MANAGER", "STOREKEEPER", "SUPERVISOR"] },
+    { href: "/purchasing", en: "Purchasing", ar: "المشتريات", icon: "cart", roles: ["ADMIN", "RGS_MANAGER", "STOREKEEPER", "SUPERVISOR"] },
   ] },
   { id: "restricted", en: "Restricted sites", ar: "المواقع المقيدة", items: [
     { href: "/access", en: "Gate access & muster", ar: "الدخول والتجمع", icon: "scanline", roles: ["ADMIN", "RGS_MANAGER", "SUPERVISOR", "HR"] },

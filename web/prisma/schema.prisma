@@ -34,36 +34,36 @@ enum Tier {
 }
 
 model Organization {
-  id        String          @id
-  name      String
-  nameAr    String
-  type      OrgType
-  ssoDomain String?
+  id             String          @id
+  name           String
+  nameAr         String
+  type           OrgType
+  ssoDomain      String?
   // sign-in policy and the organization's own identity provider (OpenID Connect)
-  requireTwoStep Boolean   @default(false)
+  requireTwoStep Boolean         @default(false)
   ssoIssuer      String?
   ssoClientId    String?
   ssoSecret      String? // encrypted with the server key, never shown again
-  ssoOn          Boolean   @default(false)
+  ssoOn          Boolean         @default(false)
   ssoCheckedAt   DateTime?
   ssoCheckNote   String?
-  users     User[]
-  contracts Contract[]
-  requests  ClientRequest[]
+  users          User[]
+  contracts      Contract[]
+  requests       ClientRequest[]
 }
 
 model Contract {
-  id               String        @id
-  code             String        @unique
+  id               String          @id
+  code             String          @unique
   title            String
   titleAr          String
   clientId         String
-  client           Organization  @relation(fields: [clientId], references: [id])
+  client           Organization    @relation(fields: [clientId], references: [id])
   sites            Site[]
   variations       Variation[]
-  valueSar         Float         @default(0)
-  retentionPct     Float         @default(10)
-  paymentTermsDays Int           @default(60)
+  valueSar         Float           @default(0)
+  retentionPct     Float           @default(10)
+  paymentTermsDays Int             @default(60)
   startDate        DateTime?
   endDate          DateTime?
   services         ServiceLine[]
@@ -71,6 +71,7 @@ model Contract {
   valuations       Valuation[]
   packages         WorkPackage[]
   costs            CostEntry[]
+  purchaseOrders   PurchaseOrder[]
   budgets          CostBudget[]
 }
 
@@ -122,31 +123,31 @@ model Site {
 }
 
 model User {
-  id          String       @id
-  name        String
-  nameAr      String
-  email       String       @unique
-  phone       String       @default("")
-  escalation  Int          @default(0) // 1 = first contact, 2 = manager, 3 = executive
-  invitedBy   String?
-  role        Role
-  clientRole  String? // viewer | approver | requester | site_inspector (client users)
-  orgId       String
-  org         Organization @relation(fields: [orgId], references: [id])
-  badgeId     String       @unique
-  pin         String
-  siteIds     String[] // sites a client inspector's badge is registered for
-  active      Boolean      @default(true)
-  title       String       @default("")
-  loginFails  Int          @default(0)
-  lockedUntil DateTime?
+  id             String       @id
+  name           String
+  nameAr         String
+  email          String       @unique
+  phone          String       @default("")
+  escalation     Int          @default(0) // 1 = first contact, 2 = manager, 3 = executive
+  invitedBy      String?
+  role           Role
+  clientRole     String? // viewer | approver | requester | site_inspector (client users)
+  orgId          String
+  org            Organization @relation(fields: [orgId], references: [id])
+  badgeId        String       @unique
+  pin            String
+  siteIds        String[] // sites a client inspector's badge is registered for
+  active         Boolean      @default(true)
+  title          String       @default("")
+  loginFails     Int          @default(0)
+  lockedUntil    DateTime?
   // web sign-in: password (scrypt), authenticator app two-step (secret encrypted), one-time recovery codes
   passwordHash   String?
   passwordSetAt  DateTime?
   totpSecret     String?
   totpPending    String?
   totpOn         DateTime?
-  totpLastStep   Int       @default(0)
+  totpLastStep   Int          @default(0)
   recoveryHashes String[]
 }
 
@@ -333,6 +334,8 @@ model MaterialItem {
   system      String
   unit        String
   unitCostSar Float
+  /// weight of one piece, for truck loads
+  weightKg    Float   @default(0)
   stock       Stock[]
 }
 
@@ -372,6 +375,9 @@ model Transfer {
   status      String // DISPATCHED | IN_TRANSIT | RECEIVED
   dispatchAt  DateTime
   receivedAt  DateTime?
+  /// the delivery note (truck run) that carried it, when it went by one of our trucks
+  tripId      String?
+  trip        Trip?     @relation(fields: [tripId], references: [id])
 }
 
 model ErpSync {
@@ -1279,4 +1285,99 @@ model Target {
   noteAr  String   @default("")
   setById String
   setAt   DateTime @default(now())
+}
+
+/// A supplier on the vendor list: material, hire, transport or PPE. Names in the demo are invented.
+model Supplier {
+  id             String          @id
+  name           String
+  nameAr         String
+  category       String // MATERIALS | HIRE | TRANSPORT | PPE
+  crNumber       String
+  vatNumber      String
+  /// on the RGS approved vendor list; orders to anyone else cannot be approved
+  approved       Boolean         @default(false)
+  aramcoApproved Boolean         @default(false)
+  paymentDays    Int             @default(30)
+  contact        String          @default("")
+  rating         Int             @default(0)
+  orders         PurchaseOrder[]
+  vehicles       Vehicle[]
+}
+
+/// A purchase order: raised, approved within the approver's limit, received against, then matched to the invoice.
+model PurchaseOrder {
+  id            String    @id @default(cuid())
+  number        String    @unique
+  supplierId    String
+  supplier      Supplier  @relation(fields: [supplierId], references: [id])
+  /// the job it is bought for; empty for yard stock
+  contractId    String?
+  contract      Contract? @relation(fields: [contractId], references: [id])
+  deliverToId   String
+  status        String // AWAITING_APPROVAL | APPROVED | PART_RECEIVED | RECEIVED | CANCELLED
+  requestedById String
+  approvedById  String?
+  approvedAt    DateTime?
+  neededBy      DateTime
+  note          String    @default("")
+  invoiceNo     String    @default("")
+  invoiceSar    Float?
+  invoiceAt     DateTime?
+  matchStatus   String    @default("") // MATCHED | MISMATCH
+  createdAt     DateTime  @default(now())
+  lines         PoLine[]
+}
+
+model PoLine {
+  id            String        @id @default(cuid())
+  poId          String
+  po            PurchaseOrder @relation(fields: [poId], references: [id], onDelete: Cascade)
+  /// a stock item, or empty for anything else (PPE, hire days)
+  itemId        String?
+  description   String
+  descriptionAr String        @default("")
+  qty           Float
+  unit          String
+  unitPriceSar  Float
+  receivedQty   Float         @default(0)
+}
+
+/// A truck or pickup that moves material between yards and sites, ours or hired.
+model Vehicle {
+  id             String    @id
+  plate          String    @unique
+  kind           String // FLATBED | TRAILER | HIAB | PICKUP
+  capacityKg     Int
+  owned          Boolean   @default(true)
+  supplierId     String?
+  supplier       Supplier? @relation(fields: [supplierId], references: [id])
+  driver         String
+  driverAr       String
+  /// registration (istimara) expiry
+  istimaraExpiry DateTime
+  /// Aramco vehicle entry pass expiry; needed to drive into an Aramco site
+  sitePassExpiry DateTime?
+  /// what one run costs the job: fuel and driver for ours, the hire rate for hired trucks
+  tripCostSar    Float
+  status         String    @default("AVAILABLE") // AVAILABLE | ON_ROAD | WORKSHOP
+  trips          Trip[]
+}
+
+/// A delivery note: one truck run from a yard or site to another, carrying one or more transfers.
+model Trip {
+  id          String     @id @default(cuid())
+  number      String     @unique
+  vehicleId   String
+  vehicle     Vehicle    @relation(fields: [vehicleId], references: [id])
+  fromId      String
+  toId        String
+  status      String // ON_ROAD | DELIVERED
+  weightKg    Float
+  departedAt  DateTime
+  deliveredAt DateTime?
+  receivedBy  String     @default("")
+  costSar     Float      @default(0)
+  createdById String
+  transfers   Transfer[]
 }

@@ -7,7 +7,7 @@ import {
   PackageCheck, Layers, Wrench, Tag, ScanBarcode, ClipboardCheck, Truck, Siren, Droplets, ScanLine, Lock, FileCheck2, HardHat, ShieldPlus, TriangleAlert,
   CircleCheck, ListChecks, Files, Camera, Eye, Receipt, Banknote, ScrollText, LifeBuoy, Phone, Users, CircleHelp, FileClock, Bell, Trophy, Package,
   GraduationCap, Atom, Plug, ShieldCheck, Settings, ChevronDown, Search, Bot, MessageCircle, Target, Calculator, CalendarRange, ListFilter, BookCheck, Gauge, DraftingCompass,
-  PanelLeftClose, PanelLeftOpen, X, Menu, CornerDownLeft, LogOut, LockKeyhole, KeyRound } from "lucide-react";
+  PanelLeftClose, PanelLeftOpen, X, Menu, CornerDownLeft, LogOut, LockKeyhole, Container, ShoppingCart, KeyRound } from "lucide-react";
 import type { NavGroup } from "@/lib/nav";
 
 const ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
@@ -16,7 +16,7 @@ const ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
   wrench: Wrench, tag: Tag, scan: ScanBarcode, clipboard: ClipboardCheck, truck: Truck, siren: Siren, droplets: Droplets, scanline: ScanLine, lock: Lock,
   filecheck: FileCheck2, hardhat: HardHat, shieldplus: ShieldPlus, alert: TriangleAlert, "check-circle": CircleCheck, list: ListChecks, files: Files, camera: Camera,
   eye: Eye, receipt: Receipt, banknote: Banknote, scroll: ScrollText, lifebuoy: LifeBuoy, phone: Phone, users: Users, help: CircleHelp, fileclock: FileClock,
-  bell: Bell, trophy: Trophy, package: Package, grad: GraduationCap, atom: Atom, plug: Plug, target: Target, calculator: Calculator, calendarrange: CalendarRange, gauge: Gauge, ruler: DraftingCompass, triage: ListFilter, standards: BookCheck, shieldcheck: ShieldCheck, settings: Settings, lockkey: LockKeyhole, key: KeyRound,
+  bell: Bell, trophy: Trophy, package: Package, lorry: Container, cart: ShoppingCart, grad: GraduationCap, atom: Atom, plug: Plug, target: Target, calculator: Calculator, calendarrange: CalendarRange, gauge: Gauge, ruler: DraftingCompass, triage: ListFilter, standards: BookCheck, shieldcheck: ShieldCheck, settings: Settings, lockkey: LockKeyhole, key: KeyRound,
 };
 
 const RAIL_COOKIE = "rgs_nav_rail";
