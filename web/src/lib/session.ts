@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import type { Organization, Role, Tier, User } from "@prisma/client";
 import { prisma } from "./db";
 import { signValue, unsignValue } from "./security";
+import { keepDemoCurrent } from "./demo-clock";
 
 // Session = three HMAC-signed, httpOnly cookies (user, tier, device). A tampered or unsigned value is
 // rejected. Production adds server-side session records, PKI/FIDO2 and idle timeout (see proposal §Security).
@@ -53,6 +54,8 @@ export async function getSession(): Promise<Session | null> {
 export async function requireSession(): Promise<Session> {
   const s = await getSession();
   if (!s) redirect("/login");
+  // roll the demo's "today" forward once a day; never let it block a signed-in page
+  await keepDemoCurrent(prisma).catch((e) => console.error("keepDemoCurrent", e));
   return s;
 }
 
