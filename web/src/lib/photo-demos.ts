@@ -36,6 +36,22 @@ export const PHOTO_DEMOS: PhotoDemo[] = [
       { kind: "SCAFFOLD", label: "Person on mobile tower platform with no guardrails or toe boards", severity: "CRITICAL", confidence: 0.86, box: [0.66, 0.0, 0.3, 0.45], suggestion: "Get down, fit guardrails and toe boards, lock castors and fit outriggers; tower must be inspected and tagged before use." },
       { kind: "PPE", label: "Ground worker: helmet and hi-vis worn: no gloves while handling the board", severity: "MINOR", confidence: 0.7, box: [0.12, 0.3, 0.42, 0.7], suggestion: "Gloves for manual handling." },
     ] },
+  { id: "reactor", file: "/img/site-petrochem.jpg", title: "Reactor wrapped in scaffold", titleAr: "مفاعل محاط بالسقالات", site: "jub", credit: "CEphoto, Uwe Aranas, CC BY-SA 3.0",
+    detections: [
+      { kind: "TAG", label: "Green scaffold tag JUB-U12-SC-0001 read at the access ladder: valid, inspected this week", severity: "INFO", confidence: 0.93, box: [0.4, 0.62, 0.12, 0.12], tagNo: "JUB-U12-SC-0001" },
+      { kind: "SCAFFOLD", label: "Sheeting on the upper lifts raises wind load: check ties against the design", severity: "MAJOR", confidence: 0.77, box: [0.2, 0.05, 0.6, 0.3], suggestion: "Confirm tie pattern with the scaffold design before the next wind stand-down." },
+      { kind: "SCAFFOLD", label: "Boards overhanging the transom by more than 150 mm on one lift", severity: "MINOR", confidence: 0.68, box: [0.55, 0.4, 0.25, 0.15], suggestion: "Re-board to keep overhang within 50 to 150 mm." },
+    ] },
+  { id: "offshore", file: "/img/site-offshore.jpg", title: "Offshore platform access", titleAr: "الوصول إلى منصة بحرية", site: "saf", credit: "W. Bulach, CC BY-SA 4.0",
+    detections: [
+      { kind: "SCAFFOLD", label: "Hanging scaffold under the deck: no tag visible from the boat landing", severity: "MAJOR", confidence: 0.74, box: [0.3, 0.45, 0.35, 0.2], suggestion: "Tag at every access point; inspect before the crew boat transfer." },
+      { kind: "INSULATION", label: "Corrosion staining under insulated riser: possible CUI", severity: "MAJOR", confidence: 0.69, box: [0.62, 0.3, 0.15, 0.45], tagNo: "SAF-OP7-INS-0001", suggestion: "Strip a window and inspect the steel." },
+    ] },
+  { id: "offshore-scaffold", file: "/img/scaffold-offshore.jpg", title: "Scaffold on the platform legs", titleAr: "سقالة على أرجل المنصة", site: "saf", credit: "W. Bulach, CC BY-SA 4.0",
+    detections: [
+      { kind: "SCAFFOLD", label: "Splash zone scaffold: tubes show salt corrosion, check couplers", severity: "MINOR", confidence: 0.71, box: [0.15, 0.5, 0.5, 0.3], suggestion: "Swap corroded fittings at the next weekly inspection." },
+      { kind: "PPE", label: "Work over water: life jackets and a standby boat needed", severity: "MAJOR", confidence: 0.8, box: [0.4, 0.2, 0.3, 0.3], suggestion: "Confirm rescue boat on station before work starts." },
+    ] },
 ];
 
 /** Only offer photos that are actually present in /public. */

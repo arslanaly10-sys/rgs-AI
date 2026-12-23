@@ -204,6 +204,11 @@ export default async function Dashboard() {
     agentWork(prisma, siteIds, { clientVisibleOnly: false, lang: s.lang }),
   ]);
   const brief = await buildBriefing(prisma, siteIds, siteRows, clientSignoffs, false, "rgs");
+  const soon = new Date(now.getTime() + 30 * DAY);
+  const [truckPapers, poWaiting] = await Promise.all([
+    prisma.vehicle.count({ where: { OR: [{ istimaraExpiry: { lte: soon } }, { sitePassExpiry: { lte: soon } }] } }),
+    prisma.purchaseOrder.count({ where: { status: "AWAITING_APPROVAL" } }),
+  ]);
   const goals = manager ? await scorecard(prisma) : [];
   const missed = goals.filter((g) => g.status !== "GREEN").sort((x, y) => (x.status === y.status ? 0 : x.status === "RED" ? -1 : 1));
   const RAG_LABEL = { RED: L("action needed", "يتطلب إجراء"), AMBER: L("watch", "مراقبة"), GREEN: L("on track", "على المسار") } as const;
@@ -243,6 +248,8 @@ export default async function Dashboard() {
           { label: t("myInspections"), sub: ar ? "إعادة فحص أو بطاقة تنتهي خلال يومين" : "Re-inspections and tags expiring within 2 days", count: seesDue ? due.length : 0, tone: "warn", href: "#due" },
           { label: t("ineligible"), sub: ar ? "أزلهم من الجداول قبل الوردية" : "Take them off rosters before the shift", count: k.ineligible, tone: "warn", href: "/workforce" },
           { label: t("expiringCerts"), count: role === "HR" || role === "ADMIN" || manager ? expiringCount : 0, tone: "info", href: "/workforce" },
+          { label: ar ? "أوراق شاحنات منتهية أو قريبة" : "Truck papers expired or due", sub: ar ? "الاستمارة أو تصريح أرامكو خلال 30 يوماً" : "Registration or Aramco pass within 30 days", count: manager ? truckPapers : 0, tone: "warn", href: "/transport" },
+          { label: ar ? "أوامر شراء بانتظار الموافقة" : "Purchase orders awaiting approval", count: manager ? poWaiting : 0, tone: "warn", href: "/purchasing" },
         ] satisfies TriageItem[]} />
       </div>
       <div className="mt-4">{kpiRow}</div>
