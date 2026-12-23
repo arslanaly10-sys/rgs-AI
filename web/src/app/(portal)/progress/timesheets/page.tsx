@@ -8,6 +8,7 @@ import { Btn, Card, Kpi, PageHeader, Pill, Table, Td, fmtDateTime } from "@/comp
 import { AiBadge, AiRunButton } from "@/components/Ai";
 import { ProgressTabs } from "../Tabs";
 import { none } from "@/lib/i18n";
+import { PROOF, proofFor, proofOf } from "@/lib/clock-proof";
 
 const DAY = 86_400_000;
 const startOfDay = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
@@ -46,9 +47,24 @@ export default async function Timesheets() {
   const ruleCount = pendingY.filter((e) => rule(e)).length;
   const sorted = [...entries].sort((a, b) => Number(!!(rule(b) || aiFlags.has(b.id) || b.status === "FLAGGED")) - Number(!!(rule(a) || aiFlags.has(a.id) || a.status === "FLAGGED")));
 
+  // live: today's granted reader scans, per worker (first in, last scan, how they proved it)
+  const today0 = startOfDay(new Date());
+  const scans = await prisma.accessEvent.findMany({ where: { at: { gte: today0 }, result: "GRANTED", workerId: { not: null }, zone: { siteId: { in: siteIds } } }, include: { worker: true, zone: true }, orderBy: { at: "asc" } });
+  const live = new Map<string, { name: string; empNo: string; zone: string; first: Date; last: Date; dir: string; cred: string; n: number }>();
+  for (const e of scans) {
+    const w = e.worker!;
+    const cur = live.get(w.id);
+    if (cur) Object.assign(cur, { last: e.at, dir: e.direction, cred: e.credential, zone: e.zone.code, n: cur.n + 1 });
+    else live.set(w.id, { name: ar && w.nameAr ? w.nameAr : w.name, empNo: w.empNo, zone: e.zone.code, first: e.at, last: e.at, dir: e.direction, cred: e.credential, n: 1 });
+  }
+  const todays = entries.filter((e) => e.date.getTime() >= today0.getTime());
+  const methods = new Map<string, number>();
+  for (const e of entries) { const k = proofFor(e.workerId, e.worker.biometricOptIn); methods.set(k, (methods.get(k) ?? 0) + 1); }
+  const P = (k: keyof typeof PROOF) => (ar ? PROOF[k].ar : PROOF[k].en);
+
   return (
     <>
-      <PageHeader title={ar ? "سجلات الدوام" : "Timesheets"} sub={ar ? "تسجيل الدخول/الخروج بالبطاقة، اعتماد المشرف، ومطابقة بالذكاء الاصطناعي" : "Badge-in/out entries, supervisor approval and AI reconciliation"} />
+      <PageHeader title={ar ? "سجلات الدوام" : "Timesheets"} sub={ar ? "تسجيل الدخول/الخروج بالبطاقة، اعتماد المشرف، ومطابقة بالذكاء الاصطناعي" : "Every hour proved at a reader (RFID card, fingerprint or face), supervisor approval and AI reconciliation"} />
       <ProgressTabs active="timesheets" lang={s.lang} client={false} />
       <div className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Kpi label={ar ? "بانتظار الاعتماد (أمس)" : "Pending (yesterday)"} value={String(pendingY.length)} tone={pendingY.length ? "warn" : "good"} />
@@ -56,6 +72,32 @@ export default async function Timesheets() {
         <Kpi label={ar ? "ملاحظات الذكاء الاصطناعي" : "AI flags"} value={String(aiFlags.size)} sub={recon ? recon.status : ar ? "لم يتم التشغيل" : "not run"} />
         <Kpi label={ar ? "داخل الموقع الآن" : "On site now"} value={String(entries.filter((e) => !e.badgeOut).length)} />
       </div>
+
+      <Card title={ar ? "الحضور المباشر اليوم: من أجهزة القراءة" : "Live attendance today: from the readers"} className="mb-4"
+        actions={<a href="/kiosk/gate" className="text-sm text-brand">{ar ? "افتح قارئ البوابة" : "Open the gate reader"}</a>}>
+        <p className="mb-3 text-sm text-muted">{ar ? "لكل مدخل في الموقع قارئ، في المناطق العامة والمقيدة. لا تُحتسب ساعة إلا بإثبات إلكتروني: بطاقة RFID أو بصمة الإصبع أو بصمة الوجه أو شارة QR عند القارئ. الإدخال اليدوي يظهر كغير مثبت ويحتاج اعتماد المشرف." : "Every site entrance has a reader, in general and restricted areas alike. An hour only counts with electronic proof at a reader: RFID card, fingerprint, face scan or QR badge. A manual entry shows as not proved and needs a supervisor to approve it."}</p>
+        <div className="mb-3 flex flex-wrap gap-2 text-sm">
+          <Pill tone="info">{ar ? `${todays.length} سجلوا الدخول اليوم` : `${todays.length} badged in today`}</Pill>
+          <Pill tone="info">{ar ? `${todays.filter((e) => !e.badgeOut).length} داخل الموقع الآن` : `${todays.filter((e) => !e.badgeOut).length} on site now`}</Pill>
+          {[...methods].map(([k, n]) => <Pill key={k} tone={PROOF[k as keyof typeof PROOF].tone}>{P(k as keyof typeof PROOF)}: {n}</Pill>)}
+        </div>
+        {live.size > 0 ? (
+          <Table head={[ar ? "العامل" : "Worker", ar ? "المنطقة" : "Zone", ar ? "أول دخول" : "First in", ar ? "آخر مسح" : "Last scan", ar ? "الإثبات" : "Proof", ar ? "الحالة" : "Now"]}>
+            {[...live.values()].map((v) => (
+              <tr key={v.empNo}>
+                <Td><div className="font-medium">{v.name}</div><div className="text-xs text-muted">{v.empNo}</div></Td>
+                <Td>{v.zone}</Td>
+                <Td className="whitespace-nowrap tabular">{fmtDateTime(v.first, s.lang)}</Td>
+                <Td className="whitespace-nowrap tabular">{fmtDateTime(v.last, s.lang)}</Td>
+                <Td><Pill tone={PROOF[proofOf(v.cred)].tone}>{P(proofOf(v.cred))}</Pill> <span className="text-xs text-muted">{ar ? `${v.n} مسح` : v.n === 1 ? "1 scan" : `${v.n} scans`}</span></Td>
+                <Td><Pill tone={v.dir === "IN" ? "good" : "neutral"}>{v.dir === "IN" ? (ar ? "داخل" : "inside") : (ar ? "خرج" : "left")}</Pill></Td>
+              </tr>
+            ))}
+          </Table>
+        ) : (
+          <p className="text-sm text-muted">{ar ? "لا مسح عند القارئات بعد اليوم. امسح بطاقة في أي قارئ، في منطقة عامة أو مقيدة، وستظهر هنا فوراً." : "No reader scans yet today. Scan a card at any reader, general or restricted area, and it appears here straight away."}</p>
+        )}
+      </Card>
 
       <Card title={ar ? "مطابقة بالذكاء الاصطناعي" : "AI reconciliation"} className="mb-4"
         actions={canApprove ? <AiRunButton action={reconcileTimesheets} label={ar ? "طابق سجلات أمس" : "Reconcile yesterday"} busyLabel={ar ? "جارٍ التحليل…" : "Analysing…"} /> : undefined}>
@@ -81,7 +123,7 @@ export default async function Timesheets() {
       </Card>
 
       <Card title={ar ? "الإدخالات" : "Entries"} actions={canApprove && clean.length ? <form action={approveTimesheets.bind(null, clean)}><Btn>{ar ? `اعتماد ${clean.length} إدخالًا سليمًا` : `Approve ${clean.length} clean entries`}</Btn></form> : undefined}>
-        <Table head={[ar ? "العامل" : "Worker", ar ? "الموقع" : "Site", ar ? "دخول" : "In", ar ? "خروج" : "Out", ar ? "ساعات" : "Hours", ar ? "الحالة" : "Status", ar ? "ملاحظات" : "Checks", ""]}>
+        <Table head={[ar ? "العامل" : "Worker", ar ? "الموقع" : "Site", ar ? "دخول" : "In", ar ? "خروج" : "Out", ar ? "ساعات" : "Hours", ar ? "الإثبات" : "Proof", ar ? "الحالة" : "Status", ar ? "ملاحظات" : "Checks", ""]}>
           {sorted.slice(0, 120).map((e) => {
             const rr = rule(e);
             const f = aiFlags.get(e.id);
@@ -92,6 +134,7 @@ export default async function Timesheets() {
                 <Td className="whitespace-nowrap tabular">{fmtDateTime(e.badgeIn, s.lang)}</Td>
                 <Td className="whitespace-nowrap tabular">{e.badgeOut ? fmtDateTime(e.badgeOut, s.lang) : <Pill tone="info">{ar ? "داخل الموقع" : "on site"}</Pill>}</Td>
                 <Td className="tabular">{e.hours || none(s.lang)}</Td>
+                <Td className="whitespace-nowrap">{(() => { const k = proofFor(e.workerId, e.worker.biometricOptIn); return <Pill tone={PROOF[k].tone}>{P(k)}</Pill>; })()}</Td>
                 <Td><Pill tone={e.status === "APPROVED" ? "good" : e.status === "FLAGGED" || e.status === "REJECTED" ? "bad" : "neutral"}>{e.status}</Pill></Td>
                 <Td>
                   <div className="flex flex-col gap-1">

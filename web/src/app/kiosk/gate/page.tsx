@@ -51,7 +51,7 @@ export default async function Gate({ searchParams }: { searchParams: Promise<{ z
   return (
     <div className="min-h-screen bg-[#0d1522] text-white" dir={ar ? "rtl" : "ltr"}>
       <div className="flex flex-wrap items-center justify-between gap-2 px-6 py-3 text-xs">
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-restricted px-3 py-1 font-semibold"><Lock className="h-3.5 w-3.5" />{L("Restricted, on-premises access control", "مقيّد، تحكم بالدخول داخل المنشأة")}, {zone.readerId}</span>
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-restricted px-3 py-1 font-semibold"><Lock className="h-3.5 w-3.5" />{zone.level === "GENERAL" ? L("General area, attendance reader", "منطقة عامة، قارئ حضور") : L("Restricted, on-premises access control", "مقيّد، تحكم بالدخول داخل المنشأة")}, {zone.readerId}</span>
         <div className="flex flex-wrap gap-1">
           {zones.map((z) => <Link key={z.id} href={`/kiosk/gate?zone=${z.id}`} className={`rounded-full px-3 py-1 ${z.id === zone.id ? "bg-white text-slate-900" : "bg-white/10 hover:bg-white/20"}`}>{z.code}</Link>)}
           <Link href="/access" className="rounded-full bg-white/10 px-3 py-1 hover:bg-white/20">{L("Back to portal", "العودة للبوابة")}</Link>

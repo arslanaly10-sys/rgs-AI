@@ -44,6 +44,23 @@ export async function keepDemoCurrent(prisma: PrismaClient, now = new Date()) {
       const roster = await tx.crewAssignment.findMany({ where: { date: latest.date }, select: { siteId: true, workerId: true, supervisorId: true, shift: true } });
       await tx.crewAssignment.createMany({ data: fill.flatMap((date) => roster.map((r) => ({ ...r, date }))) });
     }
+    // timesheets: copy the latest day's badge records to each missing past day (today fills from real badges)
+    const lastTe = await tx.timeEntry.findFirst({ orderBy: { date: "desc" }, select: { date: true } });
+    const teDays = daysToFill(lastTe?.date ?? null, now);
+    if (lastTe && teDays.length) {
+      const rows = await tx.timeEntry.findMany({ where: { date: lastTe.date }, select: { workerId: true, siteId: true, badgeIn: true, badgeOut: true, hours: true, status: true, flagReason: true } });
+      await tx.timeEntry.createMany({ data: teDays.flatMap((date) => {
+        const shift = date.getTime() - lastTe.date.getTime();
+        const isToday = date.getTime() >= today.getTime();
+        return rows
+          .map((r) => ({ ...r, date, badgeIn: new Date(r.badgeIn.getTime() + shift), badgeOut: r.badgeOut ? new Date(r.badgeOut.getTime() + shift) : null, status: r.status === "FLAGGED" ? "FLAGGED" : "PENDING" }))
+          // today: only people who have badged in by now, still on site until they badge out
+          .filter((r) => !isToday || r.badgeIn <= now)
+          .map((r) => (isToday && (!r.badgeOut || r.badgeOut > now) ? { ...r, badgeOut: null, hours: 0, flagReason: null } : r))
+          // a past day: someone still "on site" in the source day badged out after a 10 h shift
+          .map((r) => (!isToday && !r.badgeOut ? { ...r, badgeOut: new Date(r.badgeIn.getTime() + 10.5 * 3_600_000), hours: 10 } : r));
+      }) });
+    }
     const stale = await tx.permit.findMany({ where: { status: { in: ["ISSUED", "SUSPENDED", "REQUESTED"] }, validTo: { lt: today } } });
     for (const p of stale) {
       const w = rollPermitWindow(p, now);

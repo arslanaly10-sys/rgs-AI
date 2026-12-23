@@ -104,6 +104,7 @@ export const RGS_NAV: NavGroup[] = [
     { href: "/projects", en: "Projects (360°)", ar: "المشاريع (360°)", icon: "folder" },
     { href: "/lifecycle", en: "Mobilise → close-out", ar: "التجهيز ← الإغلاق", icon: "route" },
     { href: "/progress", en: "Progress & reports", ar: "التقدم والتقارير", icon: "trend", roles: [...RGS_MGMT, "SUPERVISOR"] },
+    { href: "/progress/timesheets", en: "Timesheets", ar: "سجلات الدوام", icon: "fileclock", roles: [...RGS_MGMT, "SUPERVISOR", "HR"] },
     { href: "/trust", en: "Clients & trust levels", ar: "العملاء ومستويات الثقة", icon: "handshake", roles: RGS_MGMT },
     { href: "/requests", en: "Requests & quotes", ar: "الطلبات وعروض الأسعار", icon: "inbox" },
     { href: "/intake", en: "Intake & triage", ar: "الاستقبال والفرز", icon: "triage", roles: [...RGS_MGMT, "SUPERVISOR"] },
