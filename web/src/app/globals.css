@@ -98,3 +98,7 @@ body {
 }
 
 @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+
+/* Gate reader: the line that sweeps the face or thumb while the terminal matches */
+@keyframes scanline { 0% { top: 8%; } 50% { top: 88%; } 100% { top: 8%; } }
+@media (prefers-reduced-motion: reduce) { .animate-\[scanline_1\.4s_ease-in-out_infinite\] { animation: none; top: 50%; } }

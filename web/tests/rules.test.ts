@@ -67,6 +67,9 @@ test("access: occupancy cap", () => assert.ok(codes(decideAccess(ctx({ occupancy
 test("credential parsing: QR, barcode, RFID", () => {
   assert.deepEqual(parseCredential("rgs-badge://w/rgs-e1007"), { kind: "QR", key: "RGS-E1007" });
   assert.deepEqual(parseCredential("RGS-E1150"), { kind: "BARCODE", key: "RGS-E1150" });
+  assert.deepEqual(parseCredential("face://rgs-e1002"), { kind: "FACE", key: "RGS-E1002" });
+  assert.deepEqual(parseCredential("thumb://RGS-E1003"), { kind: "FINGERPRINT", key: "RGS-E1003" });
+  assert.deepEqual(parseCredential("finger://RGS-E1004"), { kind: "FINGERPRINT", key: "RGS-E1004" });
   assert.deepEqual(parseCredential("04:a1:b2:c3:d4:e5:f6"), { kind: "RFID", key: "04A1B2C3D4E5F6" });
 });
 

@@ -53,9 +53,14 @@ export function decideAccess(c: AccessContext): { granted: boolean; reasons: Rea
   return { granted: reasons.length === 0, reasons, warnings };
 }
 
-/** Normalise whatever the reader sent: RFID UID (hex), Code 128 employee number, or QR payload. */
-export function parseCredential(raw: string): { kind: "RFID" | "BARCODE" | "QR"; key: string } {
+/** Normalise whatever the reader sent: RFID UID (hex), Code 128 employee number, QR payload, or a face or fingerprint match. */
+export type CredKind = "RFID" | "BARCODE" | "QR" | "FACE" | "FINGERPRINT";
+/** Face and fingerprint terminals match on the device and send only the matched employee number
+ * (`face://RGS-E1002`, `finger://RGS-E1002`); no face image or fingerprint leaves the terminal. */
+export function parseCredential(raw: string): { kind: CredKind; key: string } {
   const v = raw.trim();
+  const bio = v.match(/^(face|finger|thumb):\/\/([A-Z0-9-]+)/i);
+  if (bio) return { kind: bio[1].toLowerCase() === "face" ? "FACE" : "FINGERPRINT", key: bio[2].toUpperCase() };
   const qr = v.match(/^rgs-badge:\/\/(?:w\/)?([A-Z0-9-]+)/i);
   if (qr) return { kind: "QR", key: qr[1].toUpperCase() };
   if (/^RGS-E\d+$/i.test(v)) return { kind: "BARCODE", key: v.toUpperCase() };

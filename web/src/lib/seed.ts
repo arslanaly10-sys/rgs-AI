@@ -132,7 +132,8 @@ export async function seed(prisma: PrismaClient) {
         medicalStatus: i === 23 ? "UNFIT" : "FIT",
         medicalExpiry: medExpired ? days(-Math.floor(r() * 20) - 1) : days(Math.floor(r() * 300) + 15),
         medicalNotes: i === 23 ? "Restricted from work at height pending specialist review (demo)" : "",
-        biometricOptIn: r() < 0.6,
+        // RGS-E1002 is the demo gate's "expect GRANTED" person, enrolled so face and thumb scans can be shown
+        biometricOptIn: r() < 0.6 || i === 2,
       },
     });
     const certs: { type: string; exp: number }[] = [

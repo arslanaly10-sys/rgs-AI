@@ -47,6 +47,17 @@ export default async function Gate({ searchParams }: { searchParams: Promise<{ z
   if (outsider) cards.push({ label: outsider.name, ...cred(outsider), note: `${L("Not rostered at this site", "غير مدرج في هذا الموقع")}: ${ctx(outsider, "IN").reasons.map((x) => (ar ? x.ar : x.en)).join("; ")}` });
   cards.push({ label: L("Unregistered card", "بطاقة غير مسجلة"), raw: "04FFFF00AA11", kind: "RFID", note: L("Lost or cloned card → DENIED and alert", "بطاقة مفقودة أو مستنسخة ← رفض وتنبيه") });
 
+  // people to present at the face and fingerprint terminal: the demo badge holders, enrolled ones first
+  const bioIds = new Set<string>();
+  const bioPeople: { name: string; empNo: string; enrolled: boolean }[] = [];
+  for (const w of [...crew.map((c) => c.worker), ...story, ...(outsider ? [outsider] : [])]) {
+    if (!cards.some((c) => c.label === w.name) || bioIds.has(w.id)) continue;
+    bioIds.add(w.id);
+    bioPeople.push({ name: ar && w.nameAr ? w.nameAr : w.name, empNo: w.empNo, enrolled: w.biometricOptIn });
+  }
+  const enrolledOk = crew.find((c) => c.worker.biometricOptIn && !insideIds.has(c.workerId) && ctx(c.worker, "IN").granted);
+  if (enrolledOk && !bioIds.has(enrolledOk.workerId)) bioPeople.unshift({ name: ar && enrolledOk.worker.nameAr ? enrolledOk.worker.nameAr : enrolledOk.worker.name, empNo: enrolledOk.worker.empNo, enrolled: true });
+  bioPeople.sort((a, b) => Number(b.enrolled) - Number(a.enrolled));
   const lv = LEVEL[zone.level];
   return (
     <div className="min-h-screen bg-[#0d1522] text-white" dir={ar ? "rtl" : "ltr"}>
@@ -68,7 +79,7 @@ export default async function Gate({ searchParams }: { searchParams: Promise<{ z
             {muster && <div className="mt-2 inline-flex items-center gap-2 rounded-lg bg-red-600 px-3 py-1.5 text-sm font-semibold"><ShieldAlert className="h-4 w-4" />{L("MUSTER IN PROGRESS: entry closed", "تجمع طوارئ: الدخول مغلق")}</div>}
           </div>
         </div>
-        <GateReader zoneId={zone.id} readerKind={zone.readerKind} cards={cards} lang={s.lang} occupancy={inside.length} max={zone.maxOccupancy} />
+        <GateReader bio={bioPeople} zoneId={zone.id} readerKind={zone.readerKind} cards={cards} lang={s.lang} occupancy={inside.length} max={zone.maxOccupancy} />
         <p className="mt-6 text-xs text-white/40">{L("The reader decides with fixed rules, never AI. Every read (granted or denied) is logged with the reader id for the client's security audit and the emergency muster list.", "يقرر القارئ بقواعد ثابتة وليس بالذكاء الاصطناعي. تُسجل كل قراءة مقبولة أو مرفوضة مع رقم القارئ لتدقيق أمن العميل وقائمة التجمع.")}</p>
       </div>
     </div>

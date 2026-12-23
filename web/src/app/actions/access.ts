@@ -21,7 +21,7 @@ export type ScanResult = {
 
 const READER_ROLES = ["ADMIN", "RGS_MANAGER", "SUPERVISOR", "HR", "CLIENT_INSPECTOR", "CLIENT_ADMIN"];
 
-/** A badge was presented at a zone reader (RFID tap, barcode scan or QR scan). */
+/** A badge or a biometric match was presented at a zone reader (RFID tap, barcode, QR, face or fingerprint). */
 export async function scanAtReader(zoneId: string, direction: "IN" | "OUT", raw: string): Promise<ScanResult> {
   const s = await requireSession();
   if (!READER_ROLES.includes(s.user.role)) throw new Error("Not allowed to operate a reader");
@@ -36,7 +36,12 @@ export async function scanAtReader(zoneId: string, direction: "IN" | "OUT", raw:
   const onCrew = worker ? !!(await prisma.crewAssignment.findFirst({ where: { workerId: worker.id, siteId: zone.siteId, date: today } })) : false;
   const permits = await prisma.permit.findMany({ where: { zoneId, status: { in: ["ISSUED", "SUSPENDED"] } } });
   const muster = await activeMuster(prisma, zone.siteId);
-  const d = decideAccess({ worker, zone, onCrewToday: onCrew, inside: !!worker && inside.some((x) => x.workerId === worker.id), occupancy: inside.length, permits, musterActive: !!muster, direction });
+  const d0 = decideAccess({ worker, zone, onCrewToday: onCrew, inside: !!worker && inside.some((x) => x.workerId === worker.id), occupancy: inside.length, permits, musterActive: !!muster, direction });
+  // a face or fingerprint match only counts for someone enrolled (opted in under PDPL)
+  const bio = cred.kind === "FACE" || cred.kind === "FINGERPRINT";
+  const d = bio && worker && !worker.biometricOptIn
+    ? { ...d0, granted: false, reasons: [{ code: "NOT_ENROLLED", en: "Not enrolled for face or fingerprint: use the badge", ar: "غير مسجل لبصمة الوجه أو الإصبع: استخدم البطاقة" }, ...d0.reasons] }
+    : d0;
   await prisma.accessEvent.create({
     data: { zoneId, workerId: worker?.id ?? null, credential: cred.kind, raw: raw.slice(0, 80), direction, result: d.granted ? "GRANTED" : "DENIED", reasons: d.reasons.map((r) => r.en), deviceId: zone.readerId },
   });

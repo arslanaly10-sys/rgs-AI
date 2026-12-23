@@ -44,6 +44,12 @@ export async function keepDemoCurrent(prisma: PrismaClient, now = new Date()) {
       const roster = await tx.crewAssignment.findMany({ where: { date: latest.date }, select: { siteId: true, workerId: true, supervisorId: true, shift: true } });
       await tx.crewAssignment.createMany({ data: fill.flatMap((date) => roster.map((r) => ({ ...r, date }))) });
     }
+    // the gate demo's "expect GRANTED" person is enrolled for face and thumb (consent recorded), once
+    const demoBio = await tx.worker.findUnique({ where: { empNo: "RGS-E1002" }, select: { id: true, biometricOptIn: true } });
+    if (demoBio && !demoBio.biometricOptIn) {
+      await tx.worker.update({ where: { id: demoBio.id }, data: { biometricOptIn: true } });
+      await tx.consent.create({ data: { workerId: demoBio.id, purpose: "BIOMETRIC_ATTENDANCE", givenAt: today } });
+    }
     // timesheets: copy the latest day's badge records to each missing past day (today fills from real badges)
     const lastTe = await tx.timeEntry.findFirst({ orderBy: { date: "desc" }, select: { date: true } });
     const teDays = daysToFill(lastTe?.date ?? null, now);

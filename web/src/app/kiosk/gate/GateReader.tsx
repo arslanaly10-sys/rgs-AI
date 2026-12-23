@@ -1,6 +1,6 @@
 "use client";
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
-import { Camera, CheckCircle2, CreditCard, Nfc, ScanBarcode, QrCode, XCircle, LogIn, LogOut, AlertTriangle } from "lucide-react";
+import { Camera, CheckCircle2, CreditCard, Nfc, ScanBarcode, QrCode, XCircle, LogIn, LogOut, AlertTriangle, ScanFace, Fingerprint } from "lucide-react";
 import { scanAtReader, type ScanResult } from "@/app/actions/access";
 
 type DemoCard = { label: string; raw: string; kind: "RFID" | "BARCODE" | "QR"; note: string };
@@ -20,7 +20,7 @@ function beep(ok: boolean) {
   } catch { /* audio not available */ }
 }
 
-export function GateReader({ zoneId, readerKind, cards, lang, occupancy, max }: { zoneId: string; readerKind: string; cards: DemoCard[]; lang: "en" | "ar"; occupancy: number; max: number }) {
+export function GateReader({ zoneId, readerKind, cards, lang, occupancy, max, bio }: { zoneId: string; readerKind: string; cards: DemoCard[]; lang: "en" | "ar"; occupancy: number; max: number; bio: { name: string; empNo: string; enrolled: boolean }[] }) {
   const ar = lang === "ar";
   const L = (en: string, a: string) => (ar ? a : en);
   const [dir, setDir] = useState<"IN" | "OUT">("IN");
@@ -30,6 +30,8 @@ export function GateReader({ zoneId, readerKind, cards, lang, occupancy, max }: 
   const [camOn, setCamOn] = useState(false);
   const [nfcOn, setNfcOn] = useState(false);
   const [pending, start] = useTransition();
+  const [who, setWho] = useState(bio[0]?.empNo ?? "");
+  const [bioScan, setBioScan] = useState<"FACE" | "FINGERPRINT" | null>(null);
   const input = useRef<HTMLInputElement>(null);
   const video = useRef<HTMLVideoElement>(null);
   const stream = useRef<MediaStream | null>(null);
@@ -87,6 +89,13 @@ export function GateReader({ zoneId, readerKind, cards, lang, occupancy, max }: 
     } catch { setErr(L("NFC permission refused.", "تم رفض إذن NFC.")); }
   }
 
+  // The terminal matches the face or thumb on the device and sends only the employee number.
+  function scanBio(kind: "FACE" | "FINGERPRINT") {
+    if (!who || bioScan) return;
+    setBioScan(kind); setRes(null);
+    setTimeout(() => { setBioScan(null); present(`${kind === "FACE" ? "face" : "finger"}://${who}`); }, 1400);
+  }
+
   const pct = Math.min(100, (occ / max) * 100);
   const KindIcon = (k: string) => (k === "QR" ? QrCode : k === "BARCODE" ? ScanBarcode : CreditCard);
 
@@ -102,8 +111,17 @@ export function GateReader({ zoneId, readerKind, cards, lang, occupancy, max }: 
           {!res && !pending && (
             <div>
               <Nfc className="mx-auto h-16 w-16 animate-pulse text-white/70" />
-              <div className="mt-3 text-2xl font-semibold">{L("Tap badge or scan code", "مرّر البطاقة أو امسح الرمز")}</div>
+              <div className="mt-3 text-2xl font-semibold">{L("Tap badge, scan code, or use face or thumb", "مرّر البطاقة أو امسح الرمز أو استخدم الوجه أو الإبهام")}</div>
               <div className="mt-1 text-sm text-white/60">{readerKind === "RFID" ? L("RFID reader (13.56 MHz MIFARE / DESFire)", "قارئ RFID (13.56 ميغاهرتز)") : readerKind === "BARCODE" ? L("Barcode reader (Code 128 on badge)", "قارئ باركود (Code 128 على البطاقة)") : readerKind === "QR" ? L("QR reader", "قارئ QR") : L("RFID, barcode and QR", "RFID وباركود وQR")}</div>
+            </div>
+          )}
+          {bioScan && !pending && (
+            <div className="absolute inset-0 grid place-items-center bg-slate-900">
+              <div className="relative grid h-40 w-40 place-items-center overflow-hidden rounded-full border-4 border-emerald-300/70">
+                {bioScan === "FACE" ? <ScanFace className="h-24 w-24 text-emerald-200" /> : <Fingerprint className="h-24 w-24 text-emerald-200" />}
+                <div className="absolute inset-x-0 h-1 animate-[scanline_1.4s_ease-in-out_infinite] bg-emerald-300 shadow-[0_0_12px_2px] shadow-emerald-300" />
+              </div>
+              <div className="absolute bottom-6 text-lg">{bioScan === "FACE" ? L("Matching face…", "مطابقة الوجه…") : L("Reading thumb…", "قراءة البصمة…")}</div>
             </div>
           )}
           {pending && <div className="text-xl">{L("Checking…", "جارٍ التحقق…")}</div>}
@@ -144,6 +162,20 @@ export function GateReader({ zoneId, readerKind, cards, lang, occupancy, max }: 
           <div className="tabular text-4xl font-bold">{occ} <span className="text-lg font-normal text-white/50">/ {max}</span></div>
           <div className="mt-2 h-2 rounded-full bg-white/10"><div className={`h-2 rounded-full ${pct >= 100 ? "bg-red-500" : pct > 80 ? "bg-amber-400" : "bg-emerald-500"}`} style={{ width: `${pct}%` }} /></div>
         </div>
+        {bio.length > 0 && (
+          <div className="rounded-2xl bg-white/5 p-4">
+            <div className="mb-1 text-sm font-semibold">{L("Face and thumb terminal", "جهاز بصمة الوجه والإصبع")}</div>
+            <p className="mb-3 text-xs text-white/60">{L("Matching happens on the terminal; only the employee number is sent. Works for enrolled people only.", "تتم المطابقة على الجهاز ويُرسل رقم الموظف فقط. للمسجلين فقط.")}</p>
+            <label className="mb-1 block text-xs text-white/70" htmlFor="bio-who">{L("Person at the terminal", "الشخص أمام الجهاز")}</label>
+            <select id="bio-who" value={who} onChange={(e) => setWho(e.target.value)} className="mb-3 w-full rounded-lg bg-white/10 px-3 py-2 text-sm text-white [&>option]:text-slate-900">
+              {bio.map((b) => <option key={b.empNo} value={b.empNo}>{b.name}, {b.enrolled ? L("enrolled", "مسجل") : L("not enrolled", "غير مسجل")}</option>)}
+            </select>
+            <div className="grid grid-cols-2 gap-2">
+              <button onClick={() => scanBio("FACE")} disabled={pending || !!bioScan} className="flex flex-col items-center gap-1 rounded-xl bg-white/10 py-3 text-sm font-medium hover:bg-white/20 disabled:opacity-50"><ScanFace className="h-7 w-7 text-accent" />{L("Face scan", "بصمة الوجه")}</button>
+              <button onClick={() => scanBio("FINGERPRINT")} disabled={pending || !!bioScan} className="flex flex-col items-center gap-1 rounded-xl bg-white/10 py-3 text-sm font-medium hover:bg-white/20 disabled:opacity-50"><Fingerprint className="h-7 w-7 text-accent" />{L("Thumb scan", "بصمة الإبهام")}</button>
+            </div>
+          </div>
+        )}
         <div className="rounded-2xl bg-white/5 p-4">
           <div className="mb-2 text-sm font-semibold">{L("Demo badges: tap to present", "بطاقات تجريبية: اضغط لتقديمها")}</div>
           <div className="space-y-2">
