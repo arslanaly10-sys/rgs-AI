@@ -8,10 +8,11 @@ import { pendingSignOffs } from "@/lib/signoffs";
 import { activityFeed } from "@/lib/activity";
 import { buildBriefing } from "@/lib/briefing";
 import { BriefingCard } from "@/components/BriefingCard";
+import { HomeHero } from "@/components/HomeHero";
 import { agentWork } from "@/lib/agent-work";
 import { SiteMap } from "@/components/SiteMap";
 import { AgentFeed } from "@/components/AgentFeed";
-import { Card, Kpi, PageHeader, Pill, fmtDate, fmtDateTime, sar, Meta } from "@/components/ui";
+import { Card, Pill, fmtDate, fmtDateTime, sar, Meta } from "@/components/ui";
 import { RagPill, ContactCard } from "@/components/blocks";
 import { Photo } from "@/components/Photo";
 import { imgOr } from "@/lib/img";
@@ -70,21 +71,26 @@ export default async function ClientHome() {
 
   return (
     <div className="space-y-6">
-      <PageHeader backdrop="waves"
+      <HomeHero
+        eyebrow={`${ar ? s.user.org.nameAr : s.user.org.name}, ${new Date().toLocaleDateString(ar ? "ar-SA-u-ca-gregory-nu-latn" : "en-GB", { weekday: "long", day: "numeric", month: "long" })}`}
         title={`${L("Welcome", "مرحباً")}, ${(ar ? s.user.nameAr : s.user.name).split(" ")[0]}`}
-        sub={L(`${s.user.org.name}: your projects with Resa Gulf Scaffolding. What is happening, what needs you, and who to call.`, `${s.user.org.nameAr}: مشاريعكم مع ريسا الخليج. ما يحدث، وما يحتاجكم، ومن تتصلون به.`)}
+        sub={<>{ar ? brief.headlineAr : brief.headlineEn} <span className="text-white/70">{L("Your projects with Resa Gulf Scaffolding: what is happening, what needs you, and who to call.", "مشاريعكم مع ريسا الخليج: ما يحدث، وما يحتاجكم، ومن تتصلون به.")}</span></>}
+        photo={photos[0] ?? "/img/site-offshore.jpg"}
+        actions={[
+          { href: "/signoffs", label: L("Review and sign", "مراجعة وتوقيع"), icon: <PenLine className="h-4 w-4" />, primary: true },
+          { href: "/dependencies", label: L("What RGS needs from us", "ما تحتاجه RGS منا"), icon: <Link2 className="h-4 w-4" /> },
+        ]}
+        stats={[
+          { label: L("Waiting for your signature", "بانتظار توقيعك"), value: String(signoffs.length), tone: signoffs.some((x) => x.urgent) ? "bad" : signoffs.length ? "warn" : "good", href: "/signoffs" },
+          { label: L("RGS waiting on you", "RGS بانتظاركم"), value: String(deps.length), sub: `${deps.filter((d) => d.status === "MISSED" || d.dueAt < new Date()).length} ${L("late", "متأخر")}`, tone: deps.some((d) => d.status === "MISSED") ? "bad" : deps.length ? "warn" : "good", href: "/dependencies" },
+          { label: L("People on site now", "في الموقع الآن"), value: String(tot("inside")), sub: `${tot("crewToday")} ${L("rostered today", "مجدول اليوم")}`, href: "/access" },
+          { label: L("Scaffolds / red tags", "السقالات / بطاقات حمراء"), value: `${tot("tags")} / ${tot("redTags")}`, tone: tot("redTags") ? "bad" : "good", href: "/scaffolds" },
+          { label: L("Open NCRs / QA holds", "عدم مطابقة / إيقاف جودة"), value: `${tot("openNcr")} / ${tot("qaHolds")}`, tone: tot("openNcr") ? "warn" : "good", href: "/findings" },
+          { label: L("Tag scans (24 h)", "مسح البطاقات (24 ساعة)"), value: String(scans), sub: L("RFID, barcode, QR and OCR", "RFID وباركود وQR وOCR"), href: "/tags" },
+        ]}
       />
 
-      <BriefingCard brief={brief} lang={s.lang} audience="client" />
-
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-6 [&>*]:h-full [&>a>div]:h-full">
-        <Kpi label={L("Waiting for your signature", "بانتظار توقيعك")} value={String(signoffs.length)} tone={signoffs.some((x) => x.urgent) ? "bad" : signoffs.length ? "warn" : "good"} href="/signoffs" />
-        <Kpi label={L("RGS waiting on you", "RGS بانتظاركم")} value={String(deps.length)} sub={`${deps.filter((d) => d.status === "MISSED" || d.dueAt < new Date()).length} ${L("late", "متأخر")}`} tone={deps.some((d) => d.status === "MISSED") ? "bad" : deps.length ? "warn" : "good"} href="/dependencies" />
-        <Kpi label={L("People on site now", "في الموقع الآن")} value={String(tot("inside"))} sub={`${tot("crewToday")} ${L("rostered today", "مجدول اليوم")}`} href="/access" />
-        <Kpi label={L("Scaffolds / red tags", "السقالات / بطاقات حمراء")} value={`${tot("tags")} / ${tot("redTags")}`} tone={tot("redTags") ? "bad" : "good"} href="/scaffolds" />
-        <Kpi label={L("Open NCRs / QA holds", "عدم مطابقة / إيقاف جودة")} value={`${tot("openNcr")} / ${tot("qaHolds")}`} tone={tot("openNcr") ? "warn" : "good"} href="/findings" />
-        <Kpi label={L("Tag scans (24 h)", "مسح البطاقات (24 ساعة)")} value={String(scans)} sub={L("RFID, barcode, QR and OCR", "RFID وباركود وQR وOCR")} href="/tags" />
-      </div>
+      <BriefingCard brief={brief} lang={s.lang} audience="client" title={L("Your day, step by step", "يومكم بالتفصيل")} />
 
       <div className="grid gap-4 lg:grid-cols-3">
         <Card title={L("Scaffold tags right now", "بطاقات السقالات الآن")} actions={<Link href="/scaffolds" className="text-sm text-brand">{L("Register", "السجل")}</Link>}>

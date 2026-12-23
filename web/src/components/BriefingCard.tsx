@@ -8,13 +8,13 @@ import { greeting } from "@/components/dash";
 
 const toneCls = { bad: "bg-tred", warn: "bg-amber-500", good: "bg-tgreen", info: "bg-brand" } as const;
 
-export function BriefingCard({ brief, lang, audience }: { brief: Briefing; lang: string; audience: "client" | "rgs" }) {
+export function BriefingCard({ brief, lang, audience, title }: { brief: Briefing; lang: string; audience: "client" | "rgs"; title?: string }) {
   const ar = lang === "ar";
   const rgs = audience === "rgs";
   const L = (en: string, a: string) => (ar ? a : en);
   const s = { lang };
   const RAG_LABEL = { RED: L("action needed", "يتطلب إجراء"), AMBER: L("watch", "مراقبة"), GREEN: L("on track", "على المسار") } as const;
-  const greet = `${greeting(ar)}. ${L("Here is your day.", "هذا يومكم.")}`;
+  const greet = title ?? `${greeting(ar)}. ${L("Here is your day.", "هذا يومكم.")}`;
   return (
     <section data-anim="card" aria-labelledby="brief-title" className="overflow-hidden rounded-xl border border-line bg-white">
       <div className="grid gap-6 border-b border-line bg-gradient-to-br from-brand/[0.04] to-transparent p-5 lg:grid-cols-[1fr_auto] lg:items-center">

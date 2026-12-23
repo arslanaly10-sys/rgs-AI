@@ -5,6 +5,7 @@ import { pendingSignOffs } from "@/lib/signoffs";
 import { buildBriefing } from "@/lib/briefing";
 import { agentWork } from "@/lib/agent-work";
 import { BriefingCard } from "@/components/BriefingCard";
+import { HomeHero } from "@/components/HomeHero";
 import { SiteMap } from "@/components/SiteMap";
 import { Donut, Bars, Columns } from "@/components/charts";
 import { prisma } from "@/lib/db";
@@ -215,17 +216,24 @@ export default async function Dashboard() {
 
   return (
     <>
-      <PageHeader
-        backdrop="topography"
+      <HomeHero
+        eyebrow={`${label(role, s.lang)}, ${now.toLocaleDateString(ar ? "ar-SA-u-ca-gregory-nu-latn" : "en-GB", { weekday: "long", day: "numeric", month: "long" })}`}
         title={hello}
-        sub={`${label(role, s.lang)}, ${fmtDate(now, s.lang)}`}
-        actions={<QuickActions items={[
+        sub={ar ? brief.headlineAr : brief.headlineEn}
+        photo="/img/site-petrochem.jpg"
+        actions={[
           { href: "/scan", label: ar ? "امسح بطاقة" : "Scan a tag", icon: <ScanLine className="h-4 w-4" />, primary: true },
           { href: "/assistant", label: ar ? "اسأل المساعد" : "Ask the agent", icon: <Sparkles className="h-4 w-4" /> },
           ...(manager ? [{ href: "/insights", label: ar ? "لوحات المؤشرات" : "Dashboards", icon: <LayoutDashboard className="h-4 w-4" /> }] : []),
-        ]} />}
+        ]}
+        stats={[
+          { label: ar ? "سقالات ببطاقة سارية" : "Scaffolds with a valid tag", value: `${k.validPct}%`, tone: k.validPct === 100 ? "good" : k.validPct >= 80 ? "warn" : "bad", href: "/scaffolds" },
+          { label: ar ? "العمال المجدولون اليوم" : "Crew rostered today", value: String(crewTotal), sub: ar ? `في ${siteRows.length} مواقع` : `across ${siteRows.length} sites`, href: "/workforce/crew" },
+          { label: ar ? "مشاريع تتطلب إجراء" : "Projects needing action", value: `${brief.counts.red} / ${siteRows.length}`, tone: brief.counts.red ? "bad" : "good", href: "/command" },
+          { label: ar ? "تنبيهات حرجة" : "Critical alerts", value: String(criticalAlerts), tone: criticalAlerts ? "bad" : "good", href: "/alerts" },
+        ]}
       />
-      <BriefingCard brief={brief} lang={s.lang} audience="rgs" />
+      <BriefingCard brief={brief} lang={s.lang} audience="rgs" title={ar ? "يومكم بالتفصيل" : "Your day, step by step"} />
       <div className="mt-4" />
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         <div className="min-w-0 lg:col-span-2">{healthPanel}</div>
